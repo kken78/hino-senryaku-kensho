@@ -98,6 +98,8 @@ PROBE = r'''([root, mobile]) => {
 # 薄くしていない丸の件数と四角の中の丸の件数が表の数と同じか（anim=true のときは座標だけ）
 REGION = r'''(anim) => { const z = window.__zu, F = z.F, g = z.geo(), out = [], c = F.cell;
  const rects = document.querySelectorAll('#fig .zreg'), td = document.querySelectorAll('#zsel td.on');
+ const lg = document.getElementById('zleg-k'), lgs = !!lg && getComputedStyle(lg).display !== 'none' && lg.getClientRects().length > 0;
+ if (lgs !== !!c) out.push(['区分の領域', (c ? c.join('') : 'なし') + ' 説明の行「四角」が' + (lgs ? '出ている' : '出ていない')]);
  if (!c) { if (rects.length) out.push(['区分の領域', '選んでいないのに四角がある']); if (td.length) out.push(['区分の領域', '選んでいないのに表のますに印']); return out; }
  const key = c[0] + c[1], want = z.cellRect(c);
  if (td.length !== 1) out.push(['区分の領域', key + ' 表のますの印が ' + td.length]);
@@ -129,6 +131,96 @@ REGION = r'''(anim) => { const z = window.__zu, F = z.F, g = z.geo(), out = [], 
   if (inside === p.classList.contains('dim')) out.push(['区分の領域', key + ' 薄くする丸の向き']); });
  if (inn !== n || lit !== n) out.push(['区分の領域', key + ' 丸の件数 中' + inn + '・濃い' + lit + ' 表' + n]);
  return out; }'''
+
+# 成果指標の図：年度ごとに重ねて（スマホは触って）、吹き出しの字が下の表の同じ年度の値と同じか、画面の左右の外に出ないか
+CHART = r'''([root, touch]) => { const out = []; let n = 0; const W = document.documentElement.clientWidth, tip = document.getElementById('tip');
+ const txt = e => { const c = e.cloneNode(true); c.querySelectorAll('.dm,.vh').forEach(x => x.remove()); return c.textContent.trim(); };
+ document.querySelectorAll(root + ' .chart').forEach(c => { const v = c.querySelector('svg'); if (!v || !c._hv) return;
+  let tb = c.nextElementSibling; while (tb && tb.tagName !== 'TABLE') tb = tb.nextElementSibling;
+  if (!tb) { out.push(['成果指標の図の吹き出し', '下の表が無い']); return; }
+  const name = (c.closest('.ind,.m-box').querySelector('h5,.m-bn') || {}).textContent || '';
+  v.querySelectorAll('.hl').forEach(l => { const y = l.dataset.y, rc = v.getBoundingClientRect(), x = rc.left + (+l.getAttribute('x1')) * rc.width / c._hv.W, cy = rc.top + rc.height / 2;
+   v.dispatchEvent(new PointerEvent(touch ? 'pointerdown' : 'pointermove', {bubbles: true, clientX: x, clientY: cy, pointerType: touch ? 'touch' : 'mouse'}));
+   if (touch) v.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: x, clientY: cy}));
+   n++;
+   if (tip.hidden) { out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 出ない']); return; }
+   const t = tip.textContent, r = tip.getBoundingClientRect();
+   if (r.left < 0 || r.right > W + 1) out.push(['吹き出しが画面の外', name.slice(0, 15) + ' ' + y + ' ' + Math.round(r.left) + '〜' + Math.round(r.right)]);
+   const tr0 = tb.getBoundingClientRect(); if (r.bottom > tr0.top + 0.5 && r.top < tr0.bottom) out.push(['吹き出しが表を隠す', name.slice(0, 15) + ' ' + y]);
+   if (!l.classList.contains('on')) out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 縦の線が出ない']);
+   const tr = [...tb.querySelectorAll('tbody tr')].find(x => x.querySelector('th').textContent.trim().indexOf(t.split('\n')[0]) === 0);
+   if (!tr) { out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 表に年度の行が無い ' + t.split('\n')[0]]); return; }
+   const tds = [...tr.querySelectorAll('td')], want = [];
+   if (tds[0].classList.contains('emp1')) want.push(txt(tds[0]) + (tds[0].querySelector('.dm') ? '（注あり）' : ''));
+   else ['目標', '実績', '達成率'].forEach((k, i) => want.push(k + ' ' + txt(tds[i]) + (tds[i].querySelector('.dm') ? '（注あり）' : '')));
+   want.forEach(w => { if (t.indexOf(w) < 0) out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 「' + w + '」が無い：' + t.replace(/\n/g, ' ')]); });
+   if (tds.length > 3 && !tds[0].classList.contains('emp1')) { const u = txt(tds[3]); if (u && t.indexOf('単位 ' + u) < 0) out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 単位']); }
+  });
+  v.dispatchEvent(new PointerEvent('pointerout', {bubbles: true, pointerType: 'mouse', relatedTarget: document.body}));
+ });
+ if (!touch) { const t2 = document.getElementById('tip'); if (!t2.hidden && t2.classList.contains('tipl')) out.push(['成果指標の図の吹き出し', '離しても消えない']); }
+ return [n, out]; }'''
+
+# まとめの図：丸に焦点を当て、吹き出しの点と区分が data.js の値と同じか、画面の左右の外に出ないか
+DOTS = r'''(y) => { const out = [], z = window.__zu, W = document.documentElement.clientWidth, tip = document.getElementById('tip'); let n = 0;
+ z.groups(y).forEach(g => { const e = document.querySelector('#fig [data-key="' + g.key + '"]'); if (!e) return; e.focus({preventScroll: true}); n++;
+  if (tip.hidden) { out.push(['まとめの図の吹き出し', y + ' ' + g.key + ' 出ない']); return; }
+  const t = tip.textContent, r = tip.getBoundingClientRect(), p = g.its[0].pos[y];
+  if (r.left < 0 || r.right > W + 1) out.push(['吹き出しが画面の外', y + ' ' + g.key]);
+  const want = ['量的検証 ' + p.x + '点（量' + p.ryo + '）', '質的検証 ' + p.q + '点（質' + p.qk + '）'];
+  if (g.its.length === 1) want.push(g.its[0].id + '　' + g.its[0].name, '検証結果 ' + p.kekka);
+  else { want.push('同じ位置に' + g.its.length + '件'); g.its.slice(0, 5).forEach(t2 => want.push(t2.id + '　' + t2.name + '（検証結果 ' + t2.pos[y].kekka + '）'));
+   if (g.its.length > 5) want.push('ほか' + (g.its.length - 5) + '件'); }
+  g.its.forEach(t2 => { if (t2.pos[y].x !== p.x || t2.pos[y].q !== p.q || t2.pos[y].ryo !== p.ryo || t2.pos[y].qk !== p.qk) out.push(['まとめの図の吹き出し', y + ' ' + g.key + ' 同じ丸の区分がそろわない']); });
+  want.forEach(w => { if (t.indexOf(w) < 0) out.push(['まとめの図の吹き出し', y + ' ' + g.key + ' 「' + w + '」が無い']); });
+ });
+ document.activeElement.blur();
+ if (!tip.hidden && tip.classList.contains('tipl')) out.push(['まとめの図の吹き出し', y + ' 焦点を外しても消えない']);
+ return [n, out]; }'''
+
+# 取り組みを選んで再生：各年度で、選んだ丸の位置・道すじの点の数・右の欄の年度・年度のボタン。終わったら5年分
+PLAYSEL = r'''async ([id, zoom, cell]) => { const z = window.__zu, F = z.F, out = [], YS = ['r3', 'r4', 'r5', 'r6', 'r7'], yj = y => '令和' + y.slice(1) + '年度';
+ z.setZoom(zoom, false); z.setCell(cell ? [cell[0], cell[1]] : null); window.__zuShow(id); F.spd = 0.02;
+ const t = window.KENSHO.torikumi.find(x => x.id === id); let steps = 0;
+ const snap = y => { const end = y === 'end', yy = end ? 'r7' : y, k = YS.indexOf(yy), p = t.pos[yy];
+  const c = document.querySelector('#fig .hcur'), h = document.querySelector('#fig .hist');
+  if (!c || !h) { out.push(['選んだ取り組みの再生', id + ' ' + y + ' 丸か線が無い']); return; }
+  if (Math.abs(+c.getAttribute('cx') - z.sx(p.x)) > 0.01 || Math.abs(+c.getAttribute('cy') - z.sy(p.q)) > 0.01) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 丸の位置']);
+  if (+h.dataset.n !== k + 1) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 道すじの点の数 ' + h.dataset.n]);
+  const seen = new Set([yy]); YS.slice(0, k + 1).forEach(v => { if (t.pos[v].x === p.x && t.pos[v].q === p.q) seen.add(v); });
+  document.querySelectorAll('#fig .hdot').forEach(d => d.dataset.ys.split(' ').forEach(v => seen.add(v)));
+  if (seen.size !== k + 1 || YS.slice(0, k + 1).some(v => !seen.has(v))) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 通った年度の印 ' + [...seen].join(',')]);
+  const b = document.querySelector('#zyears button[aria-pressed="true"]'), tr = document.querySelector('#zsel tr.cur th');
+  if (!b || b.dataset.y !== yy) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 年度のボタン']);
+  if (!tr || tr.textContent.indexOf(yj(yy)) !== 0) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 右の欄の年度 ' + (tr && tr.textContent)]);
+  const labs = [...document.querySelectorAll('#fig .laby,#fig .labc')].map(e => e.textContent).join(' '), ly = new Set();
+  for (const m of labs.matchAll(/令和(\d)(?:〜(\d))?年度/g)) { for (let v = +m[1]; v <= +(m[2] || m[1]); v++) ly.add('r' + v); }
+  if (!zoom && (ly.size !== k + 1 || YS.slice(0, k + 1).some(v => !ly.has(v)))) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 年度の字 ' + labs]);
+  if (end && (F.pl || F.play)) out.push(['選んだ取り組みの再生', id + ' 終わっても再生の状態が残る']);
+  const lg = document.getElementById('zleg-k'), lgs = !!lg && getComputedStyle(lg).display !== 'none' && lg.getClientRects().length > 0;
+  if (lgs !== !!cell) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 説明の行「四角」が' + (lgs ? '出ている' : '出ていない')]);
+  steps++; };
+ await new Promise(done => { z.onStep = y => { snap(y); if (y === 'end') done(); }; z.play(); setTimeout(done, 20000); });
+ z.onStep = null; F.spd = 1;
+ if (steps !== 6) out.push(['選んだ取り組みの再生', id + ' 年度の数 ' + steps]);
+ /* 途中で年度を押すと止まる */
+ F.spd = 0.3; z.play(); await new Promise(r => setTimeout(r, 400)); document.querySelector('#zyears button[data-y="r4"]').click();
+ await new Promise(r => setTimeout(r, 900));
+ if (F.year !== 'r4' || F.pl || F.play) out.push(['選んだ取り組みの再生', id + ' 途中で年度を押しても止まらない ' + F.year]);
+ if (document.querySelector('#fig .hist') && +document.querySelector('#fig .hist').dataset.n !== 5) out.push(['選んだ取り組みの再生', id + ' 止めたあと5年分が出ない']);
+ F.spd = 1; z.setCell(null); z.setZoom(false, false); F.sel = null; z.setYear('r7', false);
+ return out; }'''
+
+# 取り組みを選んだときの字（年度の字と番号）が、たがいに重ならないか
+LABELS = r'''(zoom) => { const z = window.__zu, out = [], bad = []; z.setZoom(zoom, false);
+ window.KENSHO.torikumi.forEach(t => { window.__zuShow(t.id);
+  const L = [...document.querySelectorAll('#fig .laby,#fig .labc,#fig .labid')].map(e => [e.textContent, e.getBoundingClientRect()]);
+  let hit = false;
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i][1], b = L[j][1];
+   const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+   if (w > 1 && h > 1) { hit = true; out.push(['年度の字の重なり', t.id + ' ' + L[i][0] + ' ／ ' + L[j][0]]); } }
+  if (hit) bad.push(t.id); });
+ z.F.sel = null; z.setZoom(false, false); z.setYear('r7', false); return [bad, out]; }'''
 
 TIPS = r'''(root) => { const R = document.querySelector(root) || document.body, out = []; let n = 0;
  const W = document.documentElement.clientWidth;
@@ -222,11 +314,29 @@ def run_pc(br, w, R):
     if pg.evaluate('window.__zu.F.cell'):
         R.found.append(('区分の領域', f'{w}', 'Escape で外れない'))
     pg.evaluate('window.__zu.setCell(null)')
+    # 取り組みを選んで再生（全部の取り組み。区分のますを選んだまま・拡大したときも数件）
+    for k in ids:
+        for k2, v2 in pg.evaluate(PLAYSEL, [k, False, None]):
+            R.found.append((k2, f'{w}', v2))
+        R.clicks += 2
+    for k, zoom, cell in (('1-3', False, 'SB'), ('1-3', True, None), ('2-1', True, 'SB'), ('4-12', False, 'AA')):
+        for k2, v2 in pg.evaluate(PLAYSEL, [k, zoom, cell]):
+            R.found.append((k2, f'{w} 拡大{zoom} ます{cell}', v2))
+        R.clicks += 3
+    for zoom in (False, True):
+        bad, out = pg.evaluate(LABELS, zoom)
+        for k2, v2 in out:
+            R.found.append((k2, f'{w} {"拡大" if zoom else "全体"}', v2))
+        R.clicks += 40
     # まとめの図：年度ごとに、丸を全部
     for y in ys:
         pg.evaluate(f'window.__zu.setYear("{y}",false)')
         pg.wait_for_timeout(50)
         R.probe(pg, f'{w} まとめ {y}', '#tp-matome')
+        n, out = pg.evaluate(DOTS, y)
+        R.clicks += n
+        for k2, v2 in out:
+            R.found.append((k2, f'{w} まとめ {y}', v2))
         keys = pg.evaluate('[...document.querySelectorAll("#fig .pt")].map(g=>g.dataset.ids.split(" ")[0])')
         for k in keys:
             pg.evaluate(f'(()=>{{const z=window.__zu;z.F.sel=null;}})()')
@@ -242,6 +352,11 @@ def run_pc(br, w, R):
         pg.click(f'#st-{k}-shihyo')
         R.clicks += 1
         R.probe(pg, f'{w} 取り組み {k} 成果指標', f'#pr-{k}')
+        n, out = pg.evaluate(CHART, [f'#pr-{k}', False])
+        R.clicks += n
+        R.charts = getattr(R, 'charts', 0) + n
+        for k2, v2 in out:
+            R.found.append((k2, f'{w} 取り組み {k}', v2))
         pg.click(f'#st-{k}-nen')
         R.clicks += 1
         for y in ('r3', 'r4', 'r5', 'r6', 'r7'):
@@ -304,6 +419,13 @@ def run_sp(br, w, R):
             R.clicks += n
             pg.wait_for_timeout(40)
             R.probe(pg, f'{w} 取り組み {k} {y}', '#m-app', True)
+            if y == 'r7':
+                n, out = pg.evaluate(CHART, ['#m-app', True])
+                R.clicks += n
+                R.charts = getattr(R, 'charts', 0) + n
+                for k2, v2 in out:
+                    R.found.append((k2, f'{w} 取り組み {k}', v2))
+                pg.evaluate('document.body.click()')
     pg.goto(URL + '#m=ichi')
     pg.wait_for_timeout(150)
     n = pg.evaluate('(()=>{const d=[...document.querySelectorAll("#m-app details")];d.forEach(x=>x.open=true);return d.length})()')
@@ -335,7 +457,7 @@ def main():
     os.makedirs(os.path.join(ROOT, 'shots'), exist_ok=True)
     json.dump({'screens': R.screens, 'clicks': R.clicks, 'found': {k: v for k, v in by.items()}},
               open(os.path.join(ROOT, 'shots', f'junkai-{kind}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f'{kind} {ws}：画面 {R.screens}、押した所 {R.clicks}、見つかったもの {len(R.found)}')
+    print(f'{kind} {ws}：画面 {R.screens}、押した所 {R.clicks}、成果指標の図の年度 {getattr(R, "charts", 0)}、見つかったもの {len(R.found)}')
     for k, v in by.items():
         uniq = collections.Counter(x[1] for x in v)
         print(f'  {k} {len(v)}件（字の種類 {len(uniq)}）')
