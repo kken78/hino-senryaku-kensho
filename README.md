@@ -31,6 +31,7 @@
 | index.html・data.js | ページとデータ。`tools/build.py` が作る。直接編集しない |
 | tools/build.py・tools/build_data.py | 材料を検算し、index.html と data.js を作る（標準ライブラリだけ） |
 | tools/check.py | 検査（hino-portal の共通の検査と、実ブラウザでの検査） |
+| tools/mihon.py | PC とスマホを同じ場面で並べた見比べの画像を shots/mihon/ に作る |
 | tools/portal/ | hino-portal の shared/ の写し（shell.css・header.html・siblings-plan.html・footer.html） |
 | inputs.lock.json | 材料の版（リポジトリ・commit・パス・sha256） |
 | updates.tsv | ポータルのトップの「更新情報」に出す行（hino-portal DESIGN.md 2.6）。いまは見出し行だけ |
