@@ -204,6 +204,8 @@ table.y5{border-collapse:collapse;table-layout:fixed;width:476px}
 #fig .dot{fill:var(--portal-ai);fill-opacity:.85;stroke:var(--portal-card);stroke-width:1.5}
 #fig .cnt{fill:var(--portal-card);font-weight:700}
 #fig .dim{opacity:.22}
+#fig .zreg{fill:var(--portal-ai);fill-opacity:.1;stroke:var(--portal-ai-ink);stroke-width:2.5}
+#fig .axon{font-weight:700;fill:var(--portal-ink)}
 #fig .lab{fill:var(--portal-ai-ink);font-weight:700;stroke:var(--portal-card);stroke-width:4px;paint-order:stroke}
 #fig .outbtn{cursor:pointer}
 #fig .outbtn rect{fill:var(--portal-card);stroke:var(--portal-ai);stroke-width:1}
@@ -309,6 +311,13 @@ table.zg{border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 var(-
 .zg caption{text-align:left;font-size:var(--portal-fs-sub);color:var(--portal-muted);padding:0 0 4px}
 .zg th,.zg td{border:1px solid var(--portal-line);text-align:center;padding:0;height:40px;font-size:var(--portal-fs-sub);background:var(--portal-card)}
 .zg thead td{border:0;background:none}
+.zg th{font-weight:400}
+.zg th.on{font-weight:700;background:var(--portal-bg);color:var(--portal-ink);box-shadow:inset 0 0 0 2px var(--portal-ai-ink)}
+.zg td.on{background:var(--portal-bg);box-shadow:inset 0 0 0 3px var(--portal-ai-ink)}
+.zg-b[aria-pressed="true"]{background:var(--portal-bg);border:3px solid var(--portal-ai-ink);color:var(--portal-ink)}
+.zc-h{font-weight:700;margin:var(--portal-sp1) 0 4px}
+.zc-0{margin:0 0 var(--portal-sp1)}
+#zcx{margin:var(--portal-sp1) 0 0}
 .zg-b{width:100%;min-height:38px;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
 .zl-h{font-weight:700;margin:var(--portal-sp1) 0 4px}
 ul.zl{list-style:none;margin:0;padding:0}
@@ -358,7 +367,11 @@ ul.zl{list-style:none;margin:0;padding:0}
  .m-grid{border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 var(--portal-sp1)}
  .m-grid th,.m-grid td{border:1px solid var(--portal-line);text-align:center;padding:0;height:48px;font-size:var(--portal-fs-sub)}
  .m-gc{width:100%;min-height:46px;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
- .m-gc[aria-pressed="true"]{border:4px solid var(--portal-ai-ink)}
+ .m-gc[aria-pressed="true"]{border:4px solid var(--portal-ai-ink);background:var(--portal-bg);color:var(--portal-ink)}
+ .m-grid th{font-weight:400}
+ .m-grid th.on{font-weight:700;background:var(--portal-bg);color:var(--portal-ink);box-shadow:inset 0 0 0 2px var(--portal-ai-ink)}
+ .m-grid td.on{background:var(--portal-bg);box-shadow:inset 0 0 0 4px var(--portal-ai-ink)}
+ .m-gx{display:block;min-height:44px;margin:var(--portal-sp1) 0 0;background:var(--portal-card);border:1px solid var(--portal-ai);border-radius:4px;padding:4px var(--portal-sp2);font:inherit;color:var(--portal-ai);cursor:pointer}
  #m-q{width:100%;min-height:44px;border:1px solid var(--portal-muted);border-radius:4px;padding:4px var(--portal-sp1);font:inherit}
  .m-list{list-style:none;margin:var(--portal-sp1) 0 0;padding:0}
  .m-list li{margin:0}
@@ -652,6 +665,7 @@ table.lt>tbody>tr.lrow.open>th{box-shadow:inset 4px 0 0 var(--portal-ai)}
 <div class="legend" aria-hidden="true">
 <span><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="var(--portal-ai)" fill-opacity=".85"/></svg>丸：取り組み</span>
 <span><svg width="26" height="26"><circle cx="13" cy="13" r="12" fill="var(--portal-ai)"/><text x="13" y="18" text-anchor="middle" fill="var(--portal-card)" font-size="14" font-weight="700">3</text></svg>数字：同じ位置の取り組みの数</span>
+<span id="zleg-k" hidden><svg width="26" height="18"><rect x="2" y="2" width="22" height="14" fill="var(--portal-ai)" fill-opacity=".1" stroke="var(--portal-ai-ink)" stroke-width="2.5"/></svg>四角：選んだ区分の範囲（範囲の外の丸は薄く）</span>
 <span><svg width="44" height="18"><path d="M4 13 L22 5 L40 11" fill="none" stroke="var(--portal-ai-ink)" stroke-width="1.5"/><circle cx="4" cy="13" r="3.5" fill="var(--portal-ai-ink)"/><circle cx="22" cy="5" r="3.5" fill="var(--portal-ai-ink)"/><circle cx="40" cy="11" r="3.5" fill="var(--portal-ai-ink)"/></svg>線：選んだ取り組みの令和3〜7年度の位置</span>
 </div>
 <p class="sub zhov" id="zhov"></p>
@@ -1301,7 +1315,7 @@ var NS="http://www.w3.org/2000/svg";
 var svg=document.getElementById("fig"),box=document.getElementById("figbox"),selBox=document.getElementById("zsel");
 var RM=window.matchMedia("(prefers-reduced-motion: reduce)");
 var HEAD=["①ＫＰＩ","②施策 取り組み状況","③施策 今後の取り組み","④基本目標等 取り組み状況","⑤基本目標等 今後の取り組み"];
-var F={year:"r7",zoom:false,xlo:-0.5,sel:null,anim:null,zt:false,pop:null,play:null};
+var F={year:"r7",zoom:false,xlo:-0.5,sel:null,anim:null,zt:false,pop:null,play:null,cell:null};
 var XHI=10.5,YLO=-0.5,YHI=20.5,ZLO=6.5;
 /* 区分の境目：報告書の区分の範囲（D.ryo_hani・D.shitsu_hani）の、隣りあう区分の点の間 */
 function bounds(h){var a=h.map(function(r){return [r[1],r[2],r[0]];}).sort(function(p,q){return p[0]-q[0];}),b=[];
@@ -1330,6 +1344,14 @@ function groups(y){if(GR[y])return GR[y];var m={},a=[];
   return GR[y]=a;}
 function inRange(g){return !(F.zoom&&!F.zt&&g.x<ZLO);}
 function shownGroups(){return groups(F.year).filter(inRange);}
+/* 選んだ区分（量・質の組）。領域は、区分の境目の線と図の枠で囲まれた四角。図の範囲の外なら null */
+function inSel(p){return !!F.cell&&p.ryo===F.cell[0]&&p.qk===F.cell[1];}
+function cellRect(c){
+  var i=RB.a.map(function(r){return r[2];}).indexOf(c[0]),j=QB.a.map(function(r){return r[2];}).indexOf(c[1]);if(i<0||j<0)return null;
+  var a=i?RB.b[i-1]:F.xlo,b=i<RB.b.length?RB.b[i]:XHI,qa=j?QB.b[j-1]:YLO,qb=j<QB.b.length?QB.b[j]:YHI;
+  a=Math.max(a,F.xlo);if(b<=a+.001)return null;
+  return [sx(a),sy(qb),sx(b)-sx(a),sy(qa)-sy(qb)];}
+function cellIts(c,y){return T.filter(function(t){return t.pos[y].ryo===c[0]&&t.pos[y].qk===c[1];});}
 function groupOf(id,y){var g=null;groups(y||F.year).forEach(function(x){if(x.its.some(function(t){return t.id===id;}))g=x;});return g;}
 
 /* 目立たせる（ページの頭の絞り込みの欄と同じ判定） */
@@ -1357,15 +1379,17 @@ function draw(){
   RB.b.forEach(function(v){if(v>F.xlo+.01)el("line",{"class":"rb","data-v":v,x1:sx(v),x2:sx(v),y1:Y0,y2:Y1,stroke:"var(--portal-muted)","stroke-dasharray":"4 4"},bg);});
   QB.b.forEach(function(v){el("line",{"class":"qb","data-v":v,x1:X0,x2:X1,y1:sy(v),y2:sy(v),stroke:"var(--portal-muted)","stroke-dasharray":"4 4"},bg);});
   RB.a.forEach(function(r,i){var a=Math.max(i?RB.b[i-1]:F.xlo,F.xlo),b=i<RB.b.length?RB.b[i]:XHI;if(b-a<=0||sx(b)-sx(a)<24)return;
-    tx(bg,{x:(sx(a)+sx(b))/2,y:Y0-10,"text-anchor":"middle",fill:"var(--portal-muted)"},"量"+r[2]);});
+    tx(bg,{"class":"axr"+(F.cell&&F.cell[0]===r[2]?" axon":""),"data-r":r[2],x:(sx(a)+sx(b))/2,y:Y0-10,"text-anchor":"middle",fill:"var(--portal-muted)"},"量"+r[2]);});
   QB.a.forEach(function(r,i){var a=i?QB.b[i-1]:YLO,b=i<QB.b.length?QB.b[i]:YHI;
-    tx(bg,{x:X0+6,y:(sy(a)+sy(b))/2+5,fill:"var(--portal-muted)"},"質"+r[2]);});
+    tx(bg,{"class":"axq"+(F.cell&&F.cell[1]===r[2]?" axon":""),"data-q":r[2],x:X0+6,y:(sy(a)+sy(b))/2+5,fill:"var(--portal-muted)"},"質"+r[2]);});
   for(var v=Math.ceil(F.xlo);v<=10;v++){el("line",{"class":"xt","data-v":v,x1:sx(v),x2:sx(v),y1:Y1,y2:Y1+5,stroke:"var(--portal-muted)"},bg);
     tx(bg,{x:sx(v),y:Y1+22,"text-anchor":"middle",fill:"var(--portal-muted)"},v);}
   for(var q=0;q<=20;q++){el("line",{"class":"yt","data-q":q,x1:X0-5,x2:X0,y1:sy(q),y2:sy(q),stroke:"var(--portal-muted)"},bg);
     tx(bg,{x:X0-8,y:sy(q)+5,"text-anchor":"end",fill:"var(--portal-muted)"},q);}
   tx(bg,{x:(X0+X1)/2,y:H-10,"text-anchor":"middle",fill:"var(--portal-ink)"},"量的検証の点（①）");
   tx(bg,{"class":"yrlab",x:X1-8,y:Y0+24,"text-anchor":"end"},YJ[F.anim?F.anim.to:F.year]);
+  if(F.cell){var rc=cellRect(F.cell);if(rc)el("rect",{"class":"zreg","data-r":F.cell[0],"data-q":F.cell[1],x:rc[0],y:rc[1],width:rc[2],height:rc[3]},el("g",{"aria-hidden":"true","pointer-events":"none","clip-path":"url(#figclip)"},svg));}
+  var leg=document.getElementById("zleg-k");if(leg)leg.hidden=!F.cell;
   var gp=el("g",{"clip-path":"url(#figclip)"},svg);
   var gn=el("g",{"aria-hidden":"true","pointer-events":"none","clip-path":"url(#figclip)"},svg);
   var gl=el("g",{"aria-hidden":"true","pointer-events":"none","clip-path":"url(#figclip)"},svg);
@@ -1373,7 +1397,7 @@ function draw(){
   if(F.anim){
     var A=F.anim;
     T.forEach(function(t){var p=t.pos[A.from],r=t.pos[A.to];
-      var dim=(F.sel&&t.id!==F.sel)||(ae2&&!emph(t));
+      var dim=(F.sel&&t.id!==F.sel)||(ae2&&!emph(t))||(!F.sel&&F.cell&&!inSel(r));
       el("circle",{"class":"dot"+(dim?" dim":""),cx:sx(p.x+(r.x-p.x)*A.e),cy:sy(p.q+(r.q-p.q)*A.e),r:7},gp);});
   }else{
     var fin=!F.zt,selG=null,nums=[];
@@ -1381,9 +1405,9 @@ function draw(){
     shownGroups().forEach(function(g){
       var n=g.its.length,m=g.m,hs=!!F.sel&&g.its.some(function(t){return t.id===F.sel;});
       if(hs)selG=g;
-      var dim=(F.sel&&!hs)||(ae2&&m===0&&!hs);
+      var dim=(F.sel&&!hs)||(ae2&&m===0&&!hs)||(!F.sel&&F.cell&&!g.its.some(function(t){return inSel(t.pos[F.year]);}));
       var cx=sx(g.x),cy=sy(g.q);
-      var a={"class":"pt"+(dim?" dim":""),"data-key":g.key,"data-ids":g.its.map(function(t){return t.id;}).join(" "),"data-n":n};
+      var a={"class":"pt"+(dim?" dim":""),"data-key":g.key,"data-rq":g.its[0].pos[F.year].ryo+g.its[0].pos[F.year].qk,"data-ids":g.its.map(function(t){return t.id;}).join(" "),"data-n":n};
       if(fin){a.tabindex="0";a.role="button";a["aria-label"]=gLabel(g,m,ae2);
         if(n>1){a["aria-controls"]="zsel";}else a["aria-pressed"]=hs?"true":"false";}
       var e=el("g",a,gp);
@@ -1452,6 +1476,7 @@ function desc(){
   var s=YJ[F.year]+"の位置。横は量的検証の点（"+(F.zoom?"7〜10点を拡大":"0〜10点")+"）、縦は質的検証の点（0〜20点）。40の取り組みを"+gs.length+"の丸にまとめています。いちばん多いのは、"+pq(big)+"の"+big.its.length+"件です。";
   if(F.zoom)s+="量的検証の点6点以下の取り組みは"+outItems().length+"件で、図の外です。";
   if(F.sel)s+="選んでいる取り組み："+F.sel+"　"+BYID[F.sel].name+"。令和3〜7年度の位置を線でつないでいます。";
+  else if(F.cell)s+="選んだ区分："+cellHead()+"。図にその区分の範囲を示しています。";
   document.getElementById("zdesc").textContent=s;}
 
 /* 動き */
@@ -1521,6 +1546,9 @@ selBox.addEventListener("keydown",function(e){
   var j=null;if(e.key==="ArrowDown")j=(i+1)%bs.length;else if(e.key==="ArrowUp")j=(i-1+bs.length)%bs.length;
   else if(e.key==="Home")j=0;else if(e.key==="End")j=bs.length-1;
   if(j!=null){e.preventDefault();bs[j].focus();}});
+document.addEventListener("keydown",function(e){if(e.key!=="Escape"||MQ.matches||!F.cell||F.pop||F.sel)return;
+  var a=document.activeElement,zu=document.getElementById("zu");if(!(zu.contains(a)||a===document.body))return;
+  e.preventDefault();var c0=F.cell;setCell(null,selBox.contains(a)||a===document.body?{r:c0[0],q:c0[1]}:null);});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&F.pop&&!selBox.contains(document.activeElement)&&svg.contains(document.activeElement))closePop(true);});
 
 /* 選ぶ */
@@ -1573,15 +1601,29 @@ function emptyPanel(){var y=F.year,h='<h3>'+YJ[y]+'</h3>';
     D.kubun.forEach(function(k){var its=T.filter(function(t){return t.pos[y].kekka===k[0];});if(!its.length)return;
       h+='<p class="zl-h">'+k[0]+'　'+esc(k[1])+'（'+its.length+'件）</p><ul class="zl">'+its.map(function(t){return '<li><button type="button" class="zl-b" data-id="'+t.id+'">'+esc(tname(t))+'</button></li>';}).join("")+'</ul>';});
     return h+'<p class="note">図の丸を選ぶと、ここに令和3〜7年度の値が出ます。</p>';}
-  var R=["D","C","B","A","S"],Q=["S","A","B","C","D"];
-  h+='<table class="zg"><caption>量的検証と質的検証の区分ごとの取り組みの数</caption><thead><tr><td></td>'+R.map(function(r){return '<th scope="col">量'+r+'</th>';}).join("")+'</tr></thead><tbody>';
-  Q.forEach(function(q){h+='<tr><th scope="row">質'+q+'</th>';R.forEach(function(r){var its=T.filter(function(t){return t.pos[y].ryo===r&&t.pos[y].qk===q;});
-    h+='<td>'+(its.length?'<button type="button" class="zg-b" data-r="'+r+'" data-q="'+q+'" aria-label="量'+r+'・質'+q+' '+its.length+'件">'+its.length+'</button>':'<span class="vh">0件</span>')+'</td>';});h+='</tr>';});
-  h+='</tbody></table><p class="note">数を押すと、その区分の取り組みが出ます。図の丸を選ぶと、ここに令和3〜7年度の値が出ます。区分は、令和7年度の報告書の一覧表の'+YJ[y]+'の行の字です。</p>';
+  var R=["D","C","B","A","S"],Q=["S","A","B","C","D"],C=F.cell;
+  h+='<table class="zg"><caption>量的検証と質的検証の区分ごとの取り組みの数</caption><thead><tr><td></td>'+R.map(function(r){return '<th scope="col"'+(C&&C[0]===r?' class="on"':'')+'>量'+r+'</th>';}).join("")+'</tr></thead><tbody>';
+  Q.forEach(function(q){h+='<tr><th scope="row"'+(C&&C[1]===q?' class="on"':'')+'>質'+q+'</th>';R.forEach(function(r){var n=cellIts([r,q],y).length,on=!!C&&C[0]===r&&C[1]===q;
+    h+='<td'+(on?' class="on"':'')+'>'+(n?'<button type="button" class="zg-b" data-r="'+r+'" data-q="'+q+'" aria-pressed="'+(on?"true":"false")+'" aria-label="量'+r+'・質'+q+' '+n+'件">'+n+'</button>':'<span class="vh">量'+r+'・質'+q+' 0件'+(on?'（選んでいます）':'')+'</span>')+'</td>';});h+='</tr>';});
+  h+='</tbody></table>';
+  if(C){var its=cellIts(C,y);
+    h+='<p class="zc-h" id="zc-h">'+cellHead()+'</p>';
+    if(its.length)h+='<ul class="zl" aria-labelledby="zc-h">'+its.map(function(t){return '<li><button type="button" class="zl-b" data-id="'+t.id+'">'+esc(tname(t))+'</button></li>';}).join("")+'</ul>';
+    else h+='<p class="zc-0">この年度は0件です。</p>';
+    if(F.zoom&&!cellRect(C))h+='<p class="sub">この区分は、量的検証の点7〜10点を拡大している図の範囲の外です。</p>';
+    h+='<button type="button" class="more" id="zcx">選択を外す</button>';}
+  h+='<p class="note">'+(C?'取り組みの名前か図の丸を押すと、ここに令和3〜7年度の値が出ます。':'数を押すと、その区分の取り組みが出て、図にその区分の範囲を示します。もう一度押すと外れます。図の丸を選ぶと、ここに令和3〜7年度の値が出ます。')+'区分は、令和7年度の報告書の一覧表の'+YJ[y]+'の行の字です。</p>';
   return h;}
+function cellHead(){return "量"+F.cell[0]+"・質"+F.cell[1]+"（"+cellIts(F.cell,F.year).length+"件）";}
+function setCell(c,focus){
+  F.cell=c;closePop(false);draw();panel();
+  if(focus){var f=c&&selBox.querySelector('.zg-b[data-r="'+c[0]+'"][data-q="'+c[1]+'"]');
+    if(!f&&focus.r)f=selBox.querySelector('.zg-b[data-r="'+focus.r+'"][data-q="'+focus.q+'"]');
+    if(f)f.focus({preventScroll:true});}}
 selBox.addEventListener("click",function(e){
   var g=e.target.closest(".zg-b");if(g){var r=g.getAttribute("data-r"),q=g.getAttribute("data-q");
-    var its=T.filter(function(t){return t.pos[F.year].ryo===r&&t.pos[F.year].qk===q;});openPop(its,"量"+r+"・質"+q+"の取り組み（"+its.length+"件）",{key:"grid|"+r+q});return;}
+    setCell(F.cell&&F.cell[0]===r&&F.cell[1]===q?null:[r,q],{r:r,q:q});return;}
+  if(e.target.closest("#zcx")){var c0=F.cell;setCell(null,{r:c0[0],q:c0[1]});return;}
   var z=e.target.closest(".zl-b");if(z){select(z.getAttribute("data-id"),true);}});
 /* 選んだ取り組みの欄 */
 function panel(){
@@ -1678,7 +1720,7 @@ window.__zuShow=function(id){
   F.sel=id;F.pop=null;draw();panel();
   document.getElementById("zu").scrollIntoView();
   var g=groupOf(id),e=g&&svg.querySelector('[data-key="'+g.key+'"]');if(e)e.focus({preventScroll:true});};
-window.__zu={F:F,groups:groups,sx:sx,sy:sy,N:N,MQ:MQ,rad:rad,setYear:setYear};
+window.__zu={F:F,groups:groups,sx:sx,sy:sy,N:N,MQ:MQ,rad:rad,setYear:setYear,setZoom:setZoom,setCell:setCell,cellRect:cellRect,RB:RB,QB:QB,geo:function(){return {X0:X0,X1:X1,Y0:Y0,Y1:Y1};}};
 syncBtns();panel();lastW=Math.floor(box.clientWidth);draw();nRender();
 })();
 syncControls();render();
@@ -1725,12 +1767,13 @@ function home(){var y=M.y,c={};KUB.forEach(function(k){c[k]=0;});T.forEach(funct
   h+='<button type="button" class="m-fold" id="m-chu-b" aria-expanded="'+(M.chu?"true":"false")+'" aria-controls="m-chu">値についての注（'+CHU_N+'件）</button><div id="m-chu"'+(M.chu?'':' hidden')+'><p>令和7年度の報告書の値について、ほかの報告書や総合戦略に別の値が書かれている所です。総合戦略の改訂で改めた目標と、報告書に理由が書かれているもののほかは、値が改められた理由は報告書に書かれていません。</p><ol class="chul">'+CHU_HTML+'</ol></div>';
   return h;}
 function grid(){var y=M.y,R=["D","C","B","A","S"],Q=["S","A","B","C","D"];
-  var h='<table class="m-grid"><caption class="vh">'+YJ[y]+'の量と質の区分ごとの取り組みの数</caption><thead><tr><td></td>'+R.map(function(r){return '<th scope="col">量'+r+'</th>';}).join("")+'</tr></thead><tbody>';
-  Q.forEach(function(q){h+='<tr><th scope="row">質'+q+'</th>';R.forEach(function(r){var n=T.filter(function(t){return t.pos[y].ryo===r&&t.pos[y].qk===q;}).length,on=M.cell&&M.cell[0]===r&&M.cell[1]===q;
-    h+='<td>'+(n?'<button type="button" class="m-gc" data-r="'+r+'" data-q="'+q+'" aria-pressed="'+(on?"true":"false")+'" aria-label="量'+r+'・質'+q+' '+n+'件">'+n+'</button>':'<span class="vh">量'+r+'・質'+q+' 0件</span>')+'</td>';});h+='</tr>';});
+  var C=M.cell;
+  var h='<table class="m-grid"><caption class="vh">'+YJ[y]+'の量と質の区分ごとの取り組みの数</caption><thead><tr><td></td>'+R.map(function(r){return '<th scope="col"'+(C&&C[0]===r?' class="on"':'')+'>量'+r+'</th>';}).join("")+'</tr></thead><tbody>';
+  Q.forEach(function(q){h+='<tr><th scope="row"'+(C&&C[1]===q?' class="on"':'')+'>質'+q+'</th>';R.forEach(function(r){var n=T.filter(function(t){return t.pos[y].ryo===r&&t.pos[y].qk===q;}).length,on=!!C&&C[0]===r&&C[1]===q;
+    h+='<td'+(on?' class="on"':'')+'>'+(n?'<button type="button" class="m-gc" data-r="'+r+'" data-q="'+q+'" aria-pressed="'+(on?"true":"false")+'" aria-label="量'+r+'・質'+q+' '+n+'件">'+n+'</button>':'<span class="vh">量'+r+'・質'+q+' 0件'+(on?'（選んでいます）':'')+'</span>')+'</td>';});h+='</tr>';});
   h+='</tbody></table>';
-  if(M.cell){var its=T.filter(function(t){return t.pos[y].ryo===M.cell[0]&&t.pos[y].qk===M.cell[1];});
-    h+='<p class="m-h4">量'+M.cell[0]+'・質'+M.cell[1]+'（'+YJ[y]+'）'+its.length+'件</p><ul class="m-list">'+its.map(function(t){return trow(t,y);}).join("")+'</ul>';}
+  if(C){var its=T.filter(function(t){return t.pos[y].ryo===C[0]&&t.pos[y].qk===C[1];});
+    h+='<p class="m-h4" id="m-gh">量'+C[0]+'・質'+C[1]+'（'+its.length+'件）</p><p class="sub">'+YJ[y]+'の行の区分です。</p>'+(its.length?'<ul class="m-list" aria-labelledby="m-gh">'+its.map(function(t){return trow(t,y);}).join("")+'</ul>':'<p>この年度は0件です。</p>')+'<button type="button" class="m-gx">選択を外す</button>';}
   return h;}
 function qres(){var q=nkey(M.q);if(!q)return "";
   var r=T.filter(function(t){return nkey(t.id+" "+t.name+" "+t.tantou.join(" ")).indexOf(q)>=0;});
@@ -1815,8 +1858,8 @@ app.addEventListener("click",function(e){
   if(b.hasAttribute("data-back")){var w=b.getAttribute("data-back");back(w==="k"?{m:"k",k:M.k,y:M.y}:{m:"home",y:M.y});return;}
   if(b.id==="m-grid-b"){M.grid=!M.grid;b.setAttribute("aria-expanded",M.grid);document.getElementById("m-grid").hidden=!M.grid;return;}
   if(b.id==="m-chu-b"){M.chu=!M.chu;b.setAttribute("aria-expanded",M.chu);document.getElementById("m-chu").hidden=!M.chu;return;}
-  if(b.classList.contains("m-gc")){var r=b.getAttribute("data-r"),q=b.getAttribute("data-q");M.cell=M.cell&&M.cell[0]===r&&M.cell[1]===q?null:[r,q];
-    document.getElementById("m-grid").innerHTML=grid();var g=document.querySelector('.m-gc[data-r="'+r+'"][data-q="'+q+'"]');if(g)g.focus();return;}
+  if(b.classList.contains("m-gc")||b.classList.contains("m-gx")){var x=b.classList.contains("m-gx"),r=x?M.cell[0]:b.getAttribute("data-r"),q=x?M.cell[1]:b.getAttribute("data-q");M.cell=x||(M.cell&&M.cell[0]===r&&M.cell[1]===q)?null:[r,q];
+    document.getElementById("m-grid").innerHTML=grid();var g=document.querySelector('.m-gc[data-r="'+r+'"][data-q="'+q+'"]')||document.getElementById("m-grid-b");if(g)g.focus();return;}
   if(b.classList.contains("m-bx")){var n=b.getAttribute("data-n");M.boxes[M.id+"|"+n]=!M.boxes[M.id+"|"+n];render(false);var g2=app.querySelector('.m-bx[data-n="'+n+'"]');if(g2)g2.focus();return;}
   if(b.hasAttribute("data-dan")){var k=b.getAttribute("data-dan"),o2=!M.dans[k];M.dans[k]=o2;b.setAttribute("aria-expanded",o2);var d=document.getElementById("m-dan-"+k);
     d.hidden=!o2;if(o2){var fn=M.dfn.filter(function(x){return x[0]===k;})[0];d.innerHTML=fn[2]();}return;}
