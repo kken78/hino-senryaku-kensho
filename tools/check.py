@@ -15,7 +15,9 @@
      - 40の取り組みを開き、成果指標の表と基準値・最終の目標値の「違い」の印の数が data.js と同じ。折れ線の破線の丸の数が、表の目標・実績の印の数と同じ
      - 年度ごとの検証の表が5列で、幅 390px では1つの年度だけを出し、前後に送れる
      - 値が違う成果指標の3つの区分の行の数が data.js と同じ
-  --shots：shots/ に画像を書く（入口と年表、図、年度ごとの検証、「違い」の印、3つの区分、幅 390px の上から下まで）
+     - タブ：初めは「まとめ」。左右の矢印と End で移る。#chigai・#t-2-7 で直接開く。図から取り組みのタブのその取り組みを開ける
+     - 幅 360px・高さ 800px の最初の1画面に、最初の数字（検証結果の数の表）が入る
+  --shots：shots/ に画像を書く（各タブの初めの状態を幅 1280・390px で、取り組みを開いた所、スマホの最初の1画面）
 
 hino-portal は、このリポジトリと同じフォルダの hino-portal か、環境変数 HINO_PORTAL で指す。
 Playwright の Chrome は /usr/bin/google-chrome があればそれを使う。終了コード：問題が無ければ 0、あれば 1。
@@ -175,11 +177,43 @@ def browser(shots):
                 ok(cnt['a'] == cnt['want']['a'] and cnt['b'] == cnt['want']['b'] and cnt['c'] == cnt['want']['c'], f'区分の行の数 {cnt}')
                 ok(cnt['np'] == 9, f'年表の出来事 {cnt["np"]}')
                 OUT['kubun'] = cnt
-                shot(pg, 'a-iriguchi-nenpyo-1280.png', '.portal-page', '#nenpyo')
-                pg.evaluate('document.getElementById("zu").scrollIntoView()')
+                # タブ：初めは「まとめ」。矢印キーで移る。# で直接開ける
+                tb = pg.evaluate('''()=>{const s=[...document.querySelectorAll('.ttab')].map(b=>b.getAttribute('aria-selected'));
+                  return {sel:s,shown:[...document.querySelectorAll('.tpanel')].filter(p=>!p.hidden).map(p=>p.id)}}''')
+                ok(tb['sel'] == ['true', 'false', 'false', 'false'] and tb['shown'] == ['tp-matome'], f'初めのタブ {tb}')
+                pg.focus('#tab-matome')
+                pg.keyboard.press('ArrowRight')
+                k = pg.evaluate('[document.activeElement.id,location.hash,document.getElementById("tp-torikumi").hidden]')
+                ok(k == ['tab-torikumi', '#torikumi', False], f'矢印キーでタブを移る {k}')
+                pg.keyboard.press('End')
+                k = pg.evaluate('[document.activeElement.id,document.getElementById("tp-ichi").hidden]')
+                ok(k == ['tab-ichi', False], f'End で最後のタブ {k}')
+                pg.goto(URL + '#chigai')
+                pg.wait_for_timeout(300)
+                k = pg.evaluate('[document.getElementById("tp-chigai").hidden,document.getElementById("tab-chigai").getAttribute("aria-selected")]')
+                ok(k == [False, 'true'], f'#chigai で開く {k}')
+                pg.goto(URL + '#t-2-7')
+                pg.wait_for_timeout(300)
+                k = pg.evaluate('[document.getElementById("tp-torikumi").hidden,!!document.getElementById("p-2-7")&&!document.getElementById("p-2-7").hidden]')
+                ok(k == [False, True], f'#t-2-7 で取り組みを開く {k}')
+                pg.goto(URL)
+                pg.wait_for_timeout(300)
+                for t in ('matome', 'torikumi', 'chigai', 'ichi'):
+                    pg.evaluate(f'document.getElementById("tab-{t}").click()')
+                    pg.wait_for_timeout(200)
+                    if shots:
+                        pg.screenshot(path=os.path.join(sd, f'tab-{t}-1280.png'), full_page=True)
+                    tr = pg.evaluate(TEXTRULE)
+                    ok(not tr, f'{w}: {t} のタブの字の決まり {tr}')
+                pg.evaluate('document.getElementById("tab-matome").click()')
+                pg.wait_for_timeout(200)
                 pg.evaluate('window.__zuShow("3-3")')
                 pg.wait_for_timeout(200)
-                shot(pg, 'b-zu-1280.png', '#zu')
+                # 図で選んで「取り組みのタブで…開く」
+                pg.click('#zgolist')
+                pg.wait_for_timeout(300)
+                k = pg.evaluate('[document.getElementById("tp-torikumi").hidden,!!document.getElementById("p-3-3")&&!document.getElementById("p-3-3").hidden]')
+                ok(k == [False, True], f'図から取り組みを開く {k}')
                 mk = pg.evaluate(MARKS)
                 OUT['marks'] = mk
                 ok(mk['tbl'] == mk['want_tbl'], f'表の「違い」の印 {mk}')
@@ -192,42 +226,51 @@ def browser(shots):
                 ok(b['minFont'] >= 14, f'{w}: 40件を開いた小さい字 {b}')
                 pg.goto(URL)
                 pg.wait_for_timeout(300)
-                pg.evaluate('window.__goTo("2-7",false)')
-                pg.wait_for_timeout(200)
-                shot(pg, 'c-nendo-1280.png', '#p-2-7 .nen')
                 pg.evaluate('window.__goTo("3-6",false)')
                 pg.wait_for_timeout(200)
-                b0 = pg.locator('#p-3-6 .ind').nth(1).locator('dl.kv .dm').first
-                b0.hover()
+                pg.locator('#p-3-6 .ind').nth(1).locator('dl.kv .dm').first.hover()
                 pg.wait_for_timeout(100)
-                shot(pg, 'd-chigai-1280.png', '#p-3-6 > h4:nth-of-type(3)', '#p-3-6 > h4:nth-of-type(4)')
-                shot(pg, 'e-kubun-a-b-1280.png', '#h-diff', '#tblDiffB')
-                shot(pg, 'e-kubun-c-1280.png', '#h-dc', '#tblDiffC', maxh=3000)
-            if w == 900:
-                shot(pg, 'a-iriguchi-nenpyo-900.png', '.portal-page', '#nenpyo')
-                pg.evaluate('window.__goTo("2-7",false)')
+                shot(pg, 'torikumi-hiraku-seika-1280.png', '#t-3-6')
+                pg.click('#st-3-6-nen')
                 pg.wait_for_timeout(200)
-                shot(pg, 'c-nendo-900.png', '#p-2-7 .nen', maxh=2000)
+                shot(pg, 'torikumi-hiraku-nendo-1280.png', '#t-3-6')
+                pg.click('#p-3-6 .nen-fold[data-k="jokyo"]')
+                pg.wait_for_timeout(100)
+                k = pg.evaluate('document.getElementById("nrr-3-6-jokyo").classList.contains("nen-closed")')
+                ok(k is False, '年度ごとの検証の段を開く')
+                shot(pg, 'torikumi-hiraku-nendo-dan-1280.png', '#t-3-6')
+                pg.click('#st-3-6-bun')
+                pg.wait_for_timeout(200)
+                shot(pg, 'torikumi-hiraku-bun-1280.png', '#t-3-6')
             if w == 390:
                 if shots:
-                    full = os.path.join(sd, 'f-sumaho-zentai-390.png')
-                    pg.screenshot(path=full, full_page=True)
-                    try:   # 上から下までの画像を、高さ 4000px ごとに分けた画像も書く（見るため）
-                        from PIL import Image
-                        im = Image.open(full)
-                        for i, y in enumerate(range(0, im.size[1], 4000), 1):
-                            im.crop((0, y, im.size[0], min(im.size[1], y + 4000))).save(os.path.join(sd, f'f-sumaho-zentai-390-{i:02d}.png'))
-                    except ImportError:
-                        pass
+                    pg.screenshot(path=os.path.join(sd, 'sumaho-saisho-390.png'))
+                    for t in ('matome', 'torikumi', 'chigai', 'ichi'):
+                        pg.evaluate(f'document.getElementById("tab-{t}").click()')
+                        pg.wait_for_timeout(200)
+                        full = os.path.join(sd, f'tab-{t}-390.png')
+                        pg.screenshot(path=full, full_page=True)
+                    pg.evaluate('document.getElementById("tab-matome").click()')
+                    pg.wait_for_timeout(200)
+                pg.set_viewport_size({'width': 360, 'height': 800})
+                pg.wait_for_timeout(200)
+                y = pg.evaluate('document.querySelector("#tblA td").getBoundingClientRect().bottom')
+                ok(y <= 800, f'360px の最初の1画面に最初の数字 {y}')
+                OUT['first_number_bottom_360'] = round(y)
+                pg.set_viewport_size({'width': 390, 'height': 900})
+                pg.wait_for_timeout(200)
                 pg.evaluate('window.__goTo("2-7",false)')
                 pg.wait_for_timeout(200)
-                v = pg.evaluate('''()=>[...document.querySelectorAll('#p-2-7 .nen-t tbody tr:not(.nen-h)')].map(tr=>[...tr.children].filter(td=>getComputedStyle(td).display!=='none').length)''')
-                ok(all(x == 1 for x in v), f'390: 年度ごとの検証で出ている年度の数 {v}')
+                shot(pg, 'torikumi-hiraku-seika-390.png', '#t-2-7', maxh=6000)
+                pg.click('#st-2-7-nen')
+                pg.wait_for_timeout(200)
+                v = pg.evaluate('''()=>[...document.querySelectorAll('#p-2-7 .nen-t tbody tr:not(.nen-h):not(.nen-closed)')].map(tr=>[...tr.children].filter(td=>getComputedStyle(td).display!=='none').length)''')
+                ok(v and all(x == 1 for x in v), f'390: 年度ごとの検証で出ている年度の数 {v}')
                 pg.locator('#p-2-7 .nen-prev').click()
                 pg.wait_for_timeout(100)
                 cur = pg.evaluate('document.querySelector("#p-2-7 .nen-cury").textContent')
                 ok(cur.startswith('令和6年度'), f'390: 前の年度へ送る {cur}')
-                shot(pg, 'f-sumaho-nendo-390.png', '#p-2-7 .nen', maxh=6000)
+                shot(pg, 'torikumi-hiraku-nendo-390.png', '#t-2-7', maxh=6000)
                 b = pg.evaluate(BASIC)
                 ok(b['overflow'] <= 0 and b['minFont'] >= 14, f'390: 開いたあと {b}')
             ok(not errs, f'{w}: コンソールのエラー {errs[:3]}')
