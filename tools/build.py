@@ -46,12 +46,12 @@ PORTAL = os.path.join(HERE, 'portal')
 TITLE = '総合戦略の検証（第2期 令和3〜7年度）'
 REPO_URL = 'https://github.com/kken78/hino-senryaku-kensho'
 TENKI = '2026年12月7日'      # データを転記した日（材料の版を上げたら直す）
-# ---- 公開のときに直す所（ここだけ） ----
+# ---- 公開のときに直す所（ここだけ）。ライセンス・ソースコード・データのリンクは 2026-12-08 に入れた ----
 PAGE_URL = 'https://kken78.github.io/hino-senryaku-kensho/'   # 公開したときのページの URL（canonical・og:url）
 NOINDEX = True               # 検索エンジンに載せないとき True（<meta name="robots" content="noindex">）。公開の方針が決まったら直す
-FOOT_SOURCE = '公開のときに決めます。'   # フッターの「ソースコード」。公開したら例：'<a href="https://github.com/kken78/hino-senryaku-kensho" target="_blank" rel="noopener">kken78/hino-senryaku-kensho{{NT}}</a>（GitHub）'
-FOOT_LICENSE = '公開のときに決めます。'  # フッターの「ライセンス」。決まったら、手本（hino-shisan）の形なら 'コードは MIT License。data.js の構造は CC BY 4.0。転記した文字と数字は日野町の公表資料によるもので、このリポジトリのライセンスの対象外です。'
-FOOT_DATA_LINK = ''          # フッターの「データ」に足す data.js へのリンク。公開したら例：'<a href="https://github.com/kken78/hino-senryaku-kensho/blob/main/data.js" target="_blank" rel="noopener">data.js（このページで使うデータ）{{NT}}</a>。'
+FOOT_SOURCE = '<a href="https://github.com/kken78/hino-senryaku-kensho" target="_blank" rel="noopener">kken78/hino-senryaku-kensho{{NT}}</a>（GitHub）'
+FOOT_LICENSE = 'コードは MIT License。data.js の構造は CC BY 4.0。転記した文字と数字は日野町の公表資料によるもので、このリポジトリのライセンスの対象外です。data.js は hino-town-docs と shiga-hino-plans のデータの構造（CC BY 4.0）をもとに作成しています。'
+FOOT_DATA_LINK = '<a href="https://github.com/kken78/hino-senryaku-kensho/blob/main/data.js" target="_blank" rel="noopener">data.js（このページで使うデータ）{{NT}}</a>、<a href="https://github.com/kken78/hino-senryaku-kensho/blob/main/inputs.lock.json" target="_blank" rel="noopener">inputs.lock.json（使った資料の版の記録）{{NT}}</a>。'
 
 
 def portal(name):
@@ -496,7 +496,7 @@ table.y5{border-collapse:collapse;table-layout:fixed;width:476px}
 </ul></dd>
 <dt>資料の時点</dt><dd><p>施策検証結果報告書は、令和3年度（令和4年11月）から令和7年度（{{R7HAKKO}}）までの5冊です。総合戦略は、令和6年3月改訂版と、その前の2つの版です。</p><p>データを転記した日：{{TENKI}}</p></dd>
 <dt>注意</dt><dd><p>内容の正確性を保証するものではありません。最新・正確な情報は日野町の公式ページでご確認ください。</p><p>報告書の数値と文は、生成AIが2回読んで書き写し、報告書の文字と機械で照合したものです。人が原典と見比べたのは、一部の行です。</p></dd>
-<dt>データ</dt><dd>{{FOOT_DATA_LINK}}このページで使うデータは data.js です。書き写した表は <a href="https://github.com/kken78/hino-town-docs" target="_blank" rel="noopener">hino-town-docs{{NT}}</a>、総合戦略のデータは <a href="https://github.com/kken78/shiga-hino-plans" target="_blank" rel="noopener">shiga-hino-plans{{NT}}</a> にあります（どちらも GitHub）。</dd>
+<dt>データ</dt><dd>{{FOOT_DATA_LINK}}書き写した表は <a href="https://github.com/kken78/hino-town-docs" target="_blank" rel="noopener">hino-town-docs{{NT}}</a>、総合戦略のデータは <a href="https://github.com/kken78/shiga-hino-plans" target="_blank" rel="noopener">shiga-hino-plans{{NT}}</a> にあります（どちらも GitHub）。</dd>
 <dt>ソースコード</dt><dd>{{FOOT_SOURCE}}</dd>
 <dt>ライセンス</dt><dd>{{FOOT_LICENSE}}</dd>
 </dl>
