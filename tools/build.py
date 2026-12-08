@@ -76,7 +76,11 @@ def render(data, meta):
         t = t.replace(k, v)
     t = t.replace('{{HEADER}}', portal('header.html').replace('<a href="https://kken78.github.io/hino-portal/#g-plan">',
                                                               '<a href="https://kken78.github.io/hino-portal/#g-plan" aria-current="page">'))
-    t = t.replace('{{SIBLINGS}}', portal('siblings-plan.html'))
+    sib = portal('siblings-plan.html')
+    cur = '<a href="' + PAGE_URL + '">総合戦略の検証</a>'
+    if sib.count(cur) != 1:
+        raise SystemExit('tools/portal/siblings-plan.html に、このページのリンク（' + cur + '）が1つではありません')
+    t = t.replace('{{SIBLINGS}}', sib.replace(cur, '<span aria-current="page">総合戦略の検証</span>'))
     li = []
     for y in reversed(YEARS):
         d = D['docs'][y]
