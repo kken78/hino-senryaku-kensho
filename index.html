@@ -262,6 +262,75 @@ dl.hani dd{margin:0}
 .ncard{border-top:1px solid var(--portal-line);padding:var(--portal-sp2) 0}
 .ncard h4{border:0;margin:0 0 var(--portal-sp1);padding:0;font-size:var(--portal-fs)}
 .ncard h4 a{font-weight:700}
+/* 幅の狭い画面の作り（PC とは別） */
+.m-app{display:none}
+@media (max-width:767px){
+ main{display:none}
+ .m-app{display:block;padding:0 0 var(--portal-sp3)}
+ .m-h{font-size:var(--portal-fs-h3);line-height:1.4;margin:var(--portal-sp1) 0 var(--portal-sp1)}
+ .m-h:focus{outline:none}
+ .m-h:focus-visible{outline:2px solid #000;box-shadow:0 0 0 4px #FFD43D}
+ .m-hs{display:block;font-size:var(--portal-fs);font-weight:400;margin:4px 0 0}
+ .m-h3{font-size:var(--portal-fs-h1);margin:var(--portal-sp3) 0 var(--portal-sp1)}
+ .m-h4{font-size:var(--portal-fs);font-weight:700;margin:var(--portal-sp1) 0 4px}
+ .m-lead{margin:0 0 var(--portal-sp2)}
+ .m-yseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--portal-sp1);margin:0 0 var(--portal-sp2)}
+ .m-yb{min-height:44px;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);border-radius:4px;font:inherit;cursor:pointer;padding:2px 4px}
+ .m-yb[aria-pressed="true"]{background:var(--portal-ai);color:var(--portal-card);font-weight:700}
+ .m-cnt{display:flex;flex-wrap:wrap;gap:var(--portal-sp2);margin:0 0 4px}
+ .m-cb{background:var(--portal-card);border:1px solid var(--portal-line);border-radius:6px;padding:var(--portal-sp1) var(--portal-sp2);min-width:7em}
+ .m-ck{font-weight:700;font-size:var(--portal-fs-h1);margin-right:var(--portal-sp1)}
+ .m-cn{font-size:var(--portal-fs-num);font-weight:800;line-height:1.2}
+ .m-cl{display:block;font-size:var(--portal-fs-sub);color:var(--portal-muted)}
+ .m-zero{margin:var(--portal-sp1) 0 4px;font-weight:700}
+ .m-fold{display:block;width:100%;text-align:left;min-height:44px;background:var(--portal-card);border:1px solid var(--portal-line);border-radius:4px;padding:var(--portal-sp1) var(--portal-sp2) var(--portal-sp1) 34px;margin:var(--portal-sp1) 0 0;font:inherit;font-weight:700;color:var(--portal-ai);cursor:pointer;position:relative}
+ .m-fold::before{content:"";position:absolute;left:14px;top:50%;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg)}
+ .m-fold[aria-expanded="false"]::before{transform:translateY(-50%) rotate(-45deg)}
+ #m-grid,#m-chu{padding:var(--portal-sp1) 0}
+ .m-grid{border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 var(--portal-sp1)}
+ .m-grid th,.m-grid td{border:1px solid var(--portal-line);text-align:center;padding:0;height:48px;font-size:var(--portal-fs-sub)}
+ .m-gc{width:100%;min-height:46px;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+ .m-gc[aria-pressed="true"]{border:4px solid var(--portal-ai-ink)}
+ #m-q{width:100%;min-height:44px;border:1px solid var(--portal-muted);border-radius:4px;padding:4px var(--portal-sp1);font:inherit}
+ .m-list{list-style:none;margin:var(--portal-sp1) 0 0;padding:0}
+ .m-list li{margin:0}
+ .m-row{display:flex;align-items:center;gap:var(--portal-sp1);min-height:48px;padding:var(--portal-sp1) 4px;border-bottom:1px solid var(--portal-line);color:var(--portal-ai);text-decoration:none}
+ .m-rn{flex:1;min-width:0;text-decoration:underline;font-weight:700}
+ .m-rd,.m-rs{display:block;font-size:var(--portal-fs-sub);color:var(--portal-muted);font-weight:400;text-decoration:none}
+ .m-rs{color:var(--portal-ink)}
+ .m-rk{flex:none;font-weight:700;font-size:var(--portal-fs-h1);color:var(--portal-ink);min-width:1.6em;text-align:center}
+ .m-rc{flex:none;color:var(--portal-muted)}
+ .m-back{min-height:44px;background:none;border:0;padding:0 0 0 18px;font:inherit;color:var(--portal-ai);text-decoration:underline;cursor:pointer;position:relative}
+ .m-back::before{content:"";position:absolute;left:2px;top:50%;width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-50%) rotate(45deg)}
+ .m-dept{margin:0 0 var(--portal-sp1);color:var(--portal-muted);font-size:var(--portal-fs-sub)}
+ .m-ynav{display:flex;align-items:center;justify-content:space-between;gap:var(--portal-sp1);margin:var(--portal-sp1) 0;padding:4px 0}
+ .m-ynav button{min-height:44px;min-width:6.5em;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);border-radius:4px;font:inherit;cursor:pointer}
+ .m-ynav button:disabled{opacity:.4;cursor:default}
+ .m-yn{margin:0;font-weight:700;font-size:var(--portal-fs-h1)}
+ .m-res{background:var(--portal-card);border:1px solid var(--portal-line);border-radius:6px;padding:var(--portal-sp1) var(--portal-sp2)}
+ .m-res p{margin:0 0 4px}
+ .m-rl{margin-right:var(--portal-sp1)}
+ .m-rv{font-size:var(--portal-fs-num);font-weight:800;margin-right:var(--portal-sp1)}
+ .m-rq{margin-left:var(--portal-sp1);font-weight:700}
+ .m-box{background:var(--portal-card);border:1px solid var(--portal-line);border-radius:6px;margin:0 0 var(--portal-sp1)}
+ .m-bx{display:block;width:100%;text-align:left;background:none;border:0;padding:var(--portal-sp1) var(--portal-sp2) var(--portal-sp1) 34px;min-height:44px;font:inherit;color:var(--portal-ink);cursor:pointer;position:relative}
+ .m-bx::before{content:"";position:absolute;left:14px;top:1.1em;width:8px;height:8px;border-right:2px solid var(--portal-ai);border-bottom:2px solid var(--portal-ai);transform:rotate(-45deg)}
+ .m-bx[aria-expanded="true"]::before{transform:rotate(45deg)}
+ .m-bn{display:block;font-weight:700;color:var(--portal-ai);text-decoration:underline}
+ .m-bv{display:block}
+ .m-bnote{margin:0;padding:0 var(--portal-sp2) var(--portal-sp1) 34px;font-size:var(--portal-fs-sub)}
+ .m-bd{padding:0 var(--portal-sp2) var(--portal-sp2)}
+ .m-5 th,.m-5 td{text-align:right;font-size:var(--portal-fs-sub);padding:4px}
+ .m-5 th:first-child{text-align:left}
+ .m-5 tr.cur th,.m-5 tr.cur td{font-weight:700}
+ .m-dan .m-danb{padding:var(--portal-sp1) 0 0}
+ .m-danb ul{padding-left:1.2em;margin:0}
+ .m-danb li{margin:0 0 var(--portal-sp1)}
+ .m-nen{list-style:none;padding:0;margin:0}
+ .m-nen li{border-bottom:1px solid var(--portal-line);padding:var(--portal-sp1) 0}
+ .m-nen p{margin:0}
+ .m-nt{font-weight:700}
+}
 /* 取り組みの一覧の表（中に開く表に当たらないよう、子の結合子で書く） */
 table.lt{border-collapse:collapse;table-layout:fixed;width:100%;margin:0 0 var(--portal-sp2)}
 table.lt>colgroup>col.lc0{width:40%}
@@ -292,7 +361,9 @@ table.lt>tbody>tr.prow[hidden]{display:none}
 .chu-sec summary{cursor:pointer;font-weight:700;font-size:var(--portal-fs-h1);color:var(--portal-ai);text-decoration:underline;min-height:40px}
 .chul{padding-left:1.6em;margin:var(--portal-sp1) 0 var(--portal-sp2)}
 .chul li{margin:0 0 var(--portal-sp1);overflow-wrap:anywhere}
-#kaitei h3{margin-top:var(--portal-sp3)}
+details.kai{margin:var(--portal-sp2) 0;border-top:1px solid var(--portal-line);padding-top:var(--portal-sp1)}
+details.kai>summary{cursor:pointer;color:var(--portal-ai);min-height:44px;display:list-item}
+details.kai>summary h3{display:inline;font-size:var(--portal-fs-h1);text-decoration:underline;margin:0}
 /* ページのタブ */
 .ttabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 var(--portal-sp3);border-bottom:1px solid var(--portal-line);position:sticky;top:0;background:var(--portal-bg);z-index:5}
 .ttab{appearance:none;border:0;background:none;cursor:pointer;font:inherit;font-size:var(--portal-fs);font-weight:700;color:var(--portal-muted);padding:10px var(--portal-sp2) 12px;border-radius:8px 8px 0 0;position:relative;min-height:44px}
@@ -408,6 +479,7 @@ details.bv summary{cursor:pointer;color:var(--portal-ai);text-decoration:underli
 <!-- portal-shared:siblings end -->
 </div></div>
 <div class="portal-wrap">
+<div class="m-app" id="m-app"></div>
 <main>
 <nav class="ttabs" role="tablist" aria-label="このページの内容">
 <button type="button" class="ttab" role="tab" id="tab-matome" aria-controls="tp-matome" aria-selected="true" tabindex="0" data-tab="matome">まとめ</button>
@@ -951,8 +1023,8 @@ listEl.addEventListener("change",function(e){var s=e.target.closest(".bunsel sel
 /* 小さな折れ線（令和7年度の報告書の目標と実績）。数値は下の表 */
 function niceMax(m){if(m<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(m)));var fs=[1,1.2,1.5,2,2.5,3,4,5,6,8,10];for(var i=0;i<fs.length;i++)if(fs[i]*p>=m)return fs[i]*p;return 10*p;}
 function fmt(v){return v.toLocaleString("ja-JP",{maximumFractionDigits:2});}
-function drawCharts(t){Array.prototype.forEach.call(document.querySelectorAll('#p-'+t.id+' .chart'),function(c){
-  var s=t.shihyo[+c.getAttribute("data-n")];
+function drawCharts(t){Array.prototype.forEach.call(document.querySelectorAll('#p-'+t.id+' .chart'),function(c){drawOne(c,t.shihyo[+c.getAttribute("data-n")]);});}
+function drawOne(c,s){
   var ser=[["mokuhyo","目標","1"],["jisseki","実績","2"]].map(function(k){return {col:k[0],lab:k[1],c:k[2],pts:s.rows.map(function(r){return {x:+r.y.slice(1),y:r.y,v:num(r[k[0]]),d:!!(r.d&&r.d[k[0]])};})};});
   var all=[];ser.forEach(function(z){z.pts.forEach(function(p){if(p.v!=null)all.push(p.v);});});
   c.innerHTML="";if(!all.length){c.style.display="none";return;}
@@ -982,7 +1054,7 @@ function drawCharts(t){Array.prototype.forEach.call(document.querySelectorAll('#
     ends[up].y=mid-10;ends[dn].y=mid+10;
     var lo=TP-4,hi=H-B-6;if(ends[up].y<lo){var s1=lo-ends[up].y;ends[up].y+=s1;ends[dn].y+=s1;}if(ends[dn].y>hi){var s2=ends[dn].y-hi;ends[up].y-=s2;ends[dn].y-=s2;}}
   ends.forEach(function(e){g+='<text class="el" x="'+(e.x+12)+'" y="'+(e.y+5)+'">'+e.lab+'</text>';});
-  c.innerHTML=g+'</svg>'+(dl.length?'<p class="sub chl"><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--portal-ink)" stroke-width="1.5" stroke-dasharray="3 2"/></svg>破線の丸：注のある値（下の表の「注」）</p>':'');});}
+  c.innerHTML=g+'</svg>'+(dl.length?'<p class="sub chl"><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--portal-ink)" stroke-width="1.5" stroke-dasharray="3 2"/></svg>破線の丸：注のある値（下の表の「注」）</p>':'');}
 
 function toggle(id,force){var t=BYID[id],p=document.getElementById("p-"+id),pr=document.getElementById("pr-"+id),b=document.querySelector("#t-"+id+" .tbtn");if(!p)return;
   var o=force!=null?force:!open[id];if(o)open[id]=1;else delete open[id];
@@ -1020,7 +1092,8 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
   var n=a.getAttribute("data-gotab");showTab(n,false);var h=document.querySelector("#tp-"+n+" h2");if(h){h.setAttribute("tabindex","-1");h.focus();}window.scrollTo(0,tabList.getBoundingClientRect().top+window.scrollY);});
 window.addEventListener("hashchange",function(){var h=location.hash.slice(1),m=h.match(/^t-(\d+-\d+)$/);if(m)goTo(m[1],false);else if(TABN.indexOf(h)>=0)showTab(h,false,true);});
 
-/* 注の一覧と、総合戦略の改訂で改めた所 */
+/* 注の一覧と、総合戦略の改訂で改めた所（幅の狭い画面でも同じ字を使う） */
+var CHU_HTML="",CHU_N=0,KAI_HTML="";
 var COLN=function(c,y){return c==="kijun"?"基準値":c==="goal"?"最終の目標値":YJ[y]+"の"+D.colj[c];};
 function goLink(t){return '<a class="gotorow" href="#t-'+t.id+'" data-goto="'+t.id+'">'+esc(tname(t))+'</a>';}
 (function(){
@@ -1040,7 +1113,7 @@ function goLink(t){return '<a class="gotorow" href="#t-'+t.id+'" data-goto="'+t.
   var k="";
   var EVNO={r4:3,r6:5};
   D.kaitei.forEach(function(K){
-    k+='<h3>'+esc(K.label)+'で改めた成果指標</h3><p class="sub">年表の'+EVNO[K.ban]+'。前の版（'+(K.ban==="r4"?BANJ.r3:BANJ.r4)+'）と比べて、取り組みの成果指標の名前・基準値・目標値（令和7年度）が改められた所です。'+(K.ban==="r6"?'新旧対照表（令和6年3月改正分）に載っています。':'この改訂の新旧対照表は、町のホームページに載っていません。')+'</p>';
+    k+='<details class="kai"><summary><h3>'+esc(K.label)+'で改めた成果指標（'+K.rows.length+'件）</h3></summary><p class="sub">年表の'+EVNO[K.ban]+'。前の版（'+(K.ban==="r4"?BANJ.r3:BANJ.r4)+'）と比べて、取り組みの成果指標の名前・基準値・目標値（令和7年度）が改められた所です。'+(K.ban==="r6"?'新旧対照表（令和6年3月改正分）に載っています。':'この改訂の新旧対照表は、町のホームページに載っていません。')+'</p>';
     k+='<table class="t st dt"><colgroup><col style="width:24%"><col style="width:22%"><col><col style="width:26%"></colgroup><thead><tr><th scope="col">取り組み</th><th scope="col">成果指標</th><th scope="col">改めた所</th><th scope="col">総合戦略のページ</th></tr></thead><tbody>';
     K.rows.forEach(function(r){var t=BYID[r.id];
       var it=r.items.map(function(i){
@@ -1050,15 +1123,16 @@ function goLink(t){return '<a class="gotorow" href="#t-'+t.id+'" data-goto="'+t.
         return '<span>'+esc(i.label)+'：'+esc(i.from)+' から '+esc(i.to)+' へ</span>';}).join("");
       var nm=r.n!=null?esc(sname(r)):'<span class="sub">報告書に載っていない成果指標</span>';
       k+='<tr><th scope="row">'+goLink(t)+'</th><td class="wide" data-label="成果指標">'+nm+'</td><td class="vals" data-label="改めた所">'+it+'</td><td class="vals" data-label="総合戦略のページ">'+r.pages.map(function(p){return '<span>'+planLink(p[0],p[1])+'</span>';}).join("")+(r.taisho?'<span>'+planLink("taisho",r.taisho,"新旧対照表 "+r.taisho+"ページ")+'</span>':'')+'</td></tr>';});
-    k+='</tbody></table>';});
-  k+='<h3>令和5年度の報告書から、測定しないとされた成果指標と、新しく載った成果指標</h3><p class="sub">年表の6。報告書の成果指標の表の字です。</p>';
+    k+='</tbody></table></details>';});
+  k+='<details class="kai"><summary><h3>令和5年度の報告書から、測定しないとされた成果指標と、新しく載った成果指標（'+D.hokoku.length+'件）</h3></summary><p class="sub">年表の6。報告書の成果指標の表の字です。</p>';
   k+='<table class="t st dt"><colgroup><col style="width:24%"><col style="width:22%"><col></colgroup><thead><tr><th scope="col">取り組み</th><th scope="col">成果指標</th><th scope="col">報告書の字</th></tr></thead><tbody>';
   D.hokoku.forEach(function(x){var t=BYID[x.id],c;
     if(x.what==="sokutei"){var r=x.reason[0];c='<span>'+YJ[x.y]+'の報告書から<q>測定しない</q>と書かれています。</span><span><q>'+esc(r.ji)+'</q></span><span class="sub">'+repLink(r.doc,r.page,YJ[r.doc]+"の報告書 "+r.page+"ページ")+'</span>';}
     else c='<span>'+YJ[x.y]+'の報告書から載っています。'+(x.bans.length?'総合戦略では'+x.bans.map(function(b){return BANJ[b];}).join("・")+'に載っています。':'総合戦略のどの版にも載っていません。')+'</span><span class="sub">'+repLink(x.y,x.page)+'</span>';
     k+='<tr><th scope="row">'+goLink(t)+'</th><td class="wide" data-label="成果指標">'+esc(sname(x))+'</td><td class="vals" data-label="報告書の字">'+c+'</td></tr>';});
-  k+='</tbody></table>';
+  k+='</tbody></table></details>';
   document.getElementById("kaitei").innerHTML=k;
+  CHU_HTML=h;CHU_N=n;KAI_HTML=k;
 })();
 function goTo(id,focus){
   if(!BYID[id])return;
@@ -1443,8 +1517,150 @@ window.__zu={F:F,groups:groups,sx:sx,sy:sy,N:N,MQ:MQ,rad:rad,setYear:setYear};
 syncBtns();panel();lastW=Math.floor(box.clientWidth);draw();nRender();
 })();
 syncControls();render();
-var hm=location.hash.match(/^#t-(\d+-\d+)$/);if(hm)goTo(hm[1],false);else showTab(location.hash.slice(1)||"matome",false,true);
+var hm=location.hash.match(/^#t-(\d+-\d+)$/)||location.hash.match(/^#m=t&id=(\d+-\d+)/);
+if(hm&&!MQ.matches)goTo(hm[1],false);else if(/^#m=ichi/.test(location.hash))showTab("ichi",false,true);else showTab(location.hash.slice(1)||"matome",false,true);
 window.__goTo=goTo;
+/* 幅の狭い画面：PC とは別の作り。1枚ずつ送る3段（初めの画面、基本目標、取り組み）と、位置づけと年表。
+   段と取り組みと年度は URL の # に持つ（#m=home&y=r7、#m=k&k=3&y=r7、#m=t&id=3-6&y=r5、#m=ichi）。ブラウザの「戻る」で前の段に戻る */
+(function(){
+var app=document.getElementById("m-app");if(!app)return;
+var M={m:"home",y:"r7",k:"",id:"",q:"",cell:null,boxes:{},dans:{},bun:false,grid:false,chu:false};
+var KUB=["S","A","B","C","D"];
+function parse(h){var o={};String(h||"").replace(/^#/,"").split("&").forEach(function(kv){var p=kv.split("=");if(p[0])o[p[0]]=decodeURIComponent(p[1]||"");});return o;}
+function hashOf(o){var a=["m="+o.m];if(o.k)a.push("k="+o.k);if(o.id)a.push("id="+o.id);if(o.y)a.push("y="+o.y);return "#"+a.join("&");}
+function fromHash(){var h=location.hash,o=parse(h),y=YS.indexOf(o.y)>=0?o.y:"r7";
+  var tm=h.match(/^#t-(\d+-\d+)$/);
+  if(tm&&BYID[tm[1]])return {m:"t",id:tm[1],y:"r7"};
+  if(h==="#ichi")return {m:"ichi",y:"r7"};
+  if(o.m==="t"&&BYID[o.id])return {m:"t",id:o.id,k:BYID[o.id].kihon_no,y:y};
+  if(o.m==="k"&&D.kihon[o.k])return {m:"k",k:o.k,y:y};
+  if(o.m==="ichi")return {m:"ichi",y:y};
+  return {m:"home",y:y};}
+function go(o,replace){var h=hashOf(o);if(replace)history.replaceState({m:1},"",h);else history.pushState({m:1},"",h);show(o,true);}
+function back(o){/* 前の段がその画面なら、ブラウザの「戻る」と同じにする */
+  if(history.state&&history.state.m&&history.state.from===hashOf(o)){history.back();return;}go(o);}
+function kekka(t,y){return t.pos[y].kekka;}
+function yseg(cls){return '<div class="m-yseg" role="group" aria-label="年度">'+YS.map(function(y){return '<button type="button" class="'+cls+'" data-y="'+y+'" aria-pressed="'+(y===M.y?"true":"false")+'">'+YJ[y]+'</button>';}).join("")+'</div>';}
+function trow(t,y){return '<li><a class="m-row" href="'+hashOf({m:"t",id:t.id,y:y})+'" data-mt="'+t.id+'"><span class="m-rn">'+esc(tname(t))+'<span class="m-rd">'+t.tantou.map(esc).join("、")+'</span></span><span class="m-rk" aria-label="'+YJ[y]+'の検証結果 '+esc(kekka(t,y))+'">'+esc(kekka(t,y))+'</span></a></li>';}
+/* 初めの画面 */
+function home(){var y=M.y,c={};KUB.forEach(function(k){c[k]=0;});T.forEach(function(t){c[kekka(t,y)]++;});
+  var h='<h2 class="m-h" tabindex="-1">'+YJ[y]+'の検証結果</h2>';
+  h+='<p class="m-lead">総合戦略は、総合計画の取り組みのなかから人口減少、超高齢社会対策に特化した施策を取り出した計画で、取り組み40を毎年検証しています。</p>';
+  h+=yseg("m-yb");
+  var nz=KUB.filter(function(k){return c[k];}),z=KUB.filter(function(k){return !c[k];});
+  h+='<div class="m-cnt">'+nz.map(function(k){var nm=D.kubun.filter(function(x){return x[0]===k;})[0][1];return '<div class="m-cb"><span class="m-ck">'+k+'</span><span class="m-cn">'+c[k]+'</span><span class="m-cl">'+esc(nm)+'</span></div>';}).join("")+'</div>';
+  if(z.length)h+='<p class="m-zero">'+z.join("、")+' は 0</p>';
+  h+='<p class="sub">令和7年度の報告書の一覧表の、'+YJ[y]+'の行の検証結果を数えたものです。</p>';
+  h+='<button type="button" class="m-fold" id="m-grid-b" aria-expanded="'+(M.grid?"true":"false")+'" aria-controls="m-grid">量と質の区分ごとの数を見る</button><div id="m-grid"'+(M.grid?'':' hidden')+'>'+grid()+'</div>';
+  h+='<h3 class="m-h3">取り組みを探す</h3><label class="vh" for="m-q">取り組みの名前か担当部署</label><input type="search" id="m-q" placeholder="取り組みの名前か担当部署" value="'+esc(M.q)+'"><ul class="m-list" id="m-qres" aria-live="polite">'+qres()+'</ul>';
+  h+='<h3 class="m-h3">基本目標から選ぶ</h3><ul class="m-list">';
+  Object.keys(D.kihon).sort().forEach(function(k){var n=T.filter(function(t){return t.kihon_no===k;}).length;
+    h+='<li><a class="m-row" href="'+hashOf({m:"k",k:k,y:y})+'" data-mk="'+k+'"><span class="m-rn">基本目標'+k+'<span class="m-rs">'+esc(D.kihon[k])+'</span></span><span class="m-rc">'+n+'件</span></a></li>';});
+  h+='<li><a class="m-row" href="#m=ichi" data-mi="1"><span class="m-rn">位置づけと年表</span></a></li></ul>';
+  h+='<button type="button" class="m-fold" id="m-chu-b" aria-expanded="'+(M.chu?"true":"false")+'" aria-controls="m-chu">値についての注（'+CHU_N+'件）</button><div id="m-chu"'+(M.chu?'':' hidden')+'><p>令和7年度の報告書の値について、ほかの報告書や総合戦略に別の値が書かれている所です。総合戦略の改訂で改めた目標と、報告書に理由が書かれているもののほかは、値が改められた理由は報告書に書かれていません。</p><ol class="chul">'+CHU_HTML+'</ol></div>';
+  return h;}
+function grid(){var y=M.y,R=["D","C","B","A","S"],Q=["S","A","B","C","D"];
+  var h='<table class="m-grid"><caption class="vh">'+YJ[y]+'の量と質の区分ごとの取り組みの数</caption><thead><tr><td></td>'+R.map(function(r){return '<th scope="col">量'+r+'</th>';}).join("")+'</tr></thead><tbody>';
+  Q.forEach(function(q){h+='<tr><th scope="row">質'+q+'</th>';R.forEach(function(r){var n=T.filter(function(t){return t.pos[y].ryo===r&&t.pos[y].qk===q;}).length,on=M.cell&&M.cell[0]===r&&M.cell[1]===q;
+    h+='<td>'+(n?'<button type="button" class="m-gc" data-r="'+r+'" data-q="'+q+'" aria-pressed="'+(on?"true":"false")+'" aria-label="量'+r+'・質'+q+' '+n+'件">'+n+'</button>':'<span class="vh">量'+r+'・質'+q+' 0件</span>')+'</td>';});h+='</tr>';});
+  h+='</tbody></table>';
+  if(M.cell){var its=T.filter(function(t){return t.pos[y].ryo===M.cell[0]&&t.pos[y].qk===M.cell[1];});
+    h+='<p class="m-h4">量'+M.cell[0]+'・質'+M.cell[1]+'（'+YJ[y]+'）'+its.length+'件</p><ul class="m-list">'+its.map(function(t){return trow(t,y);}).join("")+'</ul>';}
+  return h;}
+function qres(){var q=nkey(M.q);if(!q)return "";
+  var r=T.filter(function(t){return nkey(t.id+" "+t.name+" "+t.tantou.join(" ")).indexOf(q)>=0;});
+  return r.length?r.map(function(t){return trow(t,M.y);}).join(""):'<li class="sub">当てはまる取り組みはありません</li>';}
+/* 基本目標の画面 */
+function kihon(){var k=M.k,y=M.y;
+  var h='<button type="button" class="m-back" data-back="home">初めの画面に戻る</button>';
+  h+='<h2 class="m-h" tabindex="-1">基本目標'+k+'<span class="m-hs">'+esc(D.kihon[k])+'</span></h2>';
+  h+=yseg("m-yb")+'<p class="sub">右の字は、'+YJ[y]+'の検証結果です。</p><ul class="m-list">'+T.filter(function(t){return t.kihon_no===k;}).map(function(t){return trow(t,y);}).join("")+'</ul>';
+  return h;}
+/* 取り組みの画面 */
+function pv(v){return esc(blank(v));}
+function toriku(){var t=BYID[M.id],y=M.y,p=t.pos[y],i=YS.indexOf(y);
+  var h='<button type="button" class="m-back" data-back="k">基本目標'+t.kihon_no+'に戻る</button>';
+  h+='<h2 class="m-h" tabindex="-1">'+esc(tname(t))+'</h2><p class="m-dept">'+t.tantou.map(esc).join("、")+'</p>';
+  h+='<div class="m-ynav"><button type="button" class="m-yp"'+(i>0?'':' disabled')+' aria-label="前の年度'+(i>0?'（'+YJ[YS[i-1]]+'）':'')+'">前の年度</button><p class="m-yn" aria-live="polite">'+YJ[y]+'</p><button type="button" class="m-yx"'+(i<YS.length-1?'':' disabled')+' aria-label="次の年度'+(i<YS.length-1?'（'+YJ[YS[i+1]]+'）':'')+'">次の年度</button></div>';
+  h+='<div class="m-res"><p><span class="m-rl">検証結果</span><span class="m-rv">'+esc(p.kekka)+'</span>'+(t.inote[y]?dm(ichTip(t.inote[y])):'')+'<span class="m-rq">量'+esc(p.ryo)+'・質'+esc(p.qk)+'</span></p>';
+  h+='<p class="m-pts">①〜⑤ '+p.v.slice(0,5).join("・")+'、合計 '+p.v[5]+'</p><p class="sub">令和7年度の報告書の一覧表の、'+YJ[y]+'の行の字です。</p></div>';
+  h+='<h3 class="m-h3">成果指標</h3>';
+  t.shihyo.forEach(function(s,n){var r=s.rows.filter(function(x){return x.y===y;})[0],u=(s.rows.filter(function(x){return x.tani;})[0]||{}).tani||"",o=!!M.boxes[t.id+"|"+n];
+    h+='<div class="m-box"><button type="button" class="m-bx" data-n="'+n+'" aria-expanded="'+o+'" aria-controls="m-bx-'+n+'"><span class="m-bn">'+esc(s.name)+'</span><span class="m-bv">目標 '+pv(r.mokuhyo)+'、実績 '+pv(r.jisseki)+'、達成率 '+pv(r.tasseiritsu)+(u?'（'+esc(u)+'）':'')+'</span></button>';
+    var nt=Object.keys(D.colj).filter(function(c){return r.d&&r.d[c];});
+    if(nt.length)h+='<p class="m-bnote">'+nt.map(function(c){return D.colj[c]+dm(noteTip(r.d[c]));}).join("　")+'</p>';
+    h+='<div class="m-bd" id="m-bx-'+n+'"'+(o?'':' hidden')+'>';
+    if(o){h+='<dl class="kv">'+(s.kijun?'<dt>基準値</dt><dd>'+esc(s.kijun.ji)+'（<q>'+esc(s.kijun.midashi)+'</q>）'+(s.kijun.d?dm(noteTip(s.kijun.d)):'')+'</dd>':'')+'<dt>最終の目標値</dt><dd>'+pv(s.goal.ji)+(s.goal.d?dm(noteTip(s.goal.d)):'')+'</dd></dl>';
+      h+='<div class="chart m-chart" data-n="'+n+'"></div><table class="t m-5"><caption class="vh">'+esc(s.name)+'の令和3〜7年度の値（令和7年度の報告書）</caption><thead><tr><th scope="col">年度</th><th scope="col">目標</th><th scope="col">実績</th><th scope="col">達成率</th></tr></thead><tbody>'+
+        s.rows.map(function(x){return '<tr'+(x.y===y?' class="cur"':'')+'><th scope="row">'+YJ[x.y]+'</th><td>'+cell(x,"mokuhyo")+'</td><td>'+cell(x,"jisseki")+'</td><td>'+cell(x,"tasseiritsu")+'</td></tr>';}).join("")+'</tbody></table>';}
+    h+='</div></div>';});
+  if(t.plan_only.length)h+=planOnlyHtml(t);
+  h+='<h3 class="m-h3">'+YJ[y]+'の報告書の文</h3>';
+  var pr=YS[i-1];
+  var DANS=[];
+  if(pr)DANS.push(["kp","前の年度（"+YJ[pr]+"）の報告書の今後の取り組み",function(){return listHtml((t.bun[pr].kongo||[]).map(function(x){return [x,0];}),"");}]);
+  DANS.push(["jokyo","取り組み状況",function(){return nenList(t,y,"jokyo");}]);
+  DANS.push(["seika",(y==="r3"||y==="r4")?"実施していること":"実施したことの成果や効果",function(){return nenList(t,y,"seika");}]);
+  DANS.push(["dek","実施できていないこと・実施が困難なこと",function(){return t.matome[y]?'<p class="sub">原典では、見出し<q>'+esc(t.matome[y].join("」「"))+'</q>の下に、まとめて書かれています。</p>'+nenList(t,y,"dekiteinai"):'<h4 class="m-h4">実施できていないこと</h4>'+nenList(t,y,"dekiteinai")+'<h4 class="m-h4">実施が困難なこと</h4>'+nenList(t,y,"konnan");}]);
+  DANS.push(["kongo","今後の取り組み",function(){return nenList(t,y,"kongo");}]);
+  DANS.push(["hoka","このほかの欄",function(){return '<h4 class="m-h4">基本目標、基本的方向を踏まえて</h4>'+nenList(t,y,"fumaete")+'<h4 class="m-h4">今後の課題</h4>'+nenList(t,y,"kadai")+'<h4 class="m-h4">外部検証のコメント</h4>'+nenList(t,y,"comment");}]);
+  (t.notes[y]||[]).forEach(function(x){h+='<p class="sub">'+esc(x)+'</p>';});
+  DANS.forEach(function(d){var o=!!M.dans[d[0]];
+    h+='<div class="m-dan"><button type="button" class="m-fold" data-dan="'+d[0]+'" aria-expanded="'+o+'" aria-controls="m-dan-'+d[0]+'">'+esc(d[1])+'</button><div class="m-danb" id="m-dan-'+d[0]+'"'+(o?'':' hidden')+'>'+(o?d[2]():'')+'</div></div>';});
+  h+='<p class="sub">「前の年度と同じ文」は、前の年度の報告書の同じ欄に、同じ字の項目がある所です。</p>';
+  h+='<h3 class="m-h3">もとの資料</h3><p>'+link(y,t)+'</p>';
+  M.dfn=DANS;
+  return h;}
+/* 位置づけと年表 */
+function ichi(){var h='<button type="button" class="m-back" data-back="home">初めの画面に戻る</button><h2 class="m-h" tabindex="-1">位置づけと年表</h2>';
+  var kv=document.querySelector("#tp-ichi .ichi-kv"),sub=document.querySelector("#tp-ichi .ichi-kv + p.sub"),ln=document.querySelector("#tp-ichi .ichi-links");
+  h+='<h3 class="m-h3">このページの位置づけ</h3>'+(kv?kv.outerHTML:"")+(sub?sub.outerHTML:"")+(ln?ln.outerHTML:"");
+  h+='<h3 class="m-h3">年表（令和3〜8年度）</h3><ol class="m-nen">';
+  Array.prototype.forEach.call(document.querySelectorAll("#tp-ichi .nptbl tbody tr"),function(tr){var c=tr.children;
+    h+='<li><p class="m-nt">'+c[1].innerHTML+'</p><p>'+c[2].innerHTML+'</p><p class="sub">'+c[3].innerHTML+'</p></li>';});
+  h+='</ol>'+KAI_HTML;
+  return h;}
+function render(focus){
+  if(M.m==="t"&&!BYID[M.id])M.m="home";
+  app.innerHTML=M.m==="k"?kihon():M.m==="t"?toriku():M.m==="ichi"?ichi():home();
+  app.setAttribute("data-m",M.m);
+  Array.prototype.forEach.call(app.querySelectorAll(".m-chart"),function(c){var t=BYID[M.id];drawOne(c,t.shihyo[+c.getAttribute("data-n")]);});
+  if(focus){var h=app.querySelector(".m-h");if(h)h.focus({preventScroll:true});window.scrollTo(0,app.getBoundingClientRect().top+window.scrollY-8);}}
+function show(o,focus){hideTip();var ch=o.m!==M.m||o.id!==M.id;M.m=o.m;M.y=o.y||M.y;M.k=o.k||(o.id&&BYID[o.id]?BYID[o.id].kihon_no:M.k);M.id=o.id||"";
+  if(ch){M.boxes={};M.dans={};}render(focus);}
+function setYear(y){M.y=y;var o={m:M.m,k:M.k,id:M.id,y:y};history.replaceState(history.state,"",hashOf(o));render(false);}
+app.addEventListener("click",function(e){
+  var a=e.target.closest("a[data-mt],a[data-mk],a[data-mi],a[data-goto]");
+  if(a){e.preventDefault();var cur=hashOf({m:M.m,k:M.k,id:M.id,y:M.y}),o;
+    if(a.hasAttribute("data-mt"))o={m:"t",id:a.getAttribute("data-mt"),y:M.y};
+    else if(a.hasAttribute("data-goto"))o={m:"t",id:a.getAttribute("data-goto"),y:M.y};
+    else if(a.hasAttribute("data-mk"))o={m:"k",k:a.getAttribute("data-mk"),y:M.y};
+    else o={m:"ichi",y:M.y};
+    if(o.m==="t")o.k=BYID[o.id].kihon_no;
+    history.pushState({m:1,from:cur},"",hashOf(o));show(o,true);return;}
+  var b=e.target.closest("button");if(!b||b.classList.contains("dm"))return;
+  if(b.classList.contains("m-yb")){setYear(b.getAttribute("data-y"));var f=app.querySelector('.m-yb[data-y="'+M.y+'"]');if(f)f.focus();return;}
+  if(b.classList.contains("m-yp")||b.classList.contains("m-yx")){var i=YS.indexOf(M.y)+(b.classList.contains("m-yp")?-1:1);if(i<0||i>=YS.length)return;
+    var cls=b.classList.contains("m-yp")?".m-yp":".m-yx";M.dans={};setYear(YS[i]);var f2=app.querySelector(cls);if(f2&&f2.disabled)f2=app.querySelector(cls===".m-yp"?".m-yx":".m-yp");if(f2)f2.focus();return;}
+  if(b.hasAttribute("data-back")){var w=b.getAttribute("data-back");back(w==="k"?{m:"k",k:M.k,y:M.y}:{m:"home",y:M.y});return;}
+  if(b.id==="m-grid-b"){M.grid=!M.grid;b.setAttribute("aria-expanded",M.grid);document.getElementById("m-grid").hidden=!M.grid;return;}
+  if(b.id==="m-chu-b"){M.chu=!M.chu;b.setAttribute("aria-expanded",M.chu);document.getElementById("m-chu").hidden=!M.chu;return;}
+  if(b.classList.contains("m-gc")){var r=b.getAttribute("data-r"),q=b.getAttribute("data-q");M.cell=M.cell&&M.cell[0]===r&&M.cell[1]===q?null:[r,q];
+    document.getElementById("m-grid").innerHTML=grid();var g=document.querySelector('.m-gc[data-r="'+r+'"][data-q="'+q+'"]');if(g)g.focus();return;}
+  if(b.classList.contains("m-bx")){var n=b.getAttribute("data-n");M.boxes[M.id+"|"+n]=!M.boxes[M.id+"|"+n];render(false);var g2=app.querySelector('.m-bx[data-n="'+n+'"]');if(g2)g2.focus();return;}
+  if(b.hasAttribute("data-dan")){var k=b.getAttribute("data-dan"),o2=!M.dans[k];M.dans[k]=o2;b.setAttribute("aria-expanded",o2);var d=document.getElementById("m-dan-"+k);
+    d.hidden=!o2;if(o2){var fn=M.dfn.filter(function(x){return x[0]===k;})[0];d.innerHTML=fn[2]();}return;}
+  if(b.classList.contains("more")){var ul=b.previousElementSibling;Array.prototype.forEach.call(ul.querySelectorAll("li[hidden]"),function(li){li.hidden=false;});var f3=ul.querySelector("li[tabindex]");b.remove();if(f3)f3.focus();return;}
+});
+app.addEventListener("input",function(e){if(e.target.id!=="m-q")return;M.q=e.target.value;document.getElementById("m-qres").innerHTML=qres();});
+function sync(){if(!MQ.matches)return;var o=fromHash();show(o,false);}
+window.addEventListener("popstate",function(){if(MQ.matches)show(fromHash(),true);});
+window.addEventListener("hashchange",function(){if(MQ.matches){var o=fromHash();if(hashOf({m:M.m,k:M.k,id:M.id,y:M.y})!==hashOf(o))show(o,true);}});
+function onMQm(){if(MQ.matches)sync();}
+if(MQ.addEventListener)MQ.addEventListener("change",onMQm);else MQ.addListener(onMQm);
+window.__m={M:M,go:go,show:show};
+sync();
+})();
 })();
 </script>
 </body>
