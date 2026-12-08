@@ -175,6 +175,37 @@ DOTS = r'''(y) => { const out = [], z = window.__zu, W = document.documentElemen
  if (!tip.hidden && tip.classList.contains('tipl')) out.push(['まとめの図の吹き出し', y + ' 焦点を外しても消えない']);
  return [n, out]; }'''
 
+# 取り組みを選んで再生：各年度で、選んだ丸の位置・道すじの点の数・右の欄の年度・年度のボタン。終わったら5年分
+PLAYSEL = r'''async ([id, zoom, cell]) => { const z = window.__zu, F = z.F, out = [], YS = ['r3', 'r4', 'r5', 'r6', 'r7'], yj = y => '令和' + y.slice(1) + '年度';
+ z.setZoom(zoom, false); z.setCell(cell ? [cell[0], cell[1]] : null); window.__zuShow(id); F.spd = 0.02;
+ const t = window.KENSHO.torikumi.find(x => x.id === id); let steps = 0;
+ const snap = y => { const end = y === 'end', yy = end ? 'r7' : y, k = YS.indexOf(yy), p = t.pos[yy];
+  const c = document.querySelector('#fig .hcur'), h = document.querySelector('#fig .hist');
+  if (!c || !h) { out.push(['選んだ取り組みの再生', id + ' ' + y + ' 丸か線が無い']); return; }
+  if (Math.abs(+c.getAttribute('cx') - z.sx(p.x)) > 0.01 || Math.abs(+c.getAttribute('cy') - z.sy(p.q)) > 0.01) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 丸の位置']);
+  if (+h.dataset.n !== k + 1) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 道すじの点の数 ' + h.dataset.n]);
+  const seen = new Set([yy]); YS.slice(0, k + 1).forEach(v => { if (t.pos[v].x === p.x && t.pos[v].q === p.q) seen.add(v); });
+  document.querySelectorAll('#fig .hdot').forEach(d => d.dataset.ys.split(' ').forEach(v => seen.add(v)));
+  if (seen.size !== k + 1 || YS.slice(0, k + 1).some(v => !seen.has(v))) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 通った年度の印 ' + [...seen].join(',')]);
+  const b = document.querySelector('#zyears button[aria-pressed="true"]'), tr = document.querySelector('#zsel tr.cur th');
+  if (!b || b.dataset.y !== yy) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 年度のボタン']);
+  if (!tr || tr.textContent.indexOf(yj(yy)) !== 0) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 右の欄の年度 ' + (tr && tr.textContent)]);
+  const labs = [...document.querySelectorAll('#fig .laby,#fig .labc')].map(e => e.textContent).join(' '), ly = new Set();
+  for (const m of labs.matchAll(/令和(\d)(?:〜(\d))?年度/g)) { for (let v = +m[1]; v <= +(m[2] || m[1]); v++) ly.add('r' + v); }
+  if (!zoom && (ly.size !== k + 1 || YS.slice(0, k + 1).some(v => !ly.has(v)))) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 年度の字 ' + labs]);
+  if (end && (F.pl || F.play)) out.push(['選んだ取り組みの再生', id + ' 終わっても再生の状態が残る']);
+  steps++; };
+ await new Promise(done => { z.onStep = y => { snap(y); if (y === 'end') done(); }; z.play(); setTimeout(done, 20000); });
+ z.onStep = null; F.spd = 1;
+ if (steps !== 6) out.push(['選んだ取り組みの再生', id + ' 年度の数 ' + steps]);
+ /* 途中で年度を押すと止まる */
+ F.spd = 0.3; z.play(); await new Promise(r => setTimeout(r, 400)); document.querySelector('#zyears button[data-y="r4"]').click();
+ await new Promise(r => setTimeout(r, 900));
+ if (F.year !== 'r4' || F.pl || F.play) out.push(['選んだ取り組みの再生', id + ' 途中で年度を押しても止まらない ' + F.year]);
+ if (document.querySelector('#fig .hist') && +document.querySelector('#fig .hist').dataset.n !== 5) out.push(['選んだ取り組みの再生', id + ' 止めたあと5年分が出ない']);
+ F.spd = 1; z.setCell(null); z.setZoom(false, false); F.sel = null; z.setYear('r7', false);
+ return out; }'''
+
 TIPS = r'''(root) => { const R = document.querySelector(root) || document.body, out = []; let n = 0;
  const W = document.documentElement.clientWidth;
  [...R.querySelectorAll('button.dm')].filter(b => b.getClientRects().length && !b.closest('[hidden]')).forEach(b => {
@@ -267,6 +298,15 @@ def run_pc(br, w, R):
     if pg.evaluate('window.__zu.F.cell'):
         R.found.append(('区分の領域', f'{w}', 'Escape で外れない'))
     pg.evaluate('window.__zu.setCell(null)')
+    # 取り組みを選んで再生（全部の取り組み。区分のますを選んだまま・拡大したときも数件）
+    for k in ids:
+        for k2, v2 in pg.evaluate(PLAYSEL, [k, False, None]):
+            R.found.append((k2, f'{w}', v2))
+        R.clicks += 2
+    for k, zoom, cell in (('1-3', False, 'SB'), ('1-3', True, None), ('2-1', True, 'SB'), ('4-12', False, 'AA')):
+        for k2, v2 in pg.evaluate(PLAYSEL, [k, zoom, cell]):
+            R.found.append((k2, f'{w} 拡大{zoom} ます{cell}', v2))
+        R.clicks += 3
     # まとめの図：年度ごとに、丸を全部
     for y in ys:
         pg.evaluate(f'window.__zu.setYear("{y}",false)')

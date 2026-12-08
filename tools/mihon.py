@@ -146,6 +146,67 @@ def hover_shots(pc, sp, sizes):
     sizes[nm] = compose(nm, a, b, None, '見本：基準値を横の破線で引いた形（PC だけ。本体には入れていない）')
 
 
+def fig_at(pc, k, upto, cell=None):
+    """取り組み k を選び、再生して upto の年度（r3〜r7。'end' は終わったあと）で止めた図と右の欄を撮る"""
+    pc.goto('about:blank')
+    pc.goto(URL)
+    pc.wait_for_timeout(250)
+    calm(pc)
+    if cell:
+        pc.evaluate(f'window.__zu.setCell(["{cell[0]}","{cell[1]}"])')
+    pc.evaluate(f'window.__zuShow("{k}")')
+    if upto:
+        pc.evaluate('''(u)=>new Promise(d=>{const z=window.__zu;z.F.spd=0.05;z.onStep=y=>{if(y===u){z.F.spd=1000;z.onStep=null;d();}};z.play();})''', upto)
+        pc.evaluate('window.__zu.F.spd=1')
+    pc.evaluate('document.activeElement&&document.activeElement.blur&&document.activeElement.blur()')
+    pc.evaluate('window.scrollTo(0, document.querySelector("#zu .zmain").getBoundingClientRect().top+scrollY-8)')
+    pc.wait_for_timeout(200)
+    h = pc.evaluate('Math.min(1400, document.querySelector("#zu .zmain").getBoundingClientRect().bottom + 8)')
+    return Image.open(io.BytesIO(pc.screenshot(clip={'x': 0, 'y': 0, 'width': 1280, 'height': h})))
+
+
+def sp_toriku(sp, k):
+    sp.goto('about:blank')
+    sp.goto(URL + f'#m=t&id={k}&y=r7')
+    sp.wait_for_timeout(250)
+    return grab(sp, '.m-res')
+
+
+def play_shots(pc, sp, sizes):
+    """取り組みを選んだときの道すじと再生"""
+    for i, (k, upto, cell, lab) in enumerate((
+            ('1-3', None, None, '1-3 を選んで止まっている（年度の字と向きの矢じり。スマホには図が無い）'),
+            ('1-3', 'r5', None, '1-3 を選んで再生した途中（令和5年度まで進んだ所）'),
+            ('1-3', 'end', None, '1-3 を選んで再生が終わった所'),
+            ('2-5', 'end', None, '位置がほとんど変わらない取り組み（2-5）を再生したあと'),
+            ('1-3', 'r5', 'SB', '量S・質B のますを選んだまま 1-3 を選んで再生した途中（令和5年度）')), 21):
+        a = fig_at(pc, k, upto, cell)
+        b = sp_toriku(sp, k)
+        nm = f'mihon-{i}-saisei-{k}-{upto or "tomatte"}{"-" + cell.lower() if cell else ""}.png'
+        sizes[nm] = compose(nm, a, b, None, lab)
+    # 再生の途中のコマを横に並べた1枚（令和3〜7年度の5コマ。図だけ）
+    frames = []
+    for y in ('r3', 'r4', 'r5', 'r6', 'r7'):
+        im = fig_at(pc, '1-3', y)
+        x0 = pc.evaluate('Math.floor(document.getElementById("figbox").getBoundingClientRect().left) - 8')
+        x1 = pc.evaluate('Math.ceil(document.getElementById("figbox").getBoundingClientRect().right) + 8')
+        frames.append(im.crop((x0, 0, x1, im.height)))
+    gap, pad, top = 16, 24, 60
+    W = pad * 2 + sum(f.width for f in frames) + gap * 4
+    H = top + max(f.height for f in frames) + pad
+    out = Image.new('RGB', (W, H), (255, 255, 255))
+    d = ImageDraw.Draw(out)
+    d.text((pad, 14), '1-3 を選んで再生したときのコマ（PC。左から令和3・4・5・6・7年度まで進んだ所）', fill=(26, 32, 44), font=font(28))
+    x = pad
+    for f in frames:
+        out.paste(f, (x, top))
+        d.rectangle([x - 1, top - 1, x + f.width, top + f.height], outline=(200, 208, 220))
+        x += f.width + gap
+    nm = 'mihon-26-saisei-koma.png'
+    out.save(os.path.join(OUT, nm))
+    sizes[nm] = out.size
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     chrome = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
@@ -246,6 +307,7 @@ def main():
             n = f'mihon-{i}-kubun-{(cell or "nashi").lower()}-{y}{"-kakudai" if zoom else ""}.png'
             sizes[n] = compose(n, a, b, None, lab)
         hover_shots(pc, sp, sizes)
+        play_shots(pc, sp, sizes)
         br.close()
     for k, v in sizes.items():
         print(os.path.join(OUT, k), v)
