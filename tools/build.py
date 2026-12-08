@@ -274,6 +274,7 @@ dl.kv dd .sub{display:block}
 .dm:hover{background:var(--portal-bg)}
 #tip{position:absolute;z-index:20;max-width:360px;background:var(--portal-card);color:var(--portal-ink);border:2px solid var(--portal-ink);border-radius:4px;padding:6px 10px;font-size:var(--portal-fs-sub);line-height:1.6;box-shadow:0 2px 8px rgba(0,0,0,.18);overflow-wrap:anywhere}
 #tip[hidden]{display:none}
+#tip.tipl{white-space:pre-line;pointer-events:none}
 /* 表 */
 table.t{border-collapse:collapse;width:100%;margin:0 0 var(--portal-sp1)}
 .t caption{text-align:left;font-weight:700;padding:0 0 4px}
@@ -360,6 +361,12 @@ table.y5{border-collapse:collapse;table-layout:fixed;width:476px}
 .chart .s2{stroke:var(--portal-cat2);fill:none;stroke-width:2}
 .chart .m1{stroke:var(--portal-cat1);fill:var(--portal-card);stroke-width:2}
 .chart .m2{fill:var(--portal-cat2)}
+.chart .hl{stroke:var(--portal-ink);stroke-width:1;stroke-dasharray:2 3;visibility:hidden}
+.chart .hl.on{visibility:visible}
+.chart .m1.on{stroke-width:3.5}
+.chart .m2.on{stroke:var(--portal-ink);stroke-width:2}
+.chart svg:focus{outline:none}
+.chart svg:focus-visible{outline:3px solid var(--portal-ink);outline-offset:2px}
 .ranh{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--portal-sp2);margin:var(--portal-sp2) 0 4px}
 .ranh h5{margin:0}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--portal-sp1) var(--portal-sp3)}
@@ -553,13 +560,46 @@ function showTip(b,p){tipB=b;pin=!!p;tip.textContent=b.getAttribute("data-tip");
   var vw=document.documentElement.clientWidth,r=b.getBoundingClientRect();tip.style.maxWidth=Math.min(360,vw-16)+"px";
   var tw=tip.offsetWidth,left=Math.max(8,Math.min(r.left,vw-tw-8));
   tip.style.left=(left+window.scrollX)+"px";tip.style.top=(r.bottom+window.scrollY+4)+"px";}
-function hideTip(){tipB=null;pin=false;tip.hidden=true;}
+function hideTip(){tipB=null;pin=false;tip.hidden=true;tip.classList.remove("tipl");}
+/* 図の吹き出し：own（重ねた要素）の下か、r（画面の中の四角）の下に出す。画面の左右の外に出さない */
+function showTipAt(own,text,r){tipB=own;pin=false;tip.textContent=text;tip.classList.add("tipl");tip.hidden=false;
+  var vw=document.documentElement.clientWidth;tip.style.maxWidth=Math.min(360,vw-16)+"px";
+  var tw=tip.offsetWidth,left=Math.max(8,Math.min((r.left+r.right)/2-tw/2,vw-tw-8));
+  tip.style.left=(left+window.scrollX)+"px";tip.style.top=(r.bottom+window.scrollY+8)+"px";}
+/* 成果指標の図：年度の値（下の表と同じ字） */
+function cellTxt(r,c){return (r[c]===""||r[c]==null?"空欄":r[c])+(r.d&&r.d[c]?"（注あり）":"");}
+function chTip(s,r){var st=rowState(r),a=[YJ[r.y]];
+  if(st)a.push(st+(r.d&&Object.keys(D.colj).some(function(c){return r.d[c];})?"（注あり）":""));
+  else a.push("目標 "+cellTxt(r,"mokuhyo")+"　実績 "+cellTxt(r,"jisseki")+"　達成率 "+cellTxt(r,"tasseiritsu")+(r.tani?"　単位 "+r.tani:""));
+  if(s.kijun)a.push("基準値 "+s.kijun.ji+"（"+s.kijun.midashi+"）"+(s.kijun.d?"（注あり）":""));
+  return a.join("\n");}
+function chSet(c,y){var v=c.querySelector("svg");if(!v)return;
+  Array.prototype.forEach.call(v.querySelectorAll(".hl"),function(l){l.classList.toggle("on",l.getAttribute("data-y")===y);});
+  Array.prototype.forEach.call(v.querySelectorAll(".m1,.m2"),function(m){var on=m.getAttribute("data-y")===y;m.classList.toggle("on",on);});
+  if(!y){if(tipB===v)hideTip();c._y=null;return;}
+  c._y=y;var r=c._hv.s.rows.filter(function(x){return x.y===y;})[0],rc=v.getBoundingClientRect(),xs=c._hv.xs.filter(function(x){return x[0]===y;})[0];
+  var px=rc.left+xs[1]*rc.width/c._hv.W;
+  showTipAt(v,chTip(c._hv.s,r),{left:px,right:px,bottom:rc.bottom});}
+function chNear(c,e){var v=c.querySelector("svg"),rc=v.getBoundingClientRect(),x=(e.clientX-rc.left)*c._hv.W/rc.width,best=null;
+  c._hv.xs.forEach(function(z){var d=Math.abs(z[1]-x);if(!best||d<best[1])best=[z[0],d];});return best?best[0]:null;}
+document.addEventListener("pointermove",function(e){var c=e.target.closest&&e.target.closest(".chart");if(!c||!c._hv||e.pointerType!=="mouse"||!e.target.closest("svg"))return;
+  var y=chNear(c,e);if(y!==c._y)chSet(c,y);});
+document.addEventListener("pointerout",function(e){var c=e.target.closest&&e.target.closest(".chart");if(!c||!c._hv||e.pointerType!=="mouse")return;
+  var v=c.querySelector("svg");if(v&&!v.contains(e.relatedTarget)&&document.activeElement!==v)chSet(c,null);});
+document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".chart");if(!c||!c._hv||!e.target.closest("svg"))return;chSet(c,chNear(c,e));});
+document.addEventListener("focusin",function(e){var c=e.target.closest&&e.target.closest(".chart");if(!c||!c._hv||e.target.tagName.toLowerCase()!=="svg")return;
+  chSet(c,c._y||c._hv.xs[c._hv.xs.length-1][0]);});
+document.addEventListener("focusout",function(e){var c=e.target.closest&&e.target.closest(".chart");if(c&&c._hv)chSet(c,null);});
+document.addEventListener("keydown",function(e){var c=e.target.closest&&e.target.closest(".chart");if(!c||!c._hv||e.target.tagName.toLowerCase()!=="svg")return;
+  var ys=c._hv.xs.map(function(z){return z[0];}),i=ys.indexOf(c._y),j=null;
+  if(e.key==="ArrowRight")j=Math.min(ys.length-1,i+1);else if(e.key==="ArrowLeft")j=Math.max(0,i<0?ys.length-1:i-1);else if(e.key==="Home")j=0;else if(e.key==="End")j=ys.length-1;
+  if(j==null)return;e.preventDefault();chSet(c,ys[j]);});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".dm");
   if(b){e.stopPropagation();if(tipB===b&&pin)hideTip();else showTip(b,true);return;}
   if(tipB&&!tip.contains(e.target))hideTip();},true);
 document.addEventListener("pointerover",function(e){var b=e.target.closest&&e.target.closest(".dm");if(b&&e.pointerType==="mouse"&&!(pin&&tipB===b))showTip(b,false);});
 document.addEventListener("pointerout",function(e){var b=e.target.closest&&e.target.closest(".dm");if(b&&!pin&&tipB===b&&!b.contains(e.relatedTarget))hideTip();});
-document.addEventListener("focusin",function(e){var b=e.target.closest&&e.target.closest(".dm");if(b&&tipB!==b)showTip(b,false);else if(!b&&tipB&&!pin)hideTip();});
+document.addEventListener("focusin",function(e){var b=e.target.closest&&e.target.closest(".dm");if(b&&tipB!==b)showTip(b,false);else if(!b&&tipB&&!pin&&!tipB.contains(e.target))hideTip();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&tipB){var b=tipB;hideTip();if(b.isConnected)b.focus();}});
 
 /* 節1 */
@@ -782,9 +822,10 @@ function drawOne(c,s){
   var W=Math.max(220,Math.min(560,c.clientWidth||560)),H=184,L=Math.max(64,Math.ceil(14+8.8*lw)),R=56,TP=22,B=30;
   var X=function(x){return L+(x-3)*(W-L-R)/4;},Y=function(v){return TP+(mx-v)*(H-TP-B)/(mx-mn);};
   var dl=[];ser.forEach(function(z){z.pts.forEach(function(p){if(p.d&&p.v!=null)dl.push(YJ[p.y]+"の"+z.lab);});});
-  var g='<svg xmlns="'+SVGNS+'" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(s.name)+'の目標と実績（令和3年度〜令和7年度、令和7年度の報告書の値）。'+(dl.length?'注のある値：'+esc(dl.join("、"))+'。':'')+'数値は下の表を参照">';
+  var g='<svg xmlns="'+SVGNS+'" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" tabindex="0" role="img" aria-label="'+esc(s.name)+'の目標と実績（令和3年度〜令和7年度、令和7年度の報告書の値）。'+(dl.length?'注のある値：'+esc(dl.join("、"))+'。':'')+'数値は下の表を参照">';
   [mn,(mn+mx)/2,mx].forEach(function(v){g+='<line class="gr" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(L-6)+'" y="'+(Y(v)+5)+'" text-anchor="end">'+fmt(v)+'</text>';});
   g+='<line class="ax" x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(mn)+'" y2="'+Y(mn)+'"/>';
+  s.rows.forEach(function(r){var x=X(+r.y.slice(1));g+='<line class="hl" data-y="'+r.y+'" x1="'+x+'" x2="'+x+'" y1="'+TP+'" y2="'+Y(mn)+'"/>';});
   /* 年度の字は、間が狭いときは両端と中央だけ */
   var gap=(W-L-R)/4,xl=gap>=76?[3,4,5,6,7]:gap>=48?[3,5,7]:[3,7];
   xl.forEach(function(x){var a=x===3&&gap<76?"start":x===7&&gap<76?"end":"middle",xx=a==="start"?X(x)-12:a==="end"?X(x)+12:X(x);
@@ -793,7 +834,7 @@ function drawOne(c,s){
   ser.forEach(function(z){var d="",pen=false,last=null;
     z.pts.forEach(function(p){if(p.v==null){pen=false;return;}d+=(pen?"L":"M")+X(p.x)+" "+Y(p.v)+" ";pen=true;last=p;});
     if(d)g+='<path class="s'+z.c+'" d="'+d+'"/>';
-    z.pts.forEach(function(p){if(p.v==null)return;g+=z.c==="1"?'<circle class="m1" cx="'+X(p.x)+'" cy="'+Y(p.v)+'" r="4"/>':'<rect class="m2" x="'+(X(p.x)-4)+'" y="'+(Y(p.v)-4)+'" width="8" height="8"/>';
+    z.pts.forEach(function(p){if(p.v==null)return;g+=z.c==="1"?'<circle class="m1" data-y="'+p.y+'" cx="'+X(p.x)+'" cy="'+Y(p.v)+'" r="4"/>':'<rect class="m2" data-y="'+p.y+'" x="'+(X(p.x)-4)+'" y="'+(Y(p.v)-4)+'" width="8" height="8"/>';
       /* 注のある値の点：破線の丸で囲む（色だけで示さない） */
       if(p.d)g+='<circle class="dmk" data-y="'+p.y+'" data-c="'+z.col+'" cx="'+X(p.x)+'" cy="'+Y(p.v)+'" r="9"/>';});
     if(last)ends.push({lab:z.lab,x:X(last.x),y:Y(last.v)});});
@@ -802,6 +843,7 @@ function drawOne(c,s){
     ends[up].y=mid-10;ends[dn].y=mid+10;
     var lo=TP-4,hi=H-B-6;if(ends[up].y<lo){var s1=lo-ends[up].y;ends[up].y+=s1;ends[dn].y+=s1;}if(ends[dn].y>hi){var s2=ends[dn].y-hi;ends[up].y-=s2;ends[dn].y-=s2;}}
   ends.forEach(function(e){g+='<text class="el" x="'+(e.x+12)+'" y="'+(e.y+5)+'">'+e.lab+'</text>';});
+  c._hv={s:s,xs:s.rows.map(function(r){return [r.y,X(+r.y.slice(1))];}),W:W};
   c.innerHTML=g+'</svg>'+(dl.length?'<p class="sub chl"><svg width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="9" fill="none" stroke="var(--portal-ink)" stroke-width="1.5" stroke-dasharray="3 2"/></svg>破線の丸：注のある値（下の表の「注」）</p>':'');}
 
 function toggle(id,force){var t=BYID[id],p=document.getElementById("p-"+id),pr=document.getElementById("pr-"+id),b=document.querySelector("#t-"+id+" .tbtn");if(!p)return;
@@ -935,7 +977,6 @@ ZU_SECTION = r'''
 <span id="zleg-k" hidden><svg width="26" height="18"><rect x="2" y="2" width="22" height="14" fill="var(--portal-ai)" fill-opacity=".1" stroke="var(--portal-ai-ink)" stroke-width="2.5"/></svg>四角：選んだ区分の範囲（範囲の外の丸は薄く）</span>
 <span><svg width="44" height="18"><path d="M4 13 L22 5 L40 11" fill="none" stroke="var(--portal-ai-ink)" stroke-width="1.5"/><circle cx="4" cy="13" r="3.5" fill="var(--portal-ai-ink)"/><circle cx="22" cy="5" r="3.5" fill="var(--portal-ai-ink)"/><circle cx="40" cy="11" r="3.5" fill="var(--portal-ai-ink)"/></svg>線：選んだ取り組みの令和3〜7年度の位置</span>
 </div>
-<p class="sub zhov" id="zhov"></p>
 </div>
 <div class="zsel" id="zsel" aria-live="polite"></div>
 </div>
@@ -1001,7 +1042,6 @@ ZU_CSS = r'''
 .legend{font-size:var(--portal-fs-sub);color:var(--portal-muted);display:flex;flex-wrap:wrap;gap:4px var(--portal-sp3);margin:var(--portal-sp1) 0 0;align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .legend svg{flex:none}
-.zhov{min-height:1.7em;margin:4px 0 0;color:var(--portal-ink)}
 .zsel{background:var(--portal-bg);border-left:4px solid var(--portal-ai);padding:var(--portal-sp1) var(--portal-sp2) var(--portal-sp2)}
 .zsel h3{font-size:var(--portal-fs-h1);margin:var(--portal-sp1) 0 4px}
 .zsel .meta{font-size:var(--portal-fs-sub);margin:0 0 var(--portal-sp1)}
@@ -1117,7 +1157,7 @@ function gLabel(g,m,ae){
 /* 描く */
 function draw(){
   var ae=document.activeElement,fk=ae&&svg.contains(ae)?ae.getAttribute("data-key"):null;
-  geom();svg.textContent="";
+  geom();svg.textContent="";if(tipB&&!tipB.isConnected)hideTip();
   var defs=el("defs",{},svg),cp=el("clipPath",{id:"figclip"},defs);
   el("rect",{x:X0-20,y:0,width:W-X0+20,height:Y1+20},cp);
   var bg=el("g",{"aria-hidden":"true"},svg);
@@ -1332,13 +1372,23 @@ svg.addEventListener("keydown",function(e){
   if(t.classList&&t.classList.contains("outbtn")){e.preventDefault();openOut();return;}
   var k=t.getAttribute&&t.getAttribute("data-key");if(!k)return;e.preventDefault();
   var g=shownGroups().filter(function(x){return x.key===k;})[0];if(g)activate(g);});
-var hov=document.getElementById("zhov");
-function hovText(g){if(!g)return "";
-  return YJ[F.year]+"　"+pq(g)+"　"+(g.its.length===1?g.its[0].id+"　"+g.its[0].name:g.its.length+"件："+g.its.map(function(t){return t.id;}).join("、"));}
-svg.addEventListener("pointermove",function(e){var c=near(pt(e),4);hov.textContent=c.length?hovText(c[0][1]):"";});
-svg.addEventListener("pointerleave",function(){hov.textContent="";});
+/* 丸に重ねる・焦点を当てると、吹き出しで点と区分を出す（再生と拡大の動きの間は出さない） */
+function hovText(g){var p=g.its[0].pos[F.year],v="量的検証 "+p.x+"点（量"+p.ryo+"）　質的検証 "+p.q+"点（質"+p.qk+"）";
+  if(g.its.length===1)return g.its[0].id+"　"+g.its[0].name+"\n"+YJ[F.year]+"　"+v+"　検証結果 "+p.kekka;
+  var a=[YJ[F.year]+"　同じ位置に"+g.its.length+"件",v];
+  g.its.slice(0,5).forEach(function(t){a.push(t.id+"　"+t.name+"（検証結果 "+t.pos[F.year].kekka+"）");});
+  if(g.its.length>5)a.push("ほか"+(g.its.length-5)+"件");
+  return a.join("\n");}
+function hovShow(g){if(!g||F.anim||F.zt){hovHide();return;}
+  var e=svg.querySelector('[data-key="'+g.key+'"]');if(!e)return;if(tipB===e)return;
+  var rc=svg.getBoundingClientRect(),k=rc.width/W,re=g.re||g.r,cx=rc.left+sx(g.x)*k,cy=rc.top+sy(g.q)*k;
+  showTipAt(e,hovText(g),{left:cx,right:cx,bottom:cy+re*k});}
+function hovHide(){if(tipB&&!pin&&(svg.contains(tipB)||!tipB.isConnected))hideTip();}
+svg.addEventListener("pointermove",function(e){if(e.pointerType!=="mouse")return;var c=near(pt(e),4);if(c.length)hovShow(c[0][1]);else hovHide();});
+svg.addEventListener("pointerleave",hovHide);
 svg.addEventListener("focusin",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-key");
-  var g=shownGroups().filter(function(x){return x.key===k;})[0];hov.textContent=g?hovText(g):"";});
+  var g=shownGroups().filter(function(x){return x.key===k;})[0];if(g)hovShow(g);});
+svg.addEventListener("focusout",function(){hovHide();});
 
 /* 何も選んでいないときの右の欄：その年度の区分ごとの取り組みの数（図と同じ年度） */
 var ZEMPTY="grid";

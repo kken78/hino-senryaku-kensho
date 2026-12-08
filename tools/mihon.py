@@ -62,6 +62,90 @@ def compose(name, pc, sp, out=None, title=''):
     return im.size
 
 
+def clip_tip(pg, top_sel, extra=8):
+    """top_sel の要素の上から、その要素と吹き出しの下端の大きいほうまでを撮る"""
+    top = pg.evaluate('(s)=>document.querySelector(s).getBoundingClientRect().top+scrollY', top_sel) - extra
+    bot = pg.evaluate('(s)=>{const a=document.querySelector(s).getBoundingClientRect().bottom,t=document.getElementById("tip"),b=t.hidden?0:t.getBoundingClientRect().bottom;return Math.max(a,b)+scrollY}', top_sel) + extra
+    w = pg.viewport_size['width']
+    return Image.open(io.BytesIO(pg.screenshot(full_page=True, clip={'x': 0, 'y': max(0, top), 'width': w, 'height': min(MAXH, bot - top)})))
+
+
+HL = '([k,n,y])=>{const c=document.querySelectorAll(k+" .chart")[n],v=c.querySelector("svg"),l=v.querySelector(\'.hl[data-y="\'+y+\'"]\'),r=v.getBoundingClientRect();return [r.left+(+l.getAttribute("x1"))*r.width/c._hv.W,r.top+r.height/2]}'
+
+
+def hover_shots(pc, sp, sizes):
+    """値に重ねた所（成果指標の図とまとめの図）と、基準値の横の破線の見本"""
+    for i, (k, n, y, lab) in enumerate((('1-2', 0, 'r5', '成果指標の図の令和5年度に重ねた（1-2。指標が2つ）'),
+                                        ('2-7', 0, 'r5', '目標の値が改められた年度に重ねた（2-7。目標の値に注）'),
+                                        ('3-6', 0, 'r5', '注のある値に重ねた（3-6。実績と達成率に注）')), 15):
+        pc.goto('about:blank')
+        pc.goto(URL)
+        pc.wait_for_timeout(250)
+        calm(pc)
+        pc.evaluate(f'window.__goTo("{k}",false)')
+        pc.click(f'#st-{k}-shihyo')
+        pc.wait_for_timeout(200)
+        pc.evaluate(f'document.querySelectorAll("#p-{k} .chart")[{n}].scrollIntoView({{block:"center"}})')
+        x, yy = pc.evaluate(HL, [f'#p-{k}', n, y])
+        pc.mouse.move(x, yy)
+        pc.wait_for_timeout(150)
+        a = clip_tip(pc, f'#p-{k} .ind:nth-of-type({n + 1})')
+        sp.goto('about:blank')
+        sp.goto(URL + f'#m=t&id={k}&y={y}')
+        sp.wait_for_timeout(250)
+        calm(sp)
+        sp.click(f'.m-bx[data-n="{n}"]')
+        sp.wait_for_timeout(150)
+        sp.evaluate('document.querySelector(".m-chart").scrollIntoView({block:"center"})')
+        x, yy = sp.evaluate(HL, ['#m-app', 0, y])
+        sp.mouse.click(x, yy)
+        sp.wait_for_timeout(150)
+        b = clip_tip(sp, '.m-box')
+        nm = f'mihon-{i}-atai-{k}-{y}.png'
+        sizes[nm] = compose(nm, a, b, None, lab)
+    # まとめの図の丸に重ねた所（スマホには図が無いので、スマホは初めの画面）
+    for i, (sel, lab) in enumerate((('[data-n="1"]', 'まとめの図の丸に重ねた（1件の丸。スマホには図が無い）'),
+                                     ('[data-n="7"]', 'まとめの図の数字の丸に重ねた（同じ位置に7件。スマホには図が無い）')), 18):
+        pc.goto('about:blank')
+        pc.goto(URL)
+        pc.wait_for_timeout(300)
+        calm(pc)
+        # ページ全体を撮ると幅が変わって図が描き直され、吹き出しが消えるので、画面の中だけを撮る
+        pc.evaluate('window.scrollTo(0, document.querySelector("#zu .zmain").getBoundingClientRect().top+scrollY-8)')
+        pc.wait_for_timeout(200)
+        pc.query_selector(f'#fig .pt{sel} .dot').hover()
+        pc.wait_for_timeout(150)
+        h = pc.evaluate('Math.min(900, Math.max(document.querySelector("#zu .zmain").getBoundingClientRect().bottom, document.getElementById("tip").getBoundingClientRect().bottom) + 8)')
+        a = Image.open(io.BytesIO(pc.screenshot(clip={'x': 0, 'y': 0, 'width': 1280, 'height': h})))
+        sp.goto('about:blank')
+        sp.goto(URL)
+        b = grab(sp, '#m-grid-b')
+        nm = f'mihon-{i}-atai-maru{sel[9]}.png'
+        sizes[nm] = compose(nm, a, b, None, lab)
+    # 基準値の横の破線の見本（本体には入れていない。画像のためにだけ線を足す）
+    pc.goto('about:blank')
+    pc.goto(URL)
+    pc.wait_for_timeout(250)
+    calm(pc)
+    pc.evaluate('window.__goTo("1-2",false)')
+    pc.click('#st-1-2-shihyo')
+    pc.wait_for_timeout(200)
+    pc.evaluate('''(()=>{document.querySelectorAll("#p-1-2 .chart").forEach((c,n)=>{const s=window.KENSHO.torikumi.find(t=>t.id==="1-2").shihyo[n];if(!s.kijun)return;
+      const v=parseFloat(s.kijun.ji.normalize("NFKC").replace(/[^0-9.]/g,"")),svg=c.querySelector("svg"),gs=[...svg.querySelectorAll("line.gr")];
+      const val=l=>parseFloat(l.nextElementSibling.textContent.replace(/,/g,"")),a=gs[0],b=gs[gs.length-1],ya=+a.getAttribute("y1"),yb=+b.getAttribute("y1"),va=val(a),vb=val(b);
+      const y=ya+(v-va)*(yb-ya)/(vb-va),NS="http://www.w3.org/2000/svg",l=document.createElementNS(NS,"line");
+      [["x1",a.getAttribute("x1")],["x2",a.getAttribute("x2")],["y1",y],["y2",y],["stroke","var(--portal-ink)"],["stroke-width","1.5"],["stroke-dasharray","6 4"]].forEach(p=>l.setAttribute(p[0],p[1]));svg.appendChild(l);
+      const t=document.createElementNS(NS,"text");t.setAttribute("x",+a.getAttribute("x1")+4);t.setAttribute("y",y-5);t.textContent="基準値 "+s.kijun.ji;svg.appendChild(t);});})()''')
+    a = clip_tip(pc, '#sp-1-2-shihyo')
+    sp.goto('about:blank')
+    sp.goto(URL + '#m=t&id=1-2&y=r7')
+    sp.wait_for_timeout(250)
+    sp.click('.m-bx[data-n="0"]')
+    b = clip_tip(sp, '.m-box')
+    nm = 'mihon-20-kijun-hasen-mihon.png'
+    sizes[nm] = compose(nm, a, b, None, '見本：基準値を横の破線で引いた形（PC だけ。本体には入れていない）')
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     chrome = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
@@ -161,6 +245,7 @@ def main():
             b = Image.open(io.BytesIO(sp.screenshot(full_page=True, clip={'x': 0, 'y': top, 'width': 390, 'height': min(MAXH, bot - top)})))
             n = f'mihon-{i}-kubun-{(cell or "nashi").lower()}-{y}{"-kakudai" if zoom else ""}.png'
             sizes[n] = compose(n, a, b, None, lab)
+        hover_shots(pc, sp, sizes)
         br.close()
     for k, v in sizes.items():
         print(os.path.join(OUT, k), v)
