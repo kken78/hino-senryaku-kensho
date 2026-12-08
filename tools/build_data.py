@@ -28,7 +28,7 @@ TCOLS = ['ten1', 'ten2', 'ten3', 'ten4', 'ten5', 'gokei', 'ryo', 'shitsu', 'kekk
 # 区分の境目（報告書の本文「２．検証方法」。令和7年度の報告書 8ページ）。下で、一覧表の全部の行の区分と合うことを確かめる
 RYO_HANI = [('S', 9, 10), ('A', 7, 8), ('B', 5, 6), ('C', 3, 4), ('D', 0, 2)]
 SHITSU_HANI = [('S', 17, 20), ('A', 13, 16), ('B', 9, 12), ('C', 5, 8), ('D', 1, 4)]
-# 担当部署の並び（町のホームページ「窓口案内・各課連絡先」の順。依頼者の決定 2026-12-07「建制順」）
+# 担当部署の並び（町のホームページ「窓口案内・各課連絡先」の順。作成者の決定 2026-12-07「建制順」）
 KA_ORDER = ['住民課', '税務課', '福祉保健課', '子ども支援課', '長寿福祉課', '出納室', '上下水道課', '農林課', '商工観光課',
             '建設計画課', '交通環境政策課', '学校教育課', '生涯学習課', '図書館', '企画振興課', '総務課', '議会事務局']
 EXPECT = {'sheet': 200, 'ichiran': 1000, 'torikumi': 40, 'shihyo_r7': 65, 'taio': 66}
@@ -340,7 +340,7 @@ def build(inp, local_dir=None):
         bans = {b: t[f'keikaku_label_{b}'] for b in BANS if t[f'keikaku_label_{b}']}
         base = dict(k=k, jun=int(t['shihyo_jun']), tsunagi=t['tsunagi'], note=t['note'])
         if t['tsunagi'] == 'fumei':
-            # つながず、2つの指標として出す（依頼者の指示 2026-12-07）。総合戦略の版の名前が報告書と同じ版と、違う版に分ける
+            # つながず、2つの指標として出す（作成者の決定 2026-12-07）。総合戦略の版の名前が報告書と同じ版と、違う版に分ける
             same = {b: l for b, l in bans.items() if any(nsp(l) == nsp(t[f'hokoku_label_{y}']) for y in rep)}
             other = {b: l for b, l in bans.items() if b not in same}
             series.append(dict(base, rep=rep, bans=same, fumei='shin'))

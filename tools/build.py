@@ -8,8 +8,8 @@
   shiga-hino-plans  data/plans/senryaku2.json（取り組み e001〜e040）、data/text_raw/senryaku2/ の3つの版と新旧対照表、
                     data/sources_index.tsv
 このリポジトリ：
-  data/shihyo-taio.tsv     成果指標の対応の表（下書き。依頼者の確認の前）
-  data/shihyo-keikaku.tsv  総合戦略の3つの版の成果指標の基準値と目標値（下書き。依頼者の確認の前）
+  data/shihyo-taio.tsv     成果指標の対応の表（下書き。作成者が確認する前）
+  data/shihyo-keikaku.tsv  総合戦略の3つの版の成果指標の基準値と目標値（下書き。作成者が確認の前）
   tools/portal/            hino-portal の shared/ の写し（共通の見出し・ナビ・ページの一覧・フッター・shell.css）
 
 材料の置き場所：このリポジトリと同じフォルダの hino-town-docs と shiga-hino-plans。別の場所にあるときは、
@@ -46,6 +46,12 @@ PORTAL = os.path.join(HERE, 'portal')
 TITLE = '総合戦略の検証（第2期 令和3〜7年度）'
 REPO_URL = 'https://github.com/kken78/hino-senryaku-kensho'
 TENKI = '2026年12月7日'      # データを転記した日（材料の版を上げたら直す）
+# ---- 公開のときに直す所（ここだけ） ----
+PAGE_URL = 'https://kken78.github.io/hino-senryaku-kensho/'   # 公開したときのページの URL（canonical・og:url）
+NOINDEX = True               # 検索エンジンに載せないとき True（<meta name="robots" content="noindex">）。公開の方針が決まったら直す
+FOOT_SOURCE = '公開のときに決めます。'   # フッターの「ソースコード」。公開したら例：'<a href="https://github.com/kken78/hino-senryaku-kensho" target="_blank" rel="noopener">kken78/hino-senryaku-kensho{{NT}}</a>（GitHub）'
+FOOT_LICENSE = '公開のときに決めます。'  # フッターの「ライセンス」。決まったら、手本（hino-shisan）の形なら 'コードは MIT License。data.js の構造は CC BY 4.0。転記した文字と数字は日野町の公表資料によるもので、このリポジトリのライセンスの対象外です。'
+FOOT_DATA_LINK = ''          # フッターの「データ」に足す data.js へのリンク。公開したら例：'<a href="https://github.com/kken78/hino-senryaku-kensho/blob/main/data.js" target="_blank" rel="noopener">data.js（このページで使うデータ）{{NT}}</a>。'
 
 
 def portal(name):
@@ -83,6 +89,8 @@ def render(data, meta):
     ich = meta['ich_diff']
     ich_txt = '、'.join(f'{k} の{YJ[y]}' for (k, y) in sorted(ich, key=lambda x: (B.keyf(x[0]), x[1])))
     ev = events(D, meta)
+    t = t.replace('{{FOOT_SOURCE}}', FOOT_SOURCE).replace('{{FOOT_LICENSE}}', FOOT_LICENSE).replace('{{FOOT_DATA_LINK}}', FOOT_DATA_LINK)
+    t = t.replace('{{HEADMETA}}', head_meta())
     rep = {'R7URL': D['docs']['r7']['url'], 'PAGEURL': D['page_url'], 'NTP': NTP, 'NT': NT, 'TITLE': TITLE,
            'ICHN': str(len(ich)), 'ICHTXT': ich_txt, 'TENKI': TENKI, 'REPO': REPO_URL,
            'R7HAKKO': hk['r7']['ji'], 'NENPYO': nenpyo_html(ev), 'NENPYO_TBL': nenpyo_table(ev),
@@ -97,6 +105,22 @@ def render(data, meta):
     if left:
         raise B.BuildError(f'index.html に埋め残しがある：{left}')
     return t
+
+
+ICON = '<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNiAyNiI+PHJlY3Qgd2lkdGg9IjI2IiBoZWlnaHQ9IjI2IiByeD0iNiIgZmlsbD0iI0VGRjNGOSIvPjxyZWN0IHg9IjMiIHk9IjE1IiB3aWR0aD0iMjAiIGhlaWdodD0iMy40IiByeD0iMS43IiBmaWxsPSIjMUU0RTlDIi8+PHJlY3QgeD0iNS41IiB5PSI5LjUiIHdpZHRoPSIxNSIgaGVpZ2h0PSIzLjQiIHJ4PSIxLjciIGZpbGw9IiMzQjZGQkYiLz48cmVjdCB4PSI5IiB5PSI0IiB3aWR0aD0iOCIgaGVpZ2h0PSIzLjQiIHJ4PSIxLjciIGZpbGw9IiNDMzNEMkUiLz48L3N2Zz4=">'
+
+
+def head_meta():
+    """ページの頭の meta（手本の hino-shisan と同じ形。ファビコンはポータルと同じ図を data: で持つので、ファイルは要らない）"""
+    desc = '日野町くらし安心ひとづくり総合戦略（第2期）の取り組み40について、令和3〜7年度の施策検証結果報告書の点・検証結果・成果指標・内部検証の文を並べる（非公式）。'
+    h = [f'<link rel="canonical" href="{PAGE_URL}">', ICON, '<meta property="og:type" content="website">',
+         '<meta property="og:site_name" content="日野町データポータル（非公式）">',
+         f'<meta property="og:title" content="{TITLE}｜日野町データポータル">',
+         '<meta property="og:description" content="日野町の総合戦略（第2期）の毎年の施策検証の結果（令和3〜7年度）を、取り組みごとに並べる。公開資料から作成した個人の試作。">',
+         f'<meta property="og:url" content="{PAGE_URL}">']
+    if NOINDEX:
+        h.insert(0, '<meta name="robots" content="noindex">')
+    return '\n'.join(h)
 
 
 def zen(n):
@@ -214,6 +238,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 <meta name="theme-color" content="#1E4E9C">
 <title>{{TITLE}}｜日野町データポータル（非公式）</title>
 <meta name="description" content="日野町くらし安心ひとづくり総合戦略（第2期）の取り組み40について、令和3〜7年度の施策検証結果報告書の点・検証結果・成果指標・内部検証の文を、令和7年度の報告書に立って並べる（非公式）。">
+{{HEADMETA}}
 <!-- portal-shared:css start -->
 <style>
 {{SHELL}}
@@ -373,7 +398,7 @@ table.y5{border-collapse:collapse;table-layout:fixed;width:476px}
 </nav>
 
 <section class="tpanel" role="tabpanel" id="tp-matome" aria-labelledby="tab-matome">
-<p class="ichi-mini">総合戦略は、総合計画の取り組みのなかから人口減少、超高齢社会対策に特化した施策を取り出した計画で、毎年、外部委員が検証しています。値は令和7年度の報告書のものです。<button type="button" class="tlink" data-gotab="ichi">位置づけと年表を見る</button></p>
+<p class="ichi-mini">総合戦略は、総合計画の取り組みのなかから人口減少、超高齢社会対策に特化した施策を取り出した計画で、毎年、外部委員が検証しています。値は令和7年度の報告書のものです。<button type="button" class="tlink navlink" data-gotab="ichi">位置づけと年表を見る</button></p>
 <section class="sec" aria-labelledby="h-kazu">
 <h2 id="h-kazu">検証結果の数</h2>
 <div id="tblA"></div>
@@ -471,9 +496,9 @@ table.y5{border-collapse:collapse;table-layout:fixed;width:476px}
 </ul></dd>
 <dt>資料の時点</dt><dd><p>施策検証結果報告書は、令和3年度（令和4年11月）から令和7年度（{{R7HAKKO}}）までの5冊です。総合戦略は、令和6年3月改訂版と、その前の2つの版です。</p><p>データを転記した日：{{TENKI}}</p></dd>
 <dt>注意</dt><dd><p>内容の正確性を保証するものではありません。最新・正確な情報は日野町の公式ページでご確認ください。</p><p>報告書の数値と文は、生成AIが2回読んで書き写し、報告書の文字と機械で照合したものです。人が原典と見比べたのは、一部の行です。</p></dd>
-<dt>データ</dt><dd>このページで使うデータは data.js です。書き写した表は <a href="https://github.com/kken78/hino-town-docs" target="_blank" rel="noopener">hino-town-docs{{NT}}</a>、総合戦略のデータは <a href="https://github.com/kken78/shiga-hino-plans" target="_blank" rel="noopener">shiga-hino-plans{{NT}}</a> にあります（どちらも GitHub）。</dd>
-<dt>ソースコード</dt><dd>公開のときに決めます。</dd>
-<dt>ライセンス</dt><dd>公開のときに決めます。</dd>
+<dt>データ</dt><dd>{{FOOT_DATA_LINK}}このページで使うデータは data.js です。書き写した表は <a href="https://github.com/kken78/hino-town-docs" target="_blank" rel="noopener">hino-town-docs{{NT}}</a>、総合戦略のデータは <a href="https://github.com/kken78/shiga-hino-plans" target="_blank" rel="noopener">shiga-hino-plans{{NT}}</a> にあります（どちらも GitHub）。</dd>
+<dt>ソースコード</dt><dd>{{FOOT_SOURCE}}</dd>
+<dt>ライセンス</dt><dd>{{FOOT_LICENSE}}</dd>
 </dl>
 </div></footer>
 <!-- portal-shared:footer end -->
@@ -681,6 +706,7 @@ function listHtml(items,tagt){
   h+='</ul>';if(items.length>3)h+='<button type="button" class="more">残り'+(items.length-3)+'項目を表示</button>';
   return h;}
 function ktext(s){return s.replace(/\s/g,"");}
+function listAll(items){return items&&items.length?'<ul>'+items.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>':'<p class="sub">項目はありません</p>';}
 {{NEN_JS}}
 function pair(t,ran){
   var L=st.bL,R=st.bR,a=t.bun[L][ran],b=t.bun[R][ran];
@@ -813,7 +839,7 @@ window.addEventListener("hashchange",function(){var h=location.hash.slice(1),m=h
 /* 注の一覧と、総合戦略の改訂で改めた所（幅の狭い画面でも同じ字を使う） */
 var CHU_HTML="",CHU_N=0,KAI_HTML="";
 var COLN=function(c,y){return c==="kijun"?"基準値":c==="goal"?"最終の目標値":YJ[y]+"の"+D.colj[c];};
-function goLink(t){return '<a class="gotorow" href="#t-'+t.id+'" data-goto="'+t.id+'">'+esc(tname(t))+'</a>';}
+function goLink(t){return '<a class="gotorow navlink" href="#t-'+t.id+'" data-goto="'+t.id+'">'+esc(tname(t))+'</a>';}
 (function(){
   var h="",n=0;
   T.forEach(function(t){
@@ -1003,10 +1029,10 @@ table.nt{border-collapse:collapse;margin:0 0 var(--portal-sp1);table-layout:fixe
 .nt thead th{font-weight:700;font-size:var(--portal-fs-sub)}
 .nt tbody th{font-weight:700;font-size:var(--portal-fs-sub)}
 .nt td.corner{border:0}
-.ncell{display:block;width:100%;min-width:44px;min-height:46px;margin:0;padding:0;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);border-radius:0;font-weight:700;cursor:pointer;text-decoration:underline}
+.ncell{display:block;width:100%;min-width:44px;min-height:46px;margin:0;padding:0;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);border-radius:0;font-weight:700;cursor:pointer;text-decoration:none}
 .ncell[aria-pressed="true"]{border:4px solid var(--portal-ai-ink);color:var(--portal-ai-ink);background:var(--portal-bg)}
 details.hanid{margin:0 0 var(--portal-sp1)}
-details.hanid summary{cursor:pointer;color:var(--portal-ai);text-decoration:underline;min-height:40px;display:list-item;padding:8px 0 0}
+details.hanid summary{cursor:pointer;color:var(--portal-ink);min-height:40px;display:list-item;padding:8px 0 0}
 details.hanid dl.hani{margin:var(--portal-sp1) 0 0}
 dl.hani{display:grid;grid-template-columns:auto 1fr;gap:0 var(--portal-sp2);margin:0 0 var(--portal-sp1)}
 dl.hani dt{margin:0;font-weight:700;color:var(--portal-ink)}
@@ -1413,6 +1439,8 @@ syncBtns();panel();lastW=Math.floor(box.clientWidth);draw();nRender();
 # ---- 位置づけ・年表・年度ごとの検証の部品（index.html に差し込む） ----
 
 NEN_CSS = r'''
+/* 別の画面（タブ）へ移るリンクの右向きの印 */
+.navlink::after{content:"";display:inline-block;width:7px;height:7px;margin:0 4px 1px 6px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
 /* 年度ごとの検証の数の表と文（2026-12-08） */
 .nen-t thead th{padding:0}
 .nen-yh{display:block;width:100%;text-align:left;background:var(--portal-card);border:0;border-bottom:3px solid transparent;padding:6px var(--portal-sp1);font:inherit;font-weight:700;color:var(--portal-ai);cursor:pointer;min-height:44px}
@@ -1450,7 +1478,7 @@ table.zg{border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 var(-
 .zg caption{text-align:left;font-size:var(--portal-fs-sub);color:var(--portal-muted);padding:0 0 4px}
 .zg th,.zg td{border:1px solid var(--portal-line);text-align:center;padding:0;height:40px;font-size:var(--portal-fs-sub);background:var(--portal-card)}
 .zg thead td{border:0;background:none}
-.zg-b{width:100%;min-height:38px;background:var(--portal-card);color:var(--portal-ai);border:0;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.zg-b{width:100%;min-height:38px;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
 .zl-h{font-weight:700;margin:var(--portal-sp1) 0 4px}
 ul.zl{list-style:none;margin:0;padding:0}
 .zl-b{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--portal-line);padding:4px 0;font:inherit;font-size:var(--portal-fs-sub);color:var(--portal-ai);cursor:pointer}
@@ -1498,7 +1526,7 @@ ul.zl{list-style:none;margin:0;padding:0}
  #m-grid,#m-chu{padding:var(--portal-sp1) 0}
  .m-grid{border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 var(--portal-sp1)}
  .m-grid th,.m-grid td{border:1px solid var(--portal-line);text-align:center;padding:0;height:48px;font-size:var(--portal-fs-sub)}
- .m-gc{width:100%;min-height:46px;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+ .m-gc{width:100%;min-height:46px;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
  .m-gc[aria-pressed="true"]{border:4px solid var(--portal-ai-ink)}
  #m-q{width:100%;min-height:44px;border:1px solid var(--portal-muted);border-radius:4px;padding:4px var(--portal-sp1);font:inherit}
  .m-list{list-style:none;margin:var(--portal-sp1) 0 0;padding:0}
@@ -1525,7 +1553,7 @@ ul.zl{list-style:none;margin:0;padding:0}
  .m-bx{display:block;width:100%;text-align:left;background:none;border:0;padding:var(--portal-sp1) var(--portal-sp2) var(--portal-sp1) 34px;min-height:44px;font:inherit;color:var(--portal-ink);cursor:pointer;position:relative}
  .m-bx::before{content:"";position:absolute;left:14px;top:1.1em;width:8px;height:8px;border-right:2px solid var(--portal-ai);border-bottom:2px solid var(--portal-ai);transform:rotate(-45deg)}
  .m-bx[aria-expanded="true"]::before{transform:rotate(45deg)}
- .m-bn{display:block;font-weight:700;color:var(--portal-ai);text-decoration:underline}
+ .m-bn{display:block;font-weight:700;color:var(--portal-ink)}
  .m-bv{display:block}
  .m-bnote{margin:0;padding:0 var(--portal-sp2) var(--portal-sp1) 34px;font-size:var(--portal-fs-sub)}
  .m-bd{padding:0 var(--portal-sp2) var(--portal-sp2)}
@@ -1634,7 +1662,7 @@ details.kai>summary h3{display:inline;font-size:var(--portal-fs-h1);color:var(--
 .chart .dmk{fill:none;stroke:var(--portal-ink);stroke-width:1.5;stroke-dasharray:3 2}
 .chl{display:flex;align-items:center;gap:6px;margin:0 0 var(--portal-sp1)}
 details.bv{margin:0 0 var(--portal-sp1)}
-details.bv summary{cursor:pointer;color:var(--portal-ai);text-decoration:underline;min-height:32px}
+details.bv summary{cursor:pointer;color:var(--portal-ink);font-weight:700;min-height:44px;display:flex;align-items:center}
 /* 年度ごとの検証 */
 .nen-ctl,.nen-cury{display:none}
 .nen-scroll{overflow-x:auto;margin:0 0 var(--portal-sp2);background:var(--portal-card)}
@@ -1651,7 +1679,7 @@ details.bv summary{cursor:pointer;color:var(--portal-ai);text-decoration:underli
 .nen-t dl{margin:0}
 .nen-t dt{font-weight:700;margin:4px 0 0}
 .nen-t dd{margin:0}
-.nen-t details summary{cursor:pointer;color:var(--portal-ai);text-decoration:underline}
+.nen-t details summary{cursor:pointer;color:var(--portal-ink)}
 .nen-t h6{font-size:var(--portal-fs);margin:var(--portal-sp1) 0 2px}
 .nen-kek{font-weight:700}
 .nen-t tr.nen-closed{display:none!important}
@@ -1677,17 +1705,17 @@ details.bv summary{cursor:pointer;color:var(--portal-ai);text-decoration:underli
 .tbtn[aria-expanded="true"]::before,.m-bx[aria-expanded="true"]::before{transform:none}
 .m-fold[aria-expanded="false"]::before,.nen-fold[aria-expanded="false"]::before{transform:translateY(-50%)}
 .nen-fold{text-decoration:none;color:var(--portal-ink)}
-.nen-fold:hover{text-decoration:underline}
-details.kai>summary,.chu-sec summary,details.bv>summary{list-style:none;position:relative;padding-left:36px;display:block}
-details.kai>summary::-webkit-details-marker,.chu-sec summary::-webkit-details-marker,details.bv>summary::-webkit-details-marker{display:none}
-details.kai>summary::before,.chu-sec summary::before,details.bv>summary::before{content:"＋";position:absolute;left:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:1.5px solid var(--portal-ai);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:var(--portal-fs-sub);font-weight:700;line-height:1;color:var(--portal-ai);background:var(--portal-card);box-sizing:border-box}
-details.kai[open]>summary::before,.chu-sec details[open]>summary::before,details.bv[open]>summary::before{content:"−"}
+
+details.kai>summary,.chu-sec summary,details.bv>summary,details.hanid>summary,.nen-t details>summary{list-style:none;position:relative;padding-left:36px;display:block}
+details.kai>summary::-webkit-details-marker,.chu-sec summary::-webkit-details-marker,details.bv>summary::-webkit-details-marker,details.hanid>summary::-webkit-details-marker,.nen-t details>summary::-webkit-details-marker{display:none}
+details.kai>summary::before,.chu-sec summary::before,details.bv>summary::before,details.hanid>summary::before,.nen-t details>summary::before{content:"＋";position:absolute;left:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:1.5px solid var(--portal-ai);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:var(--portal-fs-sub);font-weight:700;line-height:1;color:var(--portal-ai);background:var(--portal-card);box-sizing:border-box}
+details.kai[open]>summary::before,.chu-sec details[open]>summary::before,details.bv[open]>summary::before,details.hanid[open]>summary::before,.nen-t details[open]>summary::before{content:"−"}
 details.kai>summary{min-height:44px;display:flex;align-items:center}
 .navbtn{position:relative;padding-right:32px!important}
 .navbtn::after{content:"";position:absolute;right:12px;top:50%;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateY(-50%) rotate(45deg)}
 /* 取り組みの一覧の行（PC）：名前を押すとその場で開く */
 .lrow .tbtn{color:var(--portal-ink);text-decoration:none;font-weight:700;display:flex;gap:var(--portal-sp1);align-items:flex-start;min-height:30px}
-.lrow .tbtn:hover .tnm{text-decoration:underline}
+
 .lrow .tno{flex:none;width:3.2em;color:var(--portal-muted)}
 .lrow .tnm{flex:1}
 .lrow .ltan{margin-left:calc(36px + 3.2em + var(--portal-sp1))}
@@ -1938,7 +1966,7 @@ function nenBun(t,y){
   R+='<h6 class="nb-d"><q>今後の取り組み</q></h6>'+nenList(t,y,"kongo");
   R+='<details class="bv nb-hoka"><summary>このほかの欄（<q>基本目標、基本的方向を踏まえて</q>、<q>今後の課題</q>、外部検証のコメント）</summary><p class="nb-s">基本目標、基本的方向を踏まえて</p>'+nenList(t,y,"fumaete")+'<p class="nb-s">今後の課題</p>'+nenList(t,y,"kadai")+'<p class="nb-s">外部検証のコメント</p>'+nenList(t,y,"comment")+'</details>';
   if(!p)return h+'<div class="nb nb1"><div class="nb-r">'+R+'</div></div><p class="sub">令和2年度の報告書（第1期の総合戦略）は、このページでは扱っていません。</p>';
-  var L='<h5 class="nb-h">前の年度（'+YJ[p]+'）の報告書の<q>今後の取り組み</q></h5><div class="nb-sp" aria-hidden="true"></div>'+listHtml((t.bun[p].kongo||[]).map(function(x){return [x,0];}),"");
+  var L='<h5 class="nb-h">前の年度（'+YJ[p]+'）の報告書の<q>今後の取り組み</q></h5><div class="nb-sp" aria-hidden="true"></div>'+listAll(t.bun[p].kongo);
   return h+'<p class="sub">左と右の項目が対応しているかどうかは、示していません。</p><div class="nb"><div class="nb-l">'+L+'</div><div class="nb-r">'+R+'</div></div>';}
 function nenHtml(t){
   var cur=st.ny,h='<div class="nen" data-id="'+t.id+'">';

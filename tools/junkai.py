@@ -69,6 +69,18 @@ PROBE = r'''([root, mobile]) => {
   if (e.classList.contains('dm')) return;
   const r = e.getBoundingClientRect(); if (r.height < 43.5) out.push(['押す所が低い', e.className + ' ' + e.textContent.trim().slice(0, 12) + ' ' + Math.round(r.height)]);
  });
+ /* その場で開く所：下線なし、左に「＋」「−」。別の画面へ移る所：右向きの印 */
+ R.querySelectorAll('[aria-expanded], summary').forEach(e => {
+  if (!vis(e) || e.closest('svg')) return;
+  const ul = [e, ...e.querySelectorAll('*')].some(x => getComputedStyle(x).textDecorationLine.indexOf('underline') >= 0);
+  if (ul) out.push(['開く所に下線', e.textContent.trim().slice(0, 20)]);
+  const b = getComputedStyle(e, '::before').content;
+  if (b !== '"＋"' && b !== '"−"') out.push(['開く所に＋−が無い', e.textContent.trim().slice(0, 20) + ' ' + b]);
+ });
+ R.querySelectorAll('a[data-goto], [data-gotab], a.m-row, .navbtn, #zgolist').forEach(e => {
+  if (!vis(e)) return;
+  if (getComputedStyle(e, '::after').content === 'none') out.push(['移る所に右向きの印が無い', e.textContent.trim().slice(0, 20)]);
+ });
  /* 字の決まり */
  let s = ''; const w = document.createTreeWalker(R, NodeFilter.SHOW_TEXT);
  while (w.nextNode()) { const e = w.currentNode.parentElement; if (!e || e.closest('script,style,q,li,.vals,.tantou,.genten,.ltan,.m-rd,.m-dept,.vh,[hidden],footer,.nen-in,.ind h5,.m-bn,.tnm,.m-rn,.popi,.zsel h3,.portal-siblings') || !vis(e)) continue; s += w.currentNode.textContent + '\n'; }

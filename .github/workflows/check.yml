@@ -14,11 +14,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: hino-senryaku-kensho
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -41,19 +41,19 @@ jobs:
           print('plans=' + commits['kken78/shiga-hino-plans'].pop())
           PY
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: kken78/hino-town-docs
           ref: ${{ steps.lock.outputs.towndocs }}
           path: hino-town-docs
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: kken78/shiga-hino-plans
           ref: ${{ steps.lock.outputs.plans }}
           path: shiga-hino-plans
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: kken78/hino-portal
           path: hino-portal
@@ -68,12 +68,13 @@ jobs:
             diff -q hino-portal/shared/$f hino-senryaku-kensho/tools/portal/$f
           done
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
 
-      - name: Playwright を入れる
+      - name: Playwright と日本語の書体を入れる
         run: |
+          sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
           pip install playwright==1.49.1
           python3 -m playwright install --with-deps chromium
           mkdir -p /tmp/pw && cd /tmp/pw
@@ -85,3 +86,4 @@ jobs:
         env:
           PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs
         run: python3 tools/check.py
+      # 全部の画面を回す検査（tools/junkai.py）は、時間がかかる（PC とスマホで1分ほど）ので CI には入れず、画面を変えたときに手元で動かす

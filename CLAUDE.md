@@ -11,3 +11,5 @@
 9. tools/portal/ は hino-portal の shared/ の写し。手で変えない。hino-portal の正本が変わったら写し直す。
 10. 画面を変えたら `python3 tools/check.py` を通す。原典の PDF はリポジトリに入れない。
 11. 資料・データを追加・更新する PR、ページを公開する PR では、updates.tsv の先頭に1行足す（date は空。hino-portal DESIGN.md 2.6）。
+12. 公開の前に依頼者が決めること：ライセンス、ページの題、成果指標の対応の表の確認と置き場所、hino-portal のカードと一覧への追加、検索エンジンへの扱い（noindex）。決まったら tools/build.py の頭の「公開のときに直す所」を直して作り直す（README「公開の前に決めること」）。
+13. 画面を大きく変えたら、`python3 tools/junkai.py pc` と `python3 tools/junkai.py sp`（全部の画面を回す）を通して0件にする。
