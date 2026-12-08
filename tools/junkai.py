@@ -94,6 +94,42 @@ PROBE = r'''([root, mobile]) => {
  return out;
 }'''
 
+# 選んだ区分の領域：四角の4辺が区分の境目の線か図の枠と同じ座標か、四角の中の丸が選んだ区分の丸だけか、
+# 薄くしていない丸の件数と四角の中の丸の件数が表の数と同じか（anim=true のときは座標だけ）
+REGION = r'''(anim) => { const z = window.__zu, F = z.F, g = z.geo(), out = [], c = F.cell;
+ const rects = document.querySelectorAll('#fig .zreg'), td = document.querySelectorAll('#zsel td.on');
+ if (!c) { if (rects.length) out.push(['区分の領域', '選んでいないのに四角がある']); if (td.length) out.push(['区分の領域', '選んでいないのに表のますに印']); return out; }
+ const key = c[0] + c[1], want = z.cellRect(c);
+ if (td.length !== 1) out.push(['区分の領域', key + ' 表のますの印が ' + td.length]);
+ const b = document.querySelector('#zsel td.on .zg-b'), n = b ? +b.textContent : 0;
+ if (b && b.getAttribute('aria-pressed') !== 'true') out.push(['区分の領域', key + ' aria-pressed が無い']);
+ const ths = [...document.querySelectorAll('#zsel th.on')].map(e => e.textContent).sort().join(',');
+ if (ths !== ['質' + c[1], '量' + c[0]].sort().join(',')) out.push(['区分の領域', key + ' 見出しの印 ' + ths]);
+ const ax = [...document.querySelectorAll('#fig .axon')].map(e => e.textContent);
+ if (want && (ax.indexOf('質' + c[1]) < 0)) out.push(['区分の領域', key + ' 軸の名前の印 ' + ax.join(',')]);
+ const head = document.getElementById('zc-h');
+ if (!head || head.textContent !== '量' + c[0] + '・質' + c[1] + '（' + n + '件）') out.push(['区分の領域', key + ' 一覧の頭 ' + (head && head.textContent)]);
+ if (!want) { if (rects.length) out.push(['区分の領域', key + ' 図の範囲の外なのに四角がある']);
+  if (!anim && [...document.querySelectorAll('#fig .pt')].some(p => p.dataset.rq === key)) out.push(['区分の領域', key + ' 範囲の外の区分の丸が図にある']); return out; }
+ if (rects.length !== 1) { out.push(['区分の領域', key + ' 四角が ' + rects.length]); return out; }
+ const r = rects[0], x = +r.getAttribute('x'), y = +r.getAttribute('y'), w = +r.getAttribute('width'), h = +r.getAttribute('height');
+ const xs = [g.X0, g.X1, ...[...document.querySelectorAll('#fig line.rb')].map(l => +l.getAttribute('x1'))];
+ const ys = [g.Y0, g.Y1, ...[...document.querySelectorAll('#fig line.qb')].map(l => +l.getAttribute('y1'))];
+ const on = (v, a) => a.some(u => Math.abs(u - v) < 0.01);
+ if (!on(x, xs) || !on(x + w, xs) || !on(y, ys) || !on(y + h, ys)) out.push(['区分の領域', key + ' 四角の辺が境目の線と合わない ' + [x, y, w, h].map(Math.round).join(',')]);
+ /* 四角の間に境目の線が入っていないか（ちょうど1つの区分か） */
+ if (xs.some(u => u > x + 0.01 && u < x + w - 0.01) || ys.some(u => u > y + 0.01 && u < y + h - 0.01)) out.push(['区分の領域', key + ' 四角が区分を2つ以上またぐ']);
+ if (anim) return out;
+ let inn = 0, lit = 0;
+ document.querySelectorAll('#fig .pt').forEach(p => { const d = p.querySelector('.dot'), cx = +d.getAttribute('cx'), cy = +d.getAttribute('cy'), k = +p.dataset.n;
+  const inside = cx > x && cx < x + w && cy > y && cy < y + h;
+  if (inside) { inn += k; if (p.dataset.rq !== key) out.push(['区分の領域', key + ' 四角の中にほかの区分の丸 ' + p.dataset.rq]); }
+  else if (p.dataset.rq === key) out.push(['区分の領域', key + ' 区分の丸が四角の外']);
+  if (!p.classList.contains('dim')) lit += k;
+  if (inside === p.classList.contains('dim')) out.push(['区分の領域', key + ' 薄くする丸の向き']); });
+ if (inn !== n || lit !== n) out.push(['区分の領域', key + ' 丸の件数 中' + inn + '・濃い' + lit + ' 表' + n]);
+ return out; }'''
+
 TIPS = r'''(root) => { const R = document.querySelector(root) || document.body, out = []; let n = 0;
  const W = document.documentElement.clientWidth;
  [...R.querySelectorAll('button.dm')].filter(b => b.getClientRects().length && !b.closest('[hidden]')).forEach(b => {
@@ -136,17 +172,61 @@ def run_pc(br, w, R):
     errs = []
     ctx, pg = page(br, w, errs)
     ids = pg.evaluate('window.KENSHO.torikumi.map(t=>t.id)')
-    # まとめの図：年度ごとに、何も選んでいない欄のますと、丸を全部
-    for y in ('r3', 'r4', 'r5', 'r6', 'r7'):
+    # まとめの図：区分のますを全部押し、領域を確かめる（全体と拡大、全部の年度。選んだまま年度を替えたときも）
+    ys = ('r3', 'r4', 'r5', 'r6', 'r7')
+    def region(where, anim=False):
+        for k, v in pg.evaluate(REGION, anim):
+            R.found.append((k, where, v))
+    for zoom in (False, True):
+        pg.evaluate(f'window.__zu.setZoom({"true" if zoom else "false"},false)')
+        zn = '拡大' if zoom else '全体'
+        for y in ys:
+            pg.evaluate(f'window.__zu.setYear("{y}",false)')
+            cells = pg.evaluate('[...document.querySelectorAll("#zsel .zg-b")].map(b=>b.dataset.r+b.dataset.q)')
+            for rq in cells:
+                pg.click(f'#zsel .zg-b[data-r="{rq[0]}"][data-q="{rq[1]}"]')
+                R.clicks += 1
+                region(f'{w} {zn} {y} {rq}')
+                if not zoom:
+                    R.probe(pg, f'{w} まとめ {y} ます{rq}', '#tp-matome', tips=False)
+                for y2 in ys:
+                    if y2 == y:
+                        continue
+                    pg.evaluate(f'window.__zu.setYear("{y2}",false)')
+                    R.clicks += 1
+                    region(f'{w} {zn} {y}→{y2} {rq}')
+                pg.evaluate(f'window.__zu.setYear("{y}",false)')
+                pg.click(f'#zsel .zg-b[data-r="{rq[0]}"][data-q="{rq[1]}"]')
+                R.clicks += 1
+                region(f'{w} {zn} {y} {rq} 外した')
+    pg.evaluate('window.__zu.setZoom(false,false)')
+    # 再生と拡大の動きの途中も、四角が崩れないか（量S・質B を選んで）
+    pg.evaluate('window.__zu.setYear("r7",false)')
+    pg.click('#zsel .zg-b[data-r="S"][data-q="B"]')
+    pg.click('#zplay')
+    for i in range(16):
+        pg.wait_for_timeout(150)
+        region(f'{w} 再生の途中 {i}', True)
+    pg.wait_for_function('!window.__zu.F.play&&!window.__zu.F.anim', timeout=15000)
+    region(f'{w} 再生のあと')
+    pg.click('#zzoom')
+    for i in range(4):
+        pg.wait_for_timeout(120)
+        region(f'{w} 拡大の途中 {i}', True)
+    pg.wait_for_timeout(500)
+    region(f'{w} 拡大のあと')
+    pg.click('#zall')
+    pg.wait_for_timeout(600)
+    pg.keyboard.press('Escape')
+    region(f'{w} Escape のあと')
+    if pg.evaluate('window.__zu.F.cell'):
+        R.found.append(('区分の領域', f'{w}', 'Escape で外れない'))
+    pg.evaluate('window.__zu.setCell(null)')
+    # まとめの図：年度ごとに、丸を全部
+    for y in ys:
         pg.evaluate(f'window.__zu.setYear("{y}",false)')
         pg.wait_for_timeout(50)
         R.probe(pg, f'{w} まとめ {y}', '#tp-matome')
-        cells = pg.evaluate('document.querySelectorAll("#zsel .zg-b").length')
-        for i in range(cells):
-            pg.evaluate(f'document.querySelectorAll("#zsel .zg-b")[{i}].click()')
-            R.clicks += 1
-            R.probe(pg, f'{w} まとめ {y} ます{i}', '#zsel', tips=False)
-            pg.evaluate('document.getElementById("pop-x")&&document.getElementById("pop-x").click()')
         keys = pg.evaluate('[...document.querySelectorAll("#fig .pt")].map(g=>g.dataset.ids.split(" ")[0])')
         for k in keys:
             pg.evaluate(f'(()=>{{const z=window.__zu;z.F.sel=null;}})()')
@@ -201,7 +281,15 @@ def run_sp(br, w, R):
             pg.evaluate(f'document.querySelectorAll(".m-gc")[{i}].click()')
             R.clicks += 1
             R.probe(pg, f'{w} 初めの画面 {y} ます{i}', '#m-grid', True, tips=False)
+            chk = pg.evaluate('''(()=>{const b=document.querySelector(".m-gc[aria-pressed=true]"),td=document.querySelectorAll("#m-grid td.on"),th=document.querySelectorAll("#m-grid th.on"),h=document.getElementById("m-gh");
+              if(!b)return "押したますの印が無い";const k="量"+b.dataset.r+"・質"+b.dataset.q+"（"+b.textContent+"件）";
+              if(td.length!==1||th.length!==2)return "ますか見出しの印の数 "+td.length+" "+th.length;if(!h||h.textContent!==k)return "一覧の頭 "+(h&&h.textContent);
+              if(document.querySelectorAll("#m-grid .m-list li").length!==+b.textContent)return "一覧の件数";return ""})()''')
+            if chk:
+                R.found.append(('区分の印', f'{w} {y} ます{i}', chk))
             pg.evaluate(f'document.querySelectorAll(".m-gc")[{i}].click()')
+            if pg.evaluate('document.querySelectorAll("#m-grid td.on, #m-grid th.on").length'):
+                R.found.append(('区分の印', f'{w} {y} ます{i}', 'もう一度押しても外れない'))
     for k in ('1', '2', '3', '4'):
         pg.goto(URL + f'#m=k&k={k}&y=r7')
         pg.wait_for_timeout(120)

@@ -125,6 +125,42 @@ def main():
             b = grab(sp, '#m-app')
             n = f'mihon-{i}-{k}-{y}.png'
             sizes[n] = compose(n, a, b, None, lab)
+        # 10〜14 区分のますを選んだ所（PC はまとめの図と右の欄、スマホは区分ごとの数の表）
+        for i, (cell, y, zoom, lab) in enumerate(((None, 'r7', False, '区分を選んでいない（令和7年度）'),
+                                                  ('SB', 'r7', False, '量S・質B を選んだ（令和7年度）'),
+                                                  ('SB', 'r3', False, '量S・質B を選んだまま令和3年度に替えた'),
+                                                  ('AA', 'r7', False, '量A・質A を選んだ（令和7年度。件数の少ないます）'),
+                                                  ('SB', 'r7', True, '量S・質B を選び、量的検証の点7〜10点を拡大した（スマホは拡大の操作が無いので選んだ所）')), 10):
+            pc.goto(URL)
+            pc.wait_for_timeout(250)
+            if zoom:
+                pc.click('#zzoom')
+                pc.wait_for_timeout(700)
+            if cell:
+                pc.click(f'#zsel .zg-b[data-r="{cell[0]}"][data-q="{cell[1]}"]')
+            if y != 'r7':
+                pc.click(f'#zyears button[data-y="{y}"]')
+                pc.wait_for_timeout(900)
+            calm(pc)
+            pc.wait_for_timeout(200)
+            top = pc.evaluate('document.getElementById("zu").getBoundingClientRect().top+scrollY-8')
+            bot = pc.evaluate('document.querySelector("#zu .zmain").getBoundingClientRect().bottom+scrollY+8')
+            a = Image.open(io.BytesIO(pc.screenshot(full_page=True, clip={'x': 0, 'y': top, 'width': 1280, 'height': min(MAXH, bot - top)})))
+            sp.goto('about:blank')
+            sp.goto(URL + '#m=home&y=r7')
+            sp.wait_for_timeout(250)
+            sp.click('#m-grid-b')
+            if cell:
+                sp.click(f'.m-gc[data-r="{cell[0]}"][data-q="{cell[1]}"]')
+            if y != 'r7':
+                sp.click(f'.m-yb[data-y="{y}"]')
+            calm(sp)
+            sp.wait_for_timeout(200)
+            top = sp.evaluate('document.querySelector(".m-yseg").getBoundingClientRect().top+scrollY-8')
+            bot = sp.evaluate('document.getElementById("m-grid").getBoundingClientRect().bottom+scrollY+8')
+            b = Image.open(io.BytesIO(sp.screenshot(full_page=True, clip={'x': 0, 'y': top, 'width': 390, 'height': min(MAXH, bot - top)})))
+            n = f'mihon-{i}-kubun-{(cell or "nashi").lower()}-{y}{"-kakudai" if zoom else ""}.png'
+            sizes[n] = compose(n, a, b, None, lab)
         br.close()
     for k, v in sizes.items():
         print(os.path.join(OUT, k), v)
