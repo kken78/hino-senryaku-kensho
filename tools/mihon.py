@@ -41,20 +41,24 @@ def calm(pg):
     pg.evaluate('document.activeElement&&document.activeElement.blur&&document.activeElement.blur()')
 
 
-def compose(name, pc, sp):
-    gap, top, pad = 48, 56, 24
+def compose(name, pc, sp, out=None, title=''):
+    gap, top, pad = 48, 56 + (44 if title else 0), 24
     W = pad + pc.width + gap + sp.width + pad
     H = top + max(pc.height, sp.height) + pad
     im = Image.new('RGB', (W, H), (255, 255, 255))
     d = ImageDraw.Draw(im)
     f = font(28)
-    d.text((pad, 12), 'PC（幅1280px）', fill=(26, 32, 44), font=f)
-    d.text((pad + pc.width + gap, 12), 'スマホ（幅390px）', fill=(26, 32, 44), font=f)
+    y0 = 12
+    if title:
+        d.text((pad, y0), title, fill=(26, 32, 44), font=f)
+        y0 += 44
+    d.text((pad, y0), 'PC（幅1280px）', fill=(26, 32, 44), font=font(24))
+    d.text((pad + pc.width + gap, y0), 'スマホ（幅390px）', fill=(26, 32, 44), font=font(24))
     im.paste(pc, (pad, top))
     im.paste(sp, (pad + pc.width + gap, top))
     d.rectangle([pad - 1, top - 1, pad + pc.width, top + pc.height], outline=(200, 208, 220))
     d.rectangle([pad + pc.width + gap - 1, top - 1, pad + pc.width + gap + sp.width, top + sp.height], outline=(200, 208, 220))
-    im.save(os.path.join(OUT, name))
+    im.save(os.path.join(out or OUT, name))
     return im.size
 
 

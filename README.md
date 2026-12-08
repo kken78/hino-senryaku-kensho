@@ -31,6 +31,8 @@
 | index.html・data.js | ページとデータ。`tools/build.py` が作る。直接編集しない |
 | tools/build.py・tools/build_data.py | 材料を検算し、index.html と data.js を作る（標準ライブラリだけ） |
 | tools/check.py | 検査（hino-portal の共通の検査と、実ブラウザでの検査） |
+| tools/junkai.py | 全部の画面（PC 542、スマホ 504）を回し、はみ出し・重なり・小さい字・空の箱・字の決まりなどを確かめる |
+| tools/kakunin.py | 形の違う取り組みを選び、PC とスマホを並べた画像を shots/kakunin/ に作る |
 | tools/mihon.py | PC とスマホを同じ場面で並べた見比べの画像を shots/mihon/ に作る |
 | tools/portal/ | hino-portal の shared/ の写し（shell.css・header.html・siblings-plan.html・footer.html） |
 | inputs.lock.json | 材料の版（リポジトリ・commit・パス・sha256） |

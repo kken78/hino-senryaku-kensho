@@ -85,7 +85,7 @@ BASIC = r'''() => {
 TEXTRULE = r'''() => {
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let s='';const bad=[];
  while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!e||e.closest('script,style,footer,.portal-siblings,.portal-head,details.bv'))continue;
-  if(e.closest('q,li,.vals,.ind h5,.nen-t dt,.ist,.tantou,.ltan,.popi,.zsel h3,.ncard h4,.tbtn,dd,.kname,.y5 td'))continue;
+  if(e.closest('q,li,.vals,.genten,.ind h5,.nen-t dt,.ist,.tantou,.ltan,.popi,.zsel h3,.ncard h4,.tbtn,dd,.kname,.y5 td'))continue;
   const cs=getComputedStyle(e);if(cs.display==='none'||!e.getClientRects().length)continue;s+=n.textContent+'\n';}
  s+=[...document.querySelectorAll('main [aria-label]')].map(e=>e.getAttribute('aria-label')).join('\n');
  if(/[→▲▼]/.test(s))bad.push('矢印');
@@ -114,7 +114,7 @@ MARKS = r'''() => {const D=window.KENSHO,out={tbl:0,kj:0,want_tbl:0,want_kj:0,ri
  D.torikumi.forEach(t=>{window.__goTo(t.id,false);const p=document.getElementById('p-'+t.id);
   out.tbl+=p.querySelectorAll('.ind table .dm').length;out.kj+=p.querySelectorAll('.ind dl.kv .dm').length;
   out.ring+=p.querySelectorAll('.chart .dmk').length;
-  const tr=p.querySelector('.nen-t thead tr');if(tr&&tr.children.length===5)out.nen5++;
+  const tr=p.querySelector('.nen-t thead tr');if(tr&&tr.querySelectorAll('th[scope=col]').length===5)out.nen5++;
   t.shihyo.forEach(s=>{s.rows.forEach(r=>{if(r.d){const ks=Object.keys(r.d);out.want_tbl+=ks.length;
     ks.forEach(k=>{if(k!=='tasseiritsu'&&r[k]!==''&&!isNaN(parseFloat(String(r[k]).normalize('NFKC').replace(/[,\s%]/g,''))))out.want_ring++;});}});
    if(s.kijun&&s.kijun.d)out.want_kj++;if(s.goal.d)out.want_kj++;});});
