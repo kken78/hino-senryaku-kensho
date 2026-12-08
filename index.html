@@ -214,7 +214,9 @@ table.y5{border-collapse:collapse;table-layout:fixed;width:476px}
 #fig .harr{fill:var(--portal-ai-ink);stroke:var(--portal-card);stroke-width:1}
 #fig .zreg{fill:var(--portal-ai);fill-opacity:.1;stroke:var(--portal-ai-ink);stroke-width:2.5}
 #fig .axon{font-weight:700;fill:var(--portal-ink)}
-#fig .lab{fill:var(--portal-ai-ink);font-weight:700;stroke:var(--portal-card);stroke-width:4px;paint-order:stroke}
+#fig .lab{fill:var(--portal-ai-ink);font-weight:700;stroke:var(--portal-card);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+#fig .laby{font-weight:400}
+#fig .lead{stroke:var(--portal-muted);stroke-width:1}
 #fig .outbtn{cursor:pointer}
 #fig .outbtn rect{fill:var(--portal-card);stroke:var(--portal-ai);stroke-width:1}
 #fig .outbtn text{fill:var(--portal-ai)}
@@ -228,6 +230,7 @@ table.y5{border-collapse:collapse;table-layout:fixed;width:476px}
 .zsel #pop-x{margin:0}
 .legend{font-size:var(--portal-fs-sub);color:var(--portal-muted);display:flex;flex-wrap:wrap;gap:4px var(--portal-sp3);margin:var(--portal-sp1) 0 0;align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend span[hidden]{display:none}
 .legend svg{flex:none}
 .zsel{background:var(--portal-bg);border-left:4px solid var(--portal-ai);padding:var(--portal-sp1) var(--portal-sp2) var(--portal-sp2)}
 .zsel h3{font-size:var(--portal-fs-h1);margin:var(--portal-sp1) 0 4px}
@@ -917,7 +920,12 @@ function chSet(c,y){var v=c.querySelector("svg");if(!v)return;
   if(!y){if(tipB===v)hideTip();c._y=null;return;}
   c._y=y;var r=c._hv.s.rows.filter(function(x){return x.y===y;})[0],rc=v.getBoundingClientRect(),xs=c._hv.xs.filter(function(x){return x[0]===y;})[0];
   var px=rc.left+xs[1]*rc.width/c._hv.W;
-  showTipAt(v,chTip(c._hv.s,r),{left:px,right:px,bottom:rc.bottom});}
+  tipSide(v,chTip(c._hv.s,r),px,rc);}
+/* 図の中の上の側に、縦の線の横（右半分の年度なら左、左半分なら右）に出す。下の表を隠さない */
+function tipSide(own,text,px,rc){tipB=own;pin=false;tip.textContent=text;tip.classList.add("tipl");tip.hidden=false;
+  var vw=document.documentElement.clientWidth;tip.style.maxWidth=Math.min(360,vw-16)+"px";
+  var tw=tip.offsetWidth,left=px>rc.left+rc.width/2?px-12-tw:px+12;left=Math.max(8,Math.min(left,vw-tw-8));
+  tip.style.left=(left+window.scrollX)+"px";tip.style.top=(rc.top+window.scrollY+2)+"px";}
 function chNear(c,e){var v=c.querySelector("svg"),rc=v.getBoundingClientRect(),x=(e.clientX-rc.left)*c._hv.W/rc.width,best=null;
   c._hv.xs.forEach(function(z){var d=Math.abs(z[1]-x);if(!best||d<best[1])best=[z[0],d];});return best?best[0]:null;}
 document.addEventListener("pointermove",function(e){var c=e.target.closest&&e.target.closest(".chart");if(!c||!c._hv||e.pointerType!=="mouse"||!e.target.closest("svg"))return;
@@ -1474,13 +1482,19 @@ function lab(g,x,y,s,r,cls){
   var C=[[x+r+G,y-h/2],[x-r-G-w,y-h/2],[x-w/2,y-r-G-h],[x-w/2,y+r+G]];
   [1,-1,2,-2].forEach(function(k){C.push([x+r+G,y-h/2+k*h]);C.push([x-r-G-w,y-h/2+k*h]);});
   [1,-1].forEach(function(k){C.push([x-w/2+k*w/2,y-r-G-h]);C.push([x-w/2+k*w/2,y+r+G]);});
+  /* 近くが込み合うときの、少し離れた所（斜めと、上下に字1つ分） */
+  [[1,-1],[1,1],[-1,-1],[-1,1]].forEach(function(d){C.push([d[0]>0?x+r+G:x-r-G-w,d[1]>0?y+r+G:y-r-G-h]);});
+  [1.6,2.4].forEach(function(f){C.push([x-w/2,y-r-G-h*f]);C.push([x-w/2,y+r+G+h*(f-1)]);C.push([x+r+G+h*(f-1),y-h/2]);C.push([x-r-G-w-h*(f-1),y-h/2]);});
   var best=null;
   for(var i=0;i<C.length;i++){var b={x:C[i][0],y:C[i][1],w:w,h:h};
     if(b.x<X0-20||b.x+b.w>W-2||b.y<0||b.y+b.h>Y1+16)continue;
-    var c=0;PLACED.forEach(function(p){c+=10*ovA(b,p);});OBST.forEach(function(o){c+=o.k*ovA(b,o);});
+    var c=0;PLACED.forEach(function(p){c+=40*ovA(b,p);});OBST.forEach(function(o){c+=o.k*ovA(b,o);});
     if(!best||c<best.c)best={b:b,c:c};if(c===0)break;}
   if(!best)best={b:{x:x+r+G,y:y-h/2,w:w,h:h}};
   e.setAttribute("x",best.b.x+2);e.setAttribute("y",best.b.y-by);
+  /* 離れた所に置いた字は、印から細い線で結ぶ */
+  var B=best.b,nx=Math.max(B.x,Math.min(x,B.x+B.w)),ny=Math.max(B.y,Math.min(y,B.y+B.h)),dd=Math.hypot(nx-x,ny-y);
+  if(cls&&cls!=="labid"&&dd>r+G+6){var ln=el("line",{"class":"lead",x1:x+(nx-x)*r/dd,y1:y+(ny-y)*r/dd,x2:nx,y2:ny});g.insertBefore(ln,g.firstChild);}
   PLACED.push(best.b);}
 /* 選んだ取り組みの道すじ。F.pl（選んだ取り組みの再生）のときは、令和3年度から F.pl.upto の年度まで。
    mv は動いている途中の位置（年度のあいだ）。線の途中に、進む向きの矢じりを付ける */
@@ -1499,9 +1513,15 @@ function selTrail(gl,selG,mv){
   var r;
   if(!mv&&selG&&selG.its.length>1){r=selG.re+5;el("circle",{"class":"hcur",cx:sx(cur.x),cy:sy(cur.q),r:r,fill:"none",stroke:"var(--portal-ai-ink)","stroke-width":3},gl);}
   else{r=8;el("circle",{"class":"hcur",cx:sx(cur.x),cy:sy(cur.q),r:r,fill:"var(--portal-ai-ink)",stroke:"var(--portal-ai-ink)","stroke-width":2.5},gl);}
+  /* 字の障り：道すじの線（6px ごとの点）、通った位置の印、いまの丸 */
+  for(var q=1;q<P.length;q++){var a=P[q-1],b=P[q],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6));
+    for(var m=0;m<=n;m++){var px=a[0]+(b[0]-a[0])*m/n,py=a[1]+(b[1]-a[1])*m/n;OBST.push({x:px-3,y:py-3,w:6,h:6,k:4});}}
+  order.forEach(function(k){var p=t.pos[at[k][0]];OBST.push({x:sx(p.x)-6,y:sy(p.q)-6,w:12,h:12,k:6});});
+  OBST.push({x:sx(cur.x)-r,y:sy(cur.q)-r,w:2*r,h:2*r,k:6});
+  /* 番号は、いまの丸の横に1か所だけ */
+  if(inRange({x:cur.x}))lab(gl,sx(cur.x),sy(cur.q),t.id,r,"labid");
   order.forEach(function(k){var ys2=at[k],p=t.pos[ys2[0]];if(!inRange({x:p.x}))return;
-    var c=!!curY&&ys2.indexOf(curY)>=0;lab(gl,sx(p.x),sy(p.q),(c?t.id+"　":"")+yrs(ys2),c?r:6,c?"labc":"laby");});
-  if(mv&&inRange({x:mv.x}))lab(gl,sx(mv.x),sy(mv.q),t.id,r,"labc");}
+    var c=!!curY&&ys2.indexOf(curY)>=0;lab(gl,sx(p.x),sy(p.q),yrs(ys2),c?r:6,c?"labc":"laby");});}
 function overlay(gl,selG){
   PLACED=[];OBST=[];
   shownGroups().forEach(function(g){var cx=sx(g.x),cy=sy(g.q),re=g.re||g.r;OBST.push({x:cx-re,y:cy-re,w:2*re,h:2*re,k:g.its.some(emph)?3:1});});

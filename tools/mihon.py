@@ -179,7 +179,8 @@ def play_shots(pc, sp, sizes):
             ('1-3', 'r5', None, '1-3 を選んで再生した途中（令和5年度まで進んだ所）'),
             ('1-3', 'end', None, '1-3 を選んで再生が終わった所'),
             ('2-5', 'end', None, '位置がほとんど変わらない取り組み（2-5）を再生したあと'),
-            ('1-3', 'r5', 'SB', '量S・質B のますを選んだまま 1-3 を選んで再生した途中（令和5年度）')), 21):
+            ('1-3', 'r5', 'SB', '量S・質B のますを選んだまま 1-3 を選んで再生した途中（令和5年度）'),
+            ('4-7', None, None, '年度の字が込み合いやすい取り組み（4-7）を選んで止まっている')), 21):
         a = fig_at(pc, k, upto, cell)
         b = sp_toriku(sp, k)
         nm = f'mihon-{i}-saisei-{k}-{upto or "tomatte"}{"-" + cell.lower() if cell else ""}.png'
@@ -202,7 +203,7 @@ def play_shots(pc, sp, sizes):
         out.paste(f, (x, top))
         d.rectangle([x - 1, top - 1, x + f.width, top + f.height], outline=(200, 208, 220))
         x += f.width + gap
-    nm = 'mihon-26-saisei-koma.png'
+    nm = 'mihon-27-saisei-koma.png'
     out.save(os.path.join(OUT, nm))
     sizes[nm] = out.size
 

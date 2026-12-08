@@ -98,6 +98,8 @@ PROBE = r'''([root, mobile]) => {
 # 薄くしていない丸の件数と四角の中の丸の件数が表の数と同じか（anim=true のときは座標だけ）
 REGION = r'''(anim) => { const z = window.__zu, F = z.F, g = z.geo(), out = [], c = F.cell;
  const rects = document.querySelectorAll('#fig .zreg'), td = document.querySelectorAll('#zsel td.on');
+ const lg = document.getElementById('zleg-k'), lgs = !!lg && getComputedStyle(lg).display !== 'none' && lg.getClientRects().length > 0;
+ if (lgs !== !!c) out.push(['区分の領域', (c ? c.join('') : 'なし') + ' 説明の行「四角」が' + (lgs ? '出ている' : '出ていない')]);
  if (!c) { if (rects.length) out.push(['区分の領域', '選んでいないのに四角がある']); if (td.length) out.push(['区分の領域', '選んでいないのに表のますに印']); return out; }
  const key = c[0] + c[1], want = z.cellRect(c);
  if (td.length !== 1) out.push(['区分の領域', key + ' 表のますの印が ' + td.length]);
@@ -144,6 +146,7 @@ CHART = r'''([root, touch]) => { const out = []; let n = 0; const W = document.d
    if (tip.hidden) { out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 出ない']); return; }
    const t = tip.textContent, r = tip.getBoundingClientRect();
    if (r.left < 0 || r.right > W + 1) out.push(['吹き出しが画面の外', name.slice(0, 15) + ' ' + y + ' ' + Math.round(r.left) + '〜' + Math.round(r.right)]);
+   const tr0 = tb.getBoundingClientRect(); if (r.bottom > tr0.top + 0.5 && r.top < tr0.bottom) out.push(['吹き出しが表を隠す', name.slice(0, 15) + ' ' + y]);
    if (!l.classList.contains('on')) out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 縦の線が出ない']);
    const tr = [...tb.querySelectorAll('tbody tr')].find(x => x.querySelector('th').textContent.trim().indexOf(t.split('\n')[0]) === 0);
    if (!tr) { out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 表に年度の行が無い ' + t.split('\n')[0]]); return; }
@@ -194,6 +197,8 @@ PLAYSEL = r'''async ([id, zoom, cell]) => { const z = window.__zu, F = z.F, out 
   for (const m of labs.matchAll(/令和(\d)(?:〜(\d))?年度/g)) { for (let v = +m[1]; v <= +(m[2] || m[1]); v++) ly.add('r' + v); }
   if (!zoom && (ly.size !== k + 1 || YS.slice(0, k + 1).some(v => !ly.has(v)))) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 年度の字 ' + labs]);
   if (end && (F.pl || F.play)) out.push(['選んだ取り組みの再生', id + ' 終わっても再生の状態が残る']);
+  const lg = document.getElementById('zleg-k'), lgs = !!lg && getComputedStyle(lg).display !== 'none' && lg.getClientRects().length > 0;
+  if (lgs !== !!cell) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 説明の行「四角」が' + (lgs ? '出ている' : '出ていない')]);
   steps++; };
  await new Promise(done => { z.onStep = y => { snap(y); if (y === 'end') done(); }; z.play(); setTimeout(done, 20000); });
  z.onStep = null; F.spd = 1;
@@ -205,6 +210,17 @@ PLAYSEL = r'''async ([id, zoom, cell]) => { const z = window.__zu, F = z.F, out 
  if (document.querySelector('#fig .hist') && +document.querySelector('#fig .hist').dataset.n !== 5) out.push(['選んだ取り組みの再生', id + ' 止めたあと5年分が出ない']);
  F.spd = 1; z.setCell(null); z.setZoom(false, false); F.sel = null; z.setYear('r7', false);
  return out; }'''
+
+# 取り組みを選んだときの字（年度の字と番号）が、たがいに重ならないか
+LABELS = r'''(zoom) => { const z = window.__zu, out = [], bad = []; z.setZoom(zoom, false);
+ window.KENSHO.torikumi.forEach(t => { window.__zuShow(t.id);
+  const L = [...document.querySelectorAll('#fig .laby,#fig .labc,#fig .labid')].map(e => [e.textContent, e.getBoundingClientRect()]);
+  let hit = false;
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i][1], b = L[j][1];
+   const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+   if (w > 1 && h > 1) { hit = true; out.push(['年度の字の重なり', t.id + ' ' + L[i][0] + ' ／ ' + L[j][0]]); } }
+  if (hit) bad.push(t.id); });
+ z.F.sel = null; z.setZoom(false, false); z.setYear('r7', false); return [bad, out]; }'''
 
 TIPS = r'''(root) => { const R = document.querySelector(root) || document.body, out = []; let n = 0;
  const W = document.documentElement.clientWidth;
@@ -307,6 +323,11 @@ def run_pc(br, w, R):
         for k2, v2 in pg.evaluate(PLAYSEL, [k, zoom, cell]):
             R.found.append((k2, f'{w} 拡大{zoom} ます{cell}', v2))
         R.clicks += 3
+    for zoom in (False, True):
+        bad, out = pg.evaluate(LABELS, zoom)
+        for k2, v2 in out:
+            R.found.append((k2, f'{w} {"拡大" if zoom else "全体"}', v2))
+        R.clicks += 40
     # まとめの図：年度ごとに、丸を全部
     for y in ys:
         pg.evaluate(f'window.__zu.setYear("{y}",false)')
