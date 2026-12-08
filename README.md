@@ -129,18 +129,35 @@ flowchart LR
 
 ## ライセンス
 
-ライセンスは公開のときに決めます（LICENSE はまだ置いていません）。転記した文字と数字は日野町の公表資料によるもので、このリポジトリのライセンスの対象外です。
+コードは MIT License（[LICENSE](LICENSE)）。`data.js` の構造は CC BY 4.0（表示は https://github.com/kken78/hino-senryaku-kensho ）。転記した文字と数字は日野町の公表資料によるもので、このリポジトリのライセンスの対象外です。
+
+対象ごとの扱い：
+
+| 対象 | 該当するもの | 扱い |
+|---|---|---|
+| プログラム | tools/（tools/portal/ は hino-portal の shared/ の写しで、hino-portal と同じ MIT License）、.github/workflows/ | MIT License（LICENSE） |
+| データの構造 | data.js の項目の選び方・並べ方、取り組みと成果指標のつなぎ方、注の決め方。`data/shihyo-taio.tsv` の対応の判断（tsunagi・note の列）と、`data/shihyo-keikaku.tsv` の列の作り方 | CC BY 4.0 |
+| 原典から転記した部分 | data.js と画面に含まれる報告書と総合戦略の字と数（点、検証結果、成果指標の名前と値、内部検証・外部検証の文など）、`data/` の2つの表のうち原典から写した成果指標の名前・基準値・目標値 | このリポジトリのライセンスの対象外 |
+
+原典から転記した部分の著作権は、日野町にあります。利用する場合は、日野町の条件に従ってください。
+
+data.js は、次の2つのリポジトリのデータの構造（CC BY 4.0）をもとに作成しています。
+
+- hino-town-docs（https://github.com/kken78/hino-town-docs ）の `data/struct/` の施策検証シートと一覧表の表、検収の台帳、原典の誤りの記録、資料の台帳。このリポジトリでは、表を取り組みと年度ごとにまとめ直し、ほかの報告書の値との比べを足しています
+- shiga-hino-plans（https://github.com/kken78/shiga-hino-plans ）の `data/plans/senryaku2.json` の取り組みの一覧（e001〜e040）と原典の台帳。このリポジトリでは、取り組みの番号と名前で報告書のシートに結び付けています
+
+data.js の構造を利用する場合は、「hino-senryaku-kensho（https://github.com/kken78/hino-senryaku-kensho）をもとに作成」のように出典を表示し、CC BY 4.0 であることを示してください。改変した場合は、その旨もあわせて書いてください。
 
 ## 公開の前に決めること
 
 | 決めること | いまの形 | 手本の hino-shisan |
 |---|---|---|
-| ライセンス | 未定。LICENSE を置いていない。画面のフッターは「公開のときに決めます。」 | コードは MIT License（LICENSE）、data.js の構造は CC BY 4.0、転記した字と数字は対象外と README とフッターに書く |
+| ライセンス | 決めた（2026-12-08）。hino-shisan・hino-zaisei と同じ形（上の「ライセンス」） | コードは MIT License（LICENSE）、data.js の構造は CC BY 4.0、転記した字と数字は対象外と README とフッターに書く |
 | ページの題 | 仮に「総合戦略の検証（第2期 令和3〜7年度）」 | 「固定資産台帳 町の資産」（分野・題・`<title>` の形は hino-portal DESIGN.md 2.2） |
 | 成果指標の対応の表 | `data/shihyo-taio.tsv`・`data/shihyo-keikaku.tsv` は作成者が確認する前の下書き。置き場所も未定 | （当たるものは無い） |
 | ポータルへの載せ方 | まだ載っていない（トップのカード、`shared/siblings-plan.html`、README の表、`updates-sites.tsv`） | hino-portal の PR でカードと一覧に足し、写している各リポジトリを同じ日に写し直した |
 | 検索エンジンへの扱い | `<meta name="robots" content="noindex">` を付けている（`tools/build.py` の `NOINDEX`） | noindex は付けていない |
 
-公開のときに直す所は `tools/build.py` の頭の「公開のときに直す所」の5つ（`PAGE_URL`・`NOINDEX`・`FOOT_SOURCE`・`FOOT_LICENSE`・`FOOT_DATA_LINK`）。直したら `python3 tools/build.py` で作り直す。
+公開のときに直す所は `tools/build.py` の頭の「公開のときに直す所」の5つ（`PAGE_URL`・`NOINDEX`・`FOOT_SOURCE`・`FOOT_LICENSE`・`FOOT_DATA_LINK`）。`NOINDEX` のほかは入れてある。直したら `python3 tools/build.py` で作り直す。
 
 GitHub Pages：手本と同じく、main の直下を Pages に出す（Settings > Pages > Deploy from a branch、main、/(root)）。index.html と data.js は直下にあり、相対のパスだけで動く。`.nojekyll` を置いている（hino-zaisei と同じ。`data/`・`tools/` を Jekyll に通さない）。ファビコンはポータルと同じ図を `data:` で HTML に持つ。OGP 画像は無い（hino-shisan と同じ。hino-zaisei は og.png を持つ）。
