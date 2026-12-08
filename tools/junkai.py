@@ -147,14 +147,19 @@ def run_pc(br, w, R):
         pg.evaluate(f'window.__goTo("{k}",false)')
         pg.wait_for_timeout(60)
         R.clicks += 1
-        for sub in ('shihyo', 'nen', 'bun'):
-            pg.click(f'#st-{k}-{sub}')
-            R.clicks += 1
-            if sub == 'nen':
-                n = pg.evaluate(f'(()=>{{const b=[...document.querySelectorAll("#p-{k} .nen-fold[aria-expanded=false]")];b.forEach(x=>x.click());return b.length}})()')
-                R.clicks += n
-            pg.wait_for_timeout(40)
-            R.probe(pg, f'{w} 取り組み {k} {sub}', f'#pr-{k}')
+        pg.click(f'#st-{k}-shihyo')
+        R.clicks += 1
+        R.probe(pg, f'{w} 取り組み {k} 成果指標', f'#pr-{k}')
+        pg.click(f'#st-{k}-nen')
+        R.clicks += 1
+        for y in ('r3', 'r4', 'r5', 'r6', 'r7'):
+            pg.click(f'#p-{k} .nen-yh[data-y="{y}"]')
+            n = pg.evaluate(f'(()=>{{const d=[...document.querySelectorAll("#p-{k} details")];d.forEach(x=>x.open=true);const b=[...document.querySelectorAll("#p-{k} .nb button.more")];b.forEach(x=>x.click());return d.length+b.length}})()')
+            R.clicks += n + 1
+            pg.wait_for_timeout(30)
+            R.probe(pg, f'{w} 取り組み {k} 年度ごとの検証 {y}', f'#pr-{k}')
+        pg.click(f'#p-{k} .nb-yseg .nen-y[data-y="r7"]')
+        R.clicks += 1
         pg.evaluate(f'document.querySelector("#t-{k} .tbtn").click()')
     R.probe(pg, f'{w} 取り組みの一覧', '#tp-torikumi')
     pg.click('#tab-ichi')

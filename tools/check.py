@@ -114,7 +114,7 @@ MARKS = r'''() => {const D=window.KENSHO,out={tbl:0,kj:0,want_tbl:0,want_kj:0,ri
  D.torikumi.forEach(t=>{window.__goTo(t.id,false);const p=document.getElementById('p-'+t.id);
   out.tbl+=p.querySelectorAll('.ind table .dm').length;out.kj+=p.querySelectorAll('.ind dl.kv .dm').length;
   out.ring+=p.querySelectorAll('.chart .dmk').length;
-  const tr=p.querySelector('.nen-t thead tr');if(tr&&tr.querySelectorAll('th[scope=col]').length===5)out.nen5++;
+  window.__subSel&&0;p.querySelectorAll('.stab[data-k=nen]').forEach(b=>b.click());const tr=p.querySelector('.nen-t thead tr');if(tr&&tr.querySelectorAll('th[scope=col]').length===5)out.nen5++;
   t.shihyo.forEach(s=>{s.rows.forEach(r=>{if(r.d){const ks=Object.keys(r.d);out.want_tbl+=ks.length;
     ks.forEach(k=>{if(k!=='tasseiritsu'&&r[k]!==''&&!isNaN(parseFloat(String(r[k]).normalize('NFKC').replace(/[,\s%]/g,''))))out.want_ring++;});}});
    if(s.kijun&&s.kijun.d)out.want_kj++;if(s.goal.d)out.want_kj++;});});
@@ -234,10 +234,9 @@ def browser(shots):
                 ok(not tr, f'{w}: 40件を開いた字の決まり {tr}')
                 b = pg.evaluate(BASIC)
                 ok(b['minFont'] >= 14, f'{w}: 40件を開いた小さい字 {b}')
-                for sub in ('nen', 'bun'):
+                for sub in ('nen',):
                     pg.evaluate(f'document.querySelectorAll(".stab[data-k={sub}]").forEach(b=>b.click())')
                     pg.wait_for_timeout(300)
-                    pg.evaluate('document.querySelectorAll(".nen-fold[aria-expanded=false]").forEach(b=>b.click())')
                     wd = pg.evaluate(WORDS)
                     ok(not wd, f'画面に「違い」「値が違う」「合わない」が無い（{sub}） {wd}')
                 pg.evaluate('document.getElementById("tab-ichi").click()')
@@ -263,14 +262,11 @@ def browser(shots):
                 pg.click('#st-3-6-nen')
                 pg.wait_for_timeout(200)
                 shot(pg, 'torikumi-hiraku-nendo-1280.png', '#t-3-6', '#pr-3-6')
-                pg.click('#p-3-6 .nen-fold[data-k="jokyo"]')
+                pg.click('#p-3-6 .nen-yh[data-y="r5"]')
                 pg.wait_for_timeout(100)
-                k = pg.evaluate('document.getElementById("nrr-3-6-jokyo").classList.contains("nen-closed")')
-                ok(k is False, '年度ごとの検証の段を開く')
-                shot(pg, 'torikumi-hiraku-nendo-dan-1280.png', '#t-3-6', '#pr-3-6')
-                pg.click('#st-3-6-bun')
-                pg.wait_for_timeout(200)
-                shot(pg, 'torikumi-hiraku-bun-1280.png', '#t-3-6', '#pr-3-6')
+                k = pg.evaluate('[document.querySelector("#p-3-6 .nb-top").textContent,document.querySelectorAll("#p-3-6 .nb-l").length,document.querySelector("#p-3-6 .nb-yseg .nen-y[aria-pressed=true]").dataset.y]')
+                ok(k == ['令和5年度の報告書の文', 1, 'r5'], f'年度の見出しで文の年度が替わる {k}')
+                shot(pg, 'torikumi-hiraku-nendo-r5-1280.png', '#t-3-6', '#pr-3-6')
             if w == 390:
                 for mw in (390, 360):
                     pg.set_viewport_size({'width': mw, 'height': 800})

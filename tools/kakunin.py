@@ -88,8 +88,7 @@ def main():
             pc.evaluate(f'window.__goTo("{k}",false)')
             pc.click(f'#st-{k}-{sub}')
             if sub == 'nen':
-                for d in ('jokyo', 'dekinai', 'kongo'):
-                    pc.click(f'#p-{k} .nen-fold[data-k="{d}"]')
+                pc.click(f'#p-{k} .nen-yh[data-y="{y}"]')
             pc.wait_for_timeout(200)
             top = pc.evaluate(f'document.getElementById("t-{k}").getBoundingClientRect().top+scrollY-8')
             bot = pc.evaluate(f'document.getElementById("pr-{k}").getBoundingClientRect().bottom+scrollY+8')

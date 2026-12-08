@@ -665,7 +665,8 @@ function indHtml(t,s,i){
   h+='<div class="chart" data-t="'+t.id+'" data-n="'+i+'"></div>';
   h+='<table class="t st"><caption class="sub">令和7年度の報告書の値</caption><thead><tr><th scope="col">年度</th><th scope="col" class="n">目標</th><th scope="col" class="n">実績</th><th scope="col" class="n">達成率</th>'+(tani?'<th scope="col">単位</th>':'')+'</tr></thead><tbody>';
   s.rows.forEach(function(r){
-    h+='<tr><th scope="row">'+YJ[r.y]+'</th><td class="n" data-label="目標">'+cell(r,"mokuhyo")+'</td><td class="n" data-label="実績">'+cell(r,"jisseki")+'</td><td class="n" data-label="達成率">'+cell(r,"tasseiritsu")+'</td>'+(tani?'<td'+(r.tani?' data-label="単位"':' class="nou"')+'>'+esc(r.tani||"")+'</td>':'')+'</tr>';});
+    var stt=rowState(r);
+    h+='<tr><th scope="row">'+YJ[r.y]+'</th>'+(stt?'<td colspan="3" class="emp1">'+stt+rowNotes(r)+'</td>':'<td class="n" data-label="目標">'+cell(r,"mokuhyo")+'</td><td class="n" data-label="実績">'+cell(r,"jisseki")+'</td><td class="n" data-label="達成率">'+cell(r,"tasseiritsu")+'</td>')+(tani?'<td'+(r.tani?' data-label="単位"':' class="nou"')+'>'+esc(r.tani||"")+'</td>':'')+'</tr>';});
   return h+'</tbody></table></div>';}
 function planOnlyHtml(t){
   if(!t.plan_only.length)return "";
@@ -699,7 +700,7 @@ function bunHtml(t){
   return h;}
 function yopt(sel){return YS.map(function(y){return '<option value="'+y+'"'+(y===sel?' selected':'')+'>'+YJ[y]+'</option>';}).join("");}
 /* 取り組みを開いた中：成果指標・年度ごとの検証・2つの年度の文を、小さい切り替えで1つずつ出す */
-var SUBS=[["shihyo","成果指標"],["nen","年度ごとの検証"],["bun","2つの年度の文を並べる"]];
+var SUBS=[["shihyo","成果指標"],["nen","年度ごとの検証"]];
 var subSel={};
 function subBody(t,k){
   if(k==="shihyo"){
@@ -1412,6 +1413,38 @@ syncBtns();panel();lastW=Math.floor(box.clientWidth);draw();nRender();
 # ---- 位置づけ・年表・年度ごとの検証の部品（index.html に差し込む） ----
 
 NEN_CSS = r'''
+/* 年度ごとの検証の数の表と文（2026-12-08） */
+.nen-t thead th{padding:0}
+.nen-yh{display:block;width:100%;text-align:left;background:var(--portal-card);border:0;border-bottom:3px solid transparent;padding:6px var(--portal-sp1);font:inherit;font-weight:700;color:var(--portal-ai);cursor:pointer;min-height:44px}
+.nen-yh .sub{display:block;font-weight:400}
+.nen-ys{display:block;font-size:var(--portal-fs-sub);font-weight:400;text-decoration:underline}
+.nen-yh[aria-pressed="true"]{border-bottom-color:var(--portal-ai);color:var(--portal-ink);background:#E3EAF5}
+.nen-yh[aria-pressed="true"] .nen-ys{text-decoration:none;font-weight:700}
+.nen-t td.cur{background:#F2F6FB}
+.pts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:4px 0}
+.pt1{display:flex;flex-direction:column;align-items:center;border:1px solid var(--portal-line);border-radius:3px;background:var(--portal-card);line-height:1.3;padding:1px 0;font-weight:700}
+.ptm{font-size:var(--portal-fs-sub);font-weight:400;color:var(--portal-muted)}
+.ptg{margin:0 0 4px;font-size:var(--portal-fs-sub)}
+.emp1{margin:0;color:var(--portal-muted);font-size:var(--portal-fs-sub)}
+.nb-top{font-size:var(--portal-fs-h3);margin:var(--portal-sp3) 0 var(--portal-sp1)}
+.nb-top:focus{outline:none}
+.nb-yseg{display:flex;flex-wrap:wrap;gap:var(--portal-sp1);margin:0 0 var(--portal-sp2)}
+.nb-yseg .nen-y{min-height:40px;background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);border-radius:4px;padding:4px var(--portal-sp2);font:inherit;cursor:pointer}
+.nb-yseg .nen-y[aria-pressed="true"]{background:var(--portal-ai);color:var(--portal-card);font-weight:700}
+.nb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--portal-sp3);align-items:start}
+.nb.nb1{grid-template-columns:minmax(0,42em)}
+.nb-l,.nb-r{max-width:40em;background:var(--portal-card);border:1px solid var(--portal-line);border-radius:6px;padding:var(--portal-sp2)}
+.nb-l{background:var(--portal-bg)}
+.nb-h{font-size:var(--portal-fs-h1);margin:0 0 var(--portal-sp1);min-height:3em}
+.nb-sp{height:calc(1.4em + var(--portal-sp2))}
+.nb-d{font-size:var(--portal-fs);font-weight:700;margin:var(--portal-sp2) 0 var(--portal-sp1);padding-top:var(--portal-sp1);border-top:2px solid var(--portal-line)}
+.nb-r .nb-h+.nb-d,.nb-r .nb-h+p+.nb-d{margin-top:0;padding-top:0;border-top:0}
+.nb-s{font-weight:700;font-size:var(--portal-fs-sub);margin:var(--portal-sp1) 0 4px;color:var(--portal-muted)}
+.nb ul{margin:0;padding-left:1.2em}
+.nb li{margin:0 0 var(--portal-sp1);padding:0 0 var(--portal-sp1);border-bottom:1px solid var(--portal-line)}
+.nb li:last-child{border-bottom:0}
+.nb li::marker{color:var(--portal-ai)}
+.nb-hoka{margin-top:var(--portal-sp2)}
 .zsel h3{margin-top:0}
 table.zg{border-collapse:collapse;width:100%;table-layout:fixed;margin:0 0 var(--portal-sp1)}
 .zg caption{text-align:left;font-size:var(--portal-fs-sub);color:var(--portal-muted);padding:0 0 4px}
@@ -1428,6 +1461,7 @@ ul.zl{list-style:none;margin:0;padding:0}
 .nen-t .nen-in{display:block}
 .nen-t .nen-l2{font-weight:400;font-size:var(--portal-fs-sub);color:var(--portal-muted)}
 .emp{font-weight:400;color:var(--portal-muted);font-size:var(--portal-fs-sub)}
+.m-bv1{display:block;color:var(--portal-muted)}
 .m-bv .emp{font-weight:400;color:var(--portal-muted);font-size:var(--portal-fs-sub)}
 .nen-t dl.nv{margin:0}
 .nen-t dl.nv>div{display:grid;grid-template-columns:auto 1fr;gap:4px;border-bottom:1px solid var(--portal-line);padding:2px 0;align-items:baseline}
@@ -1776,13 +1810,13 @@ function toriku(){var t=BYID[M.id],y=M.y,p=t.pos[y],i=YS.indexOf(y);
   h+='<p class="m-pts">①〜⑤ '+p.v.slice(0,5).join("・")+'、合計 '+p.v[5]+'</p><p class="sub">令和7年度の報告書の一覧表の、'+YJ[y]+'の行の字です。</p></div>';
   h+='<h3 class="m-h3">成果指標</h3>';
   t.shihyo.forEach(function(s,n){var r=s.rows.filter(function(x){return x.y===y;})[0],u=(s.rows.filter(function(x){return x.tani;})[0]||{}).tani||"",o=!!M.boxes[t.id+"|"+n];
-    h+='<div class="m-box"><button type="button" class="m-bx" data-n="'+n+'" aria-expanded="'+o+'" aria-controls="m-bx-'+n+'"><span class="m-bn">'+esc(s.name)+'</span><span class="m-bv"><span><span class="m-bl">目標</span>'+pv(r.mokuhyo)+'</span><span><span class="m-bl">実績</span>'+pv(r.jisseki)+'</span><span><span class="m-bl">達成率</span>'+pv(r.tasseiritsu)+'</span></span>'+(u?'<span class="m-bu">単位：'+esc(u)+'</span>':'')+'</button>';
+    h+='<div class="m-box"><button type="button" class="m-bx" data-n="'+n+'" aria-expanded="'+o+'" aria-controls="m-bx-'+n+'"><span class="m-bn">'+esc(s.name)+'</span>'+(rowState(r)?'<span class="m-bv1">'+rowState(r)+'</span>':'<span class="m-bv"><span><span class="m-bl">目標</span>'+pv(r.mokuhyo)+'</span><span><span class="m-bl">実績</span>'+pv(r.jisseki)+'</span><span><span class="m-bl">達成率</span>'+pv(r.tasseiritsu)+'</span></span>')+(u&&!rowState(r)?'<span class="m-bu">単位：'+esc(u)+'</span>':'')+'</button>';
     var nt=Object.keys(D.colj).filter(function(c){return r.d&&r.d[c];});
     if(nt.length)h+='<p class="m-bnote">'+nt.map(function(c){return D.colj[c]+dm(noteTip(r.d[c]));}).join("　")+'</p>';
     h+='<div class="m-bd" id="m-bx-'+n+'"'+(o?'':' hidden')+'>';
     if(o){h+='<dl class="kv">'+(s.kijun?'<dt>基準値</dt><dd>'+esc(s.kijun.ji)+'（<q>'+esc(s.kijun.midashi)+'</q>）'+(s.kijun.d?dm(noteTip(s.kijun.d)):'')+'</dd>':'')+'<dt>最終の目標値</dt><dd>'+pv(s.goal.ji)+(s.goal.d?dm(noteTip(s.goal.d)):'')+'</dd></dl>';
       h+='<div class="chart m-chart" data-n="'+n+'"></div><table class="t m-5"><caption class="vh">'+esc(s.name)+'の令和3〜7年度の値（令和7年度の報告書）</caption><thead><tr><th scope="col">年度</th><th scope="col">目標</th><th scope="col">実績</th><th scope="col">達成率</th></tr></thead><tbody>'+
-        s.rows.map(function(x){return '<tr'+(x.y===y?' class="cur"':'')+'><th scope="row">'+YJ[x.y]+'</th><td>'+cell(x,"mokuhyo")+'</td><td>'+cell(x,"jisseki")+'</td><td>'+cell(x,"tasseiritsu")+'</td></tr>';}).join("")+'</tbody></table>';}
+        s.rows.map(function(x){var stt=rowState(x);return '<tr'+(x.y===y?' class="cur"':'')+'><th scope="row">'+YJ[x.y]+'</th>'+(stt?'<td colspan="3" class="emp1">'+stt+rowNotes(x)+'</td>':'<td>'+cell(x,"mokuhyo")+'</td><td>'+cell(x,"jisseki")+'</td><td>'+cell(x,"tasseiritsu")+'</td>')+'</tr>';}).join("")+'</tbody></table>';}
     h+='</div></div>';});
   if(t.plan_only.length)h+=planOnlyHtml(t);
   h+='<h3 class="m-h3">'+YJ[y]+'の報告書の文</h3>';
@@ -1862,32 +1896,21 @@ function withSame(t,y,ran,items){var p=prevY(y),prev={};
   return (items||[]).map(function(x){return [x,p&&prev[ktext(x)]?1:0];});}
 var SAME="前の年度と同じ文";
 function nenList(t,y,ran){return listHtml(withSame(t,y,ran,t.bun[y][ran]),SAME);}
+/* 年度ごとの検証（PC）：上に数の表（5列）、下に文（年度を1つ選び、前の年度の今後の取り組みと2列で読む） */
+function rowState(r){var v=[r.mokuhyo,r.jisseki,r.tasseiritsu];
+  if(v.every(function(x){return x===""||x==null;}))return "この年度は値がありません";
+  if(/測定しない/.test(r.mokuhyo||"")&&!r.jisseki&&!r.tasseiritsu)return "測定しない";
+  return null;}
+function rowNotes(r){return r.d?Object.keys(D.colj).filter(function(c){return r.d[c];}).map(function(c){return dm(noteTip(r.d[c]));}).join(""):"";}
+function ptsHtml(v){return '<div class="pts" role="img" aria-label="①から⑤の点 '+v.slice(0,5).join("、")+'、合計 '+v[5]+'">'+["①","②","③","④","⑤"].map(function(m,i){return '<span class="pt1"><span class="ptm">'+m+'</span>'+v[i]+'</span>';}).join("")+'</div><p class="ptg">合計 '+v[5]+'</p>';}
 var NEN_ROWS=[
- {k:"kekka",l:"検証結果と点<span class=\"sub\">その年度の報告書の字</span>",f:function(t,y){var n=t.nen[y],v=n.v;
-   var h='<p class="nen-kek">'+esc(n.kekka)+'<span class="nen-rq">'+esc(n.ryo)+'・'+esc(n.shitsu)+'</span></p><p class="sub">①〜⑤ '+v.slice(0,5).join("・")+'<br>合計 '+v[5]+'</p>';
-   var pn=(t.notes[prevY(y)]||[]).join("|");(t.notes[y]||[]).forEach(function(x){h+='<p class="sub">'+(pn.indexOf(x)>=0?'見出しは前の年度と同じです。':esc(x))+'</p>';});
+ {k:"kekka",l:"検証結果と点<span class=\"sub\">その年度の報告書の字</span>",f:function(t,y){var n=t.nen[y];
+   var h='<p class="nen-kek">'+esc(n.kekka)+'<span class="nen-rq">'+esc(n.ryo)+'・'+esc(n.shitsu)+'</span></p>'+ptsHtml(n.v);
    return h+'<p class="sub">'+link(y,t)+'</p>';}},
  {k:"tasseido",l:'<q>KPIの達成度</q>',f:function(t,y){var x=t.nen[y].tasseido;
    return x?'<p>'+esc(x)+'</p>':(y==="r3"?'<p class="sub">この年度のシートには、この欄がありません。</p>':'<p class="sub">空欄</p>');}},
- {k:"shihyo",l:"成果指標（その年度の行の目標・実績・達成率）",f:function(t,y){
-   var a=t.shihyo.filter(function(s){return s.byrep[y];});
-   if(!a.length)return '<p class="sub">この年度の行はありません。</p>';
-   return '<dl>'+a.map(function(s){var r=s.byrep[y];return '<dt>'+esc(s.name)+'</dt><dd class="nv"><span><span class="nl2">目標</span>'+esc(blank(r.mokuhyo))+'</span><span><span class="nl2">実績</span>'+esc(blank(r.jisseki))+'</span><span><span class="nl2">達成率</span>'+esc(blank(r.tasseiritsu))+'</span>'+(r.tani?'<span><span class="nl2">単位</span>'+esc(r.tani)+'</span>':'')+'</dd>';}).join("")+'</dl>';}},
- {k:"kongo-prev",fold:1,l:'前の年度の報告書の<q>今後の取り組み</q>',f:function(t,y){var p=prevY(y);
-   if(!p)return '<p class="sub">令和2年度の報告書（第1期の総合戦略）は、このページでは扱っていません。</p>';
-   return '<p class="sub">'+YJ[p]+'の報告書</p>'+listHtml((t.bun[p].kongo||[]).map(function(x){return [x,0];}),"");}},
- {k:"jokyo",fold:1,l:'<q>取り組み状況</q>',f:function(t,y){return nenList(t,y,"jokyo");}},
- {k:"seika",fold:1,l:'<q>実施したことの成果や効果</q>（令和3・4年度の報告書は<q>実施していること</q>）',f:function(t,y){return nenList(t,y,"seika");}},
- {k:"dekinai",fold:1,l:'<q>実施できていないこと</q>、<q>実施が困難なこと</q>',f:function(t,y){
-   if(t.matome[y]){var pm=prevY(y)&&t.matome[prevY(y)]&&t.matome[prevY(y)].join()===t.matome[y].join();return '<p class="sub">'+(pm?'見出しは前の年度と同じ形です。':'原典では、見出し<q>'+esc(t.matome[y].join("」「"))+'</q>の下に、まとめて書かれています。')+'</p>'+nenList(t,y,"dekiteinai");}
-   return '<h6>実施できていないこと</h6>'+nenList(t,y,"dekiteinai")+'<h6>実施が困難なこと</h6>'+nenList(t,y,"konnan");}},
- {k:"kongo",fold:1,l:'<q>今後の取り組み</q>',f:function(t,y){var n=nextY(y);
-   if(n)return '<p class="sub">次の年度（'+YJ[n]+'）の<q>前の年度の報告書の今後の取り組み</q>の段に載せています。</p>';
-   return nenList(t,y,"kongo");}},
- {k:"hoka",fold:1,l:'このほかの欄（<q>基本目標、基本的方向を踏まえて</q>、<q>今後の課題</q>、外部検証のコメント）',f:function(t,y){
-   return '<h6>基本目標、基本的方向を踏まえて</h6>'+nenList(t,y,"fumaete")+'<h6>今後の課題</h6>'+nenList(t,y,"kadai")+'<h6>外部検証のコメント</h6>'+nenList(t,y,"comment");}}
+ {k:"shihyo"}
 ];
-/* 成果指標の段：左に名前を1回、右に5年度。その年度の報告書の字（注は付けない） */
 function nenShihyoRows(t,cur){var h="";
   t.shihyo.forEach(function(s,n){
     var u=(s.rows.filter(function(x){return x.tani;})[0]||{}).tani||"",nm={};
@@ -1896,43 +1919,50 @@ function nenShihyoRows(t,cur){var h="";
     YS.forEach(function(y){var c;
       if(s.present.indexOf(y)<0)c='<p class="sub">この年度の報告書には載っていません。</p>';
       else if(!s.byrep[y])c='<p class="sub">この年度の報告書には、この年度の行がありません。</p>';
-      else{var r=s.byrep[y],py=prevY(y);c=(nm[y]&&!(py&&nm[py]===nm[y])?'<p class="sub">名前：<q>'+esc(nm[y])+'</q></p>':'')+'<dl class="nv">'+[["目標",r.mokuhyo],["実績",r.jisseki],["達成率",r.tasseiritsu]].map(function(x){return '<div><dt>'+x[0]+'</dt><dd'+(x[1]===""?' class="emp"':'')+'>'+esc(blank(x[1]))+'</dd></div>';}).join("")+'</dl>'+(r.tani&&r.tani!==u?'<p class="sub">単位：'+esc(r.tani)+'</p>':'');}
+      else{var r=s.byrep[y],py=prevY(y),stt=rowState(r);c=(nm[y]&&!(py&&nm[py]===nm[y])?'<p class="sub">名前：<q>'+esc(nm[y])+'</q></p>':'');
+        c+=stt?'<p class="emp1">'+stt+'</p>':'<dl class="nv">'+[["目標",r.mokuhyo],["実績",r.jisseki],["達成率",r.tasseiritsu]].map(function(x){return '<div><dt>'+x[0]+'</dt><dd'+(x[1]===""?' class="emp"':'')+'>'+esc(blank(x[1]))+'</dd></div>';}).join("")+'</dl>';
+        c+=(r.tani&&r.tani!==u?'<p class="sub">単位：'+esc(r.tani)+'</p>':'');}
       h+='<td class="'+(y===cur?"cur":"")+'">'+c+'</td>';});
     h+='</tr>';});
   if(!t.shihyo.length)h+='<tr><th scope="row" class="nen-l">成果指標</th><td colspan="5" class="sub">成果指標はありません。</td></tr>';
   return h;}
+function nenBun(t,y){
+  var p=prevY(y),h='<div class="nb-yseg" role="group" aria-label="文を読む年度">'+YS.map(function(z){return '<button type="button" class="nen-y" data-y="'+z+'" aria-pressed="'+(z===y?"true":"false")+'">'+YJ[z]+'</button>';}).join("")+'</div>';
+  var R='<h5 class="nb-h">この年度（'+YJ[y]+'）の報告書</h5>';
+  (t.notes[y]||[]).forEach(function(x){R+='<p class="sub">'+esc(x)+'</p>';});
+  R+='<h6 class="nb-d"><q>取り組み状況</q></h6>'+nenList(t,y,"jokyo");
+  R+='<h6 class="nb-d"><q>'+((y==="r3"||y==="r4")?'実施していること':'実施したことの成果や効果')+'</q></h6>'+nenList(t,y,"seika");
+  R+='<h6 class="nb-d"><q>実施できていないこと</q>・<q>実施が困難なこと</q></h6>';
+  if(t.matome[y])R+='<p class="sub">原典では、見出し<q>'+esc(t.matome[y].join("」「"))+'</q>の下に、まとめて書かれています。</p>'+nenList(t,y,"dekiteinai");
+  else R+='<p class="nb-s">実施できていないこと</p>'+nenList(t,y,"dekiteinai")+'<p class="nb-s">実施が困難なこと</p>'+nenList(t,y,"konnan");
+  R+='<h6 class="nb-d"><q>今後の取り組み</q></h6>'+nenList(t,y,"kongo");
+  R+='<details class="bv nb-hoka"><summary>このほかの欄（<q>基本目標、基本的方向を踏まえて</q>、<q>今後の課題</q>、外部検証のコメント）</summary><p class="nb-s">基本目標、基本的方向を踏まえて</p>'+nenList(t,y,"fumaete")+'<p class="nb-s">今後の課題</p>'+nenList(t,y,"kadai")+'<p class="nb-s">外部検証のコメント</p>'+nenList(t,y,"comment")+'</details>';
+  if(!p)return h+'<div class="nb nb1"><div class="nb-r">'+R+'</div></div><p class="sub">令和2年度の報告書（第1期の総合戦略）は、このページでは扱っていません。</p>';
+  var L='<h5 class="nb-h">前の年度（'+YJ[p]+'）の報告書の<q>今後の取り組み</q></h5><div class="nb-sp" aria-hidden="true"></div>'+listHtml((t.bun[p].kongo||[]).map(function(x){return [x,0];}),"");
+  return h+'<p class="sub">左と右の項目が対応しているかどうかは、示していません。</p><div class="nb"><div class="nb-l">'+L+'</div><div class="nb-r">'+R+'</div></div>';}
 function nenHtml(t){
   var cur=st.ny,h='<div class="nen" data-id="'+t.id+'">';
-  h+='<dl class="kv sub"><dt>字</dt><dd>それぞれの年度の報告書の、施策検証シートと一覧表の字です。</dd><dt>並べ方</dt><dd>令和3〜7年度を左から並べています。前の年度の<q>今後の取り組み</q>を、次の年度の<q>取り組み状況</q>のすぐ上の段に置いています。2つが対応しているかどうかは示していません。文の段は、段の名前を押すと開きます。</dd></dl>';
-  h+='<div class="nen-scroll" role="region" aria-label="'+esc(t.id)+'の年度ごとの検証" tabindex="0"><table class="nen-t"><caption class="vh">'+esc(tname(t))+'の年度ごとの検証</caption><colgroup><col class="nen-c0">'+YS.map(function(){return '<col class="nen-cy">';}).join("")+'</colgroup><thead><tr><td aria-hidden="true"></td>';
-  YS.forEach(function(y){h+='<th scope="col" id="nh-'+t.id+'-'+y+'">'+YJ[y]+'<span class="sub">報告書 '+esc(D.docs[y].hakko)+'</span></th>';});
+  h+='<div class="nen-scroll" role="region" aria-label="'+esc(t.id)+'の年度ごとの数" tabindex="0"><table class="nen-t"><caption class="vh">'+esc(tname(t))+'の年度ごとの検証結果と成果指標</caption><colgroup><col class="nen-c0">'+YS.map(function(){return '<col class="nen-cy">';}).join("")+'</colgroup><thead><tr><td aria-hidden="true"></td>';
+  YS.forEach(function(y){h+='<th scope="col" class="'+(y===cur?"cur":"")+'"><button type="button" class="nen-y nen-yh" data-y="'+y+'" aria-pressed="'+(y===cur?"true":"false")+'">'+YJ[y]+'<span class="sub">報告書 '+esc(D.docs[y].hakko)+'</span><span class="nen-ys">'+(y===cur?'下の文はこの年度':'この年度の文を読む')+'</span></button></th>';});
   h+='</tr></thead><tbody>';
-  NEN_ROWS.forEach(function(r){var hid='nr-'+t.id+'-'+r.k,rid='nrr-'+t.id+'-'+r.k,op=!r.fold||nenOpen[t.id+"|"+r.k];
+  NEN_ROWS.forEach(function(r){
     if(r.k==="shihyo"){h+='<tr class="nen-h shihyo"><th colspan="6" scope="colgroup">成果指標（その年度の報告書の、その年度の行）</th></tr>'+nenShihyoRows(t,cur);return;}
-    if(!r.fold){h+='<tr class="nen-1 '+r.k+'"><th scope="row" class="nen-l" id="'+hid+'">'+r.l+'</th>';
-      YS.forEach(function(y){h+='<td class="'+(y===cur?"cur":"")+'" headers="nh-'+t.id+'-'+y+' '+hid+'">'+r.f(t,y)+'</td>';});
-      h+='</tr>';return;}
-    h+='<tr class="nen-h '+r.k+'"><th colspan="6" scope="colgroup" id="'+hid+'"><button type="button" class="nen-fold" aria-expanded="'+(op?"true":"false")+'" aria-controls="'+rid+'" data-k="'+r.k+'">'+r.l+'</button></th></tr><tr id="'+rid+'"'+(op?'':' class="nen-closed"')+'><th scope="row" class="nen-l nen-l2" aria-hidden="true">'+r.l+'</th>';
-    YS.forEach(function(y){h+='<td class="'+(y===cur?"cur":"")+'" headers="nh-'+t.id+'-'+y+' '+hid+'">'+r.f(t,y)+'</td>';});
+    h+='<tr class="nen-1 '+r.k+'"><th scope="row" class="nen-l">'+r.l+'</th>';
+    YS.forEach(function(y){h+='<td class="'+(y===cur?"cur":"")+'">'+r.f(t,y)+'</td>';});
     h+='</tr>';});
-  return h+'</tbody></table></div><p class="sub">「（'+SAME+'）」は、前の年度の報告書の同じ欄に、同じ字の項目がある所です。</p></div>';}
+  h+='</tbody></table></div><p class="sub">表の字は、それぞれの年度の報告書の、施策検証シートと一覧表の字です。年度の見出しを押すと、下の文がその年度に替わります。</p>';
+  h+='<h5 class="nb-top" id="nbt-'+t.id+'" tabindex="-1">'+YJ[cur]+'の報告書の文</h5>'+nenBun(t,cur);
+  return h+'<p class="sub">「（'+SAME+'）」は、前の年度の報告書の同じ欄に、同じ字の項目がある所です。</p></div>';}
 function nenSet(y,focusSel){st.ny=y;hideTip();
   Object.keys(open).forEach(function(id){var p=document.getElementById("p-"+id);if(!p)return;var e=p.querySelector(".nen");if(e)e.outerHTML=nenHtml(BYID[id]);});
   if(focusSel){var f=document.querySelector(focusSel);if(f)f.focus();}}
 var nenOpen={};
 function nenClick(e){
-  var fb=e.target.closest(".nen-fold");
-  if(fb){var id=fb.closest(".nen").getAttribute("data-id"),k=fb.getAttribute("data-k"),o=fb.getAttribute("aria-expanded")!=="true";
-    nenOpen[id+"|"+k]=o;fb.setAttribute("aria-expanded",o?"true":"false");document.getElementById(fb.getAttribute("aria-controls")).classList.toggle("nen-closed",!o);return true;}
   var sb=e.target.closest(".stab");
   if(sb){subSet(sb.closest(".panel").id.slice(2),sb.getAttribute("data-k"),false);return true;}
-  var b=e.target.closest(".nen-y,.nen-prev,.nen-next");if(!b||b.disabled)return false;
-  var id=b.closest(".nen").getAttribute("data-id"),y=st.ny;
-  if(b.classList.contains("nen-y"))y=b.getAttribute("data-y");
-  else if(b.classList.contains("nen-prev"))y=prevY(y)||y;else y=nextY(y)||y;
-  var sel=b.classList.contains("nen-y")?'#p-'+id+' .nen-y[data-y="'+y+'"]':'#p-'+id+' .'+(b.classList.contains("nen-prev")?"nen-prev":"nen-next");
-  nenSet(y,sel);
-  var f=document.querySelector(sel);if(f&&f.disabled){var o=document.querySelector('#p-'+id+' .'+(b.classList.contains("nen-prev")?"nen-next":"nen-prev"));if(o)o.focus();}
+  var b=e.target.closest(".nen-y");if(!b)return false;
+  var id=b.closest(".nen").getAttribute("data-id"),y=b.getAttribute("data-y"),head=b.classList.contains("nen-yh");
+  nenSet(y,head?'#p-'+id+' .nen-yh[data-y="'+y+'"]':'#p-'+id+' .nb-yseg .nen-y[data-y="'+y+'"]');
   return true;}
 '''
 

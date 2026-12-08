@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = 'file://' + os.path.join(ROOT, 'index.html')
 OUT = os.path.join(ROOT, 'shots', 'mihon')
-MAXH = 3200
+MAXH = 4200
 FONTS = ['/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc']
 
 
@@ -87,7 +87,6 @@ def main():
         pc.evaluate('window.__goTo("3-6",false)')
         pc.wait_for_timeout(300)
         pc.click('#st-3-6-nen')
-        pc.click('#p-3-6 .nen-fold[data-k="jokyo"]')
         pc.wait_for_timeout(200)
         calm(pc)
         top = pc.evaluate('document.getElementById("t-3-6").getBoundingClientRect().top+scrollY-120')
@@ -105,6 +104,27 @@ def main():
         a = grab(pc, '#tp-ichi')
         b = grab(sp, '#m-app')
         sizes['mihon-4-ichi.png'] = compose('mihon-4-ichi.png', a, b)
+        # 5〜9 取り組みを開いた所（PC は年度ごとの検証でその年度、スマホは成果指標の箱と文の段を1つずつ開く）
+        for i, (k, y, lab) in enumerate((('3-6', 'r7', '3-6 令和7年度'), ('2-7', 'r5', '2-7 令和5年度（測定しない・途中から載った指標）'),
+                                          ('1-8', 'r7', '1-8 令和7年度（文の項目が多い）'), ('1-4', 'r3', '1-4 令和3年度（前の年度の列が無い形）'),
+                                          ('1-3', 'r5', '1-3 令和5年度（検証結果が大きく動いた）')), 5):
+            pc.goto(URL)
+            pc.wait_for_timeout(250)
+            calm(pc)
+            pc.evaluate(f'window.__goTo("{k}",false)')
+            pc.click(f'#st-{k}-nen')
+            pc.click(f'#p-{k} .nen-yh[data-y="{y}"]')
+            pc.wait_for_timeout(200)
+            top = pc.evaluate(f'document.getElementById("t-{k}").getBoundingClientRect().top+scrollY-8')
+            bot = pc.evaluate(f'document.getElementById("pr-{k}").getBoundingClientRect().bottom+scrollY+8')
+            a = Image.open(io.BytesIO(pc.screenshot(full_page=True, clip={'x': 0, 'y': top, 'width': 1280, 'height': min(MAXH, bot - top)})))
+            sp.goto(URL + f'#m=t&id={k}&y={y}')
+            sp.wait_for_timeout(250)
+            sp.click('.m-bx[data-n="0"]')
+            sp.click('button[data-dan="jokyo"]')
+            b = grab(sp, '#m-app')
+            n = f'mihon-{i}-{k}-{y}.png'
+            sizes[n] = compose(n, a, b, None, lab)
         br.close()
     for k, v in sizes.items():
         print(os.path.join(OUT, k), v)
