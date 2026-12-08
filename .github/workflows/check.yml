@@ -1,0 +1,89 @@
+# 材料の検算、生成物（index.html・data.js）の一致、hino-portal の共通の検査、このページの実ブラウザでの検査。
+# inputs.lock.json の commit の hino-town-docs と shiga-hino-plans を隣のフォルダに取り、tools/build.py --check を走らせる。
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hino-senryaku-kensho
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: inputs.lock.json から材料の commit を読む
+        id: lock
+        working-directory: hino-senryaku-kensho
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, sys
+          lock = json.load(open('inputs.lock.json', encoding='utf-8'))
+          commits = {}
+          for i in lock['inputs']:
+              commits.setdefault(i['repo'], set()).add(i['commit'])
+          if set(commits) != {'kken78/hino-town-docs', 'kken78/shiga-hino-plans'}:
+              sys.exit(f'inputs.lock.json のリポジトリが違う: {sorted(commits)}')
+          for repo, cs in commits.items():
+              if len(cs) != 1:
+                  sys.exit(f'{repo} の commit が1つに定まりません: {sorted(cs)}')
+          print('towndocs=' + commits['kken78/hino-town-docs'].pop())
+          print('plans=' + commits['kken78/shiga-hino-plans'].pop())
+          PY
+
+      - uses: actions/checkout@v7
+        with:
+          repository: kken78/hino-town-docs
+          ref: ${{ steps.lock.outputs.towndocs }}
+          path: hino-town-docs
+
+      - uses: actions/checkout@v7
+        with:
+          repository: kken78/shiga-hino-plans
+          ref: ${{ steps.lock.outputs.plans }}
+          path: shiga-hino-plans
+
+      - uses: actions/checkout@v7
+        with:
+          repository: kken78/hino-portal
+          path: hino-portal
+
+      - name: 材料の検算と、index.html・data.js の一致（tools/build.py --check）
+        working-directory: hino-senryaku-kensho
+        run: python3 tools/build.py --check
+
+      - name: 共通の部品の写しが hino-portal の正本と同じか
+        run: |
+          for f in shell.css header.html siblings-plan.html footer.html; do
+            diff -q hino-portal/shared/$f hino-senryaku-kensho/tools/portal/$f
+          done
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Playwright と日本語の書体を入れる
+        run: |
+          sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+          pip install playwright==1.49.1
+          python3 -m playwright install --with-deps chromium
+          mkdir -p /tmp/pw && cd /tmp/pw
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install chromium
+
+      - name: 検査（tools/check.py。hino-portal の check.py・updates.py --lint・check_mobile.mjs と、実ブラウザでの検査）
+        working-directory: hino-senryaku-kensho
+        env:
+          PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs
+        run: python3 tools/check.py
+      # 全部の画面を回す検査（tools/junkai.py）は、時間がかかる（PC とスマホで1分ほど）ので CI には入れず、画面を変えたときに手元で動かす
