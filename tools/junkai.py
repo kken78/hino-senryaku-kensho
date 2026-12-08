@@ -143,6 +143,13 @@ CHART = r'''([root, touch]) => { const out = []; let n = 0; const W = document.d
    v.dispatchEvent(new PointerEvent(touch ? 'pointerdown' : 'pointermove', {bubbles: true, clientX: x, clientY: cy, pointerType: touch ? 'touch' : 'mouse'}));
    if (touch) v.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: x, clientY: cy}));
    n++;
+   if (touch) {
+    if (!tip.hidden) out.push(['成果指標の図（スマホ）', name.slice(0, 15) + ' ' + y + ' 吹き出しが出ている']);
+    if (!l.classList.contains('on') || [...v.querySelectorAll('.hl.on')].length !== 1) out.push(['成果指標の図（スマホ）', name.slice(0, 15) + ' ' + y + ' 縦の線']);
+    const bold = [...tb.querySelectorAll('tbody tr')].filter(r => getComputedStyle(r.querySelector('th')).fontWeight === '700' && getComputedStyle(r.querySelector('td')).fontWeight === '700').map(r => r.querySelector('th').textContent.trim());
+    const yj = '令和' + y.slice(1) + '年度';
+    if (bold.length !== 1 || bold[0] !== yj) out.push(['成果指標の図（スマホ）', name.slice(0, 15) + ' ' + y + ' 太字の行 ' + bold.join(',')]);
+    return; }
    if (tip.hidden) { out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 出ない']); return; }
    const t = tip.textContent, r = tip.getBoundingClientRect();
    if (r.left < 0 || r.right > W + 1) out.push(['吹き出しが画面の外', name.slice(0, 15) + ' ' + y + ' ' + Math.round(r.left) + '〜' + Math.round(r.right)]);
@@ -157,6 +164,7 @@ CHART = r'''([root, touch]) => { const out = []; let n = 0; const W = document.d
    if (tds.length > 3 && !tds[0].classList.contains('emp1')) { const u = txt(tds[3]); if (u && t.indexOf('単位 ' + u) < 0) out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 単位']); }
   });
   v.dispatchEvent(new PointerEvent('pointerout', {bubbles: true, pointerType: 'mouse', relatedTarget: document.body}));
+  if (touch) { document.body.click(); if (tb.querySelector('tr.hov') || v.querySelector('.hl.on')) out.push(['成果指標の図（スマホ）', name.slice(0, 15) + ' ほかを触っても印が残る']); }
  });
  if (!touch) { const t2 = document.getElementById('tip'); if (!t2.hidden && t2.classList.contains('tipl')) out.push(['成果指標の図の吹き出し', '離しても消えない']); }
  return [n, out]; }'''
