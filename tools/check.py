@@ -12,10 +12,10 @@
      - コンソールのエラー 0、外への通信 0、横のはみ出し 0、見えている字の大きさが 14px 以上
      - 見えている字に「→」「▲」「▼」が無い。年度は「令和◯年度」（原典の字の引用・項目の文を除く）。作る側の言葉が無い
      - 図の丸の位置が、令和7年度の報告書の一覧表の各年度の行と同じ（全年度）。同じ位置の丸の数字が件数と同じ
-     - 40の取り組みを開き、成果指標の表と基準値・最終の目標値の「違い」の印の数が data.js と同じ。折れ線の破線の丸の数が、表の目標・実績の印の数と同じ
+     - 40の取り組みを開き、成果指標の表と基準値・最終の目標値の「注」の数が data.js と同じ。折れ線の破線の丸の数が、表の目標・実績の印の数と同じ
      - 年度ごとの検証の表が5列で、幅 390px では1つの年度だけを出し、前後に送れる
-     - 値が違う成果指標の3つの区分の行の数が data.js と同じ
-     - タブ：初めは「まとめ」。左右の矢印と End で移る。#chigai・#t-2-7 で直接開く。図から取り組みのタブのその取り組みを開ける
+     - 注の一覧の件数と、改訂の表の行の数が data.js と同じ。画面に「違い」「値が違う」「合わない」が無い（原典の字の引用と、報告書の文の項目を除く）
+     - タブ：初めは「まとめ」。左右の矢印と End で移る。#ichi・#t-2-7 で直接開く。図から取り組みのタブのその取り組みを開ける
      - 幅 360px・高さ 800px の最初の1画面に、最初の数字（検証結果の数の表）が入る
   --shots：shots/ に画像を書く（各タブの初めの状態を幅 1280・390px で、取り組みを開いた所、スマホの最初の1画面）
 
@@ -85,7 +85,7 @@ BASIC = r'''() => {
 TEXTRULE = r'''() => {
  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let s='';const bad=[];
  while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!e||e.closest('script,style,footer,.portal-siblings,.portal-head,details.bv'))continue;
-  if(e.closest('q,li,.vals,.ind h5,.nen-t dt,.ist,.tantou,.popi,.zsel h3,.ncard h4,.tbtn,dd,.kname,.y5 td'))continue;
+  if(e.closest('q,li,.vals,.ind h5,.nen-t dt,.ist,.tantou,.ltan,.popi,.zsel h3,.ncard h4,.tbtn,dd,.kname,.y5 td'))continue;
   const cs=getComputedStyle(e);if(cs.display==='none'||!e.getClientRects().length)continue;s+=n.textContent+'\n';}
  s+=[...document.querySelectorAll('main [aria-label]')].map(e=>e.getAttribute('aria-label')).join('\n');
  if(/[→▲▼]/.test(s))bad.push('矢印');
@@ -103,6 +103,12 @@ FIGPOS = r'''() => {const Z=window.__zu,F=Z.F;
   g.dataset.ids.split(' ').forEach(id=>{got[id]=[Math.round(vx*1000)/1000,Math.round(vq*1000)/1000];});cnt.push([+g.dataset.n,cx,cy]);});
  const nums=[...document.querySelectorAll('#fig .cnt')].map(t=>[+t.textContent,+t.getAttribute('x'),+t.getAttribute('y')-5]);
  return {year:F.year,got:got,cnt:cnt,nums:nums};}'''
+
+WORDS = r'''() => {document.querySelectorAll('details').forEach(d=>d.open=true);
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let s='';
+ while(w.nextNode()){const e=w.currentNode.parentElement;if(!e||e.closest('script,style,q,.nen-t li,.cols li'))continue;s+=w.currentNode.textContent+'\n';}
+ s+=[...document.querySelectorAll('[aria-label],[data-tip]')].map(e=>(e.getAttribute('aria-label')||'')+(e.getAttribute('data-tip')||'')).join('\n');
+ const bad=[];['違い','値が違う','合わない'].forEach(x=>{const i=s.indexOf(x);if(i>=0)bad.push(x+'：'+s.slice(Math.max(0,i-25),i+15));});return bad;}'''
 
 MARKS = r'''() => {const D=window.KENSHO,out={tbl:0,kj:0,want_tbl:0,want_kj:0,ring:0,want_ring:0,nen5:0};
  D.torikumi.forEach(t=>{window.__goTo(t.id,false);const p=document.getElementById('p-'+t.id);
@@ -171,16 +177,18 @@ def browser(shots):
                 ok(not bad, f'{w}: 図の丸の位置が一覧表と違う {bad[:5]}')
                 pg.evaluate('window.__zu.setYear("r7",false)')
             if w == 1280:
-                cnt = pg.evaluate('''()=>{const D=window.KENSHO,c={a:0,b:0,c:0};D.diffs.forEach(d=>c[d.kind]++);
-                  return {want:c,a:document.querySelectorAll('#tblDiffA tbody tr').length,b:document.querySelectorAll('#tblDiffB tbody tr').length,
-                  c:document.querySelectorAll('#tblDiffC tbody tr').length,np:document.querySelectorAll('.np-pt').length}}''')
-                ok(cnt['a'] == cnt['want']['a'] and cnt['b'] == cnt['want']['b'] and cnt['c'] == cnt['want']['c'], f'区分の行の数 {cnt}')
-                ok(cnt['np'] == 9, f'年表の出来事 {cnt["np"]}')
-                OUT['kubun'] = cnt
+                cnt = pg.evaluate('''()=>{const D=window.KENSHO;let want=0;D.torikumi.forEach(t=>{want+=t.nchu;});
+                  return {want:want,chu:document.querySelectorAll('#chu-list li').length,n:+document.getElementById('chu-n').textContent,
+                  kaitei:D.kaitei.map(k=>k.rows.length),kaitei_rows:document.querySelectorAll('#kaitei tbody tr').length,hokoku:D.hokoku.length,
+                  np:document.querySelectorAll('.np-pt').length,tabs:document.querySelectorAll('.ttab').length}}''')
+                ok(cnt['chu'] == cnt['want'] == cnt['n'], f'注の一覧の件数 {cnt}')
+                ok(cnt['kaitei_rows'] == sum(cnt['kaitei']) + cnt['hokoku'], f'改訂の表の行 {cnt}')
+                ok(cnt['np'] == 9 and cnt['tabs'] == 3, f'年表の出来事とタブの数 {cnt}')
+                OUT['chu'] = cnt
                 # タブ：初めは「まとめ」。矢印キーで移る。# で直接開ける
                 tb = pg.evaluate('''()=>{const s=[...document.querySelectorAll('.ttab')].map(b=>b.getAttribute('aria-selected'));
                   return {sel:s,shown:[...document.querySelectorAll('.tpanel')].filter(p=>!p.hidden).map(p=>p.id)}}''')
-                ok(tb['sel'] == ['true', 'false', 'false', 'false'] and tb['shown'] == ['tp-matome'], f'初めのタブ {tb}')
+                ok(tb['sel'] == ['true', 'false', 'false'] and tb['shown'] == ['tp-matome'], f'初めのタブ {tb}')
                 pg.focus('#tab-matome')
                 pg.keyboard.press('ArrowRight')
                 k = pg.evaluate('[document.activeElement.id,location.hash,document.getElementById("tp-torikumi").hidden]')
@@ -188,21 +196,23 @@ def browser(shots):
                 pg.keyboard.press('End')
                 k = pg.evaluate('[document.activeElement.id,document.getElementById("tp-ichi").hidden]')
                 ok(k == ['tab-ichi', False], f'End で最後のタブ {k}')
-                pg.goto(URL + '#chigai')
+                pg.goto(URL + '#ichi')
                 pg.wait_for_timeout(300)
-                k = pg.evaluate('[document.getElementById("tp-chigai").hidden,document.getElementById("tab-chigai").getAttribute("aria-selected")]')
-                ok(k == [False, 'true'], f'#chigai で開く {k}')
+                k = pg.evaluate('[document.getElementById("tp-ichi").hidden,document.getElementById("tab-ichi").getAttribute("aria-selected")]')
+                ok(k == [False, 'true'], f'#ichi で開く {k}')
                 pg.goto(URL + '#t-2-7')
                 pg.wait_for_timeout(300)
                 k = pg.evaluate('[document.getElementById("tp-torikumi").hidden,!!document.getElementById("p-2-7")&&!document.getElementById("p-2-7").hidden]')
                 ok(k == [False, True], f'#t-2-7 で取り組みを開く {k}')
                 pg.goto(URL)
                 pg.wait_for_timeout(300)
-                for t in ('matome', 'torikumi', 'chigai', 'ichi'):
+                for t in ('matome', 'torikumi', 'ichi'):
                     pg.evaluate(f'document.getElementById("tab-{t}").click()')
                     pg.wait_for_timeout(200)
                     if shots:
                         pg.screenshot(path=os.path.join(sd, f'tab-{t}-1280.png'), full_page=True)
+                    if t == 'ichi':
+                        shot(pg, 'ichi-kaitei-1280.png', '#kaitei')
                     tr = pg.evaluate(TEXTRULE)
                     ok(not tr, f'{w}: {t} のタブの字の決まり {tr}')
                 pg.evaluate('document.getElementById("tab-matome").click()')
@@ -224,28 +234,47 @@ def browser(shots):
                 ok(not tr, f'{w}: 40件を開いた字の決まり {tr}')
                 b = pg.evaluate(BASIC)
                 ok(b['minFont'] >= 14, f'{w}: 40件を開いた小さい字 {b}')
+                for sub in ('nen', 'bun'):
+                    pg.evaluate(f'document.querySelectorAll(".stab[data-k={sub}]").forEach(b=>b.click())')
+                    pg.wait_for_timeout(300)
+                    pg.evaluate('document.querySelectorAll(".nen-fold[aria-expanded=false]").forEach(b=>b.click())')
+                    wd = pg.evaluate(WORDS)
+                    ok(not wd, f'画面に「違い」「値が違う」「合わない」が無い（{sub}） {wd}')
+                pg.evaluate('document.getElementById("tab-ichi").click()')
+                wd = pg.evaluate(WORDS)
+                ok(not wd, f'画面に「違い」「値が違う」「合わない」が無い {wd}')
+                OUT['words'] = 'ok' if not wd else wd
                 pg.goto(URL)
                 pg.wait_for_timeout(300)
                 pg.evaluate('window.__goTo("3-6",false)')
                 pg.wait_for_timeout(200)
-                pg.locator('#p-3-6 .ind').nth(1).locator('dl.kv .dm').first.hover()
+                pg.locator('#p-3-6 .ind').nth(1).locator('dl.kv .dm').first.click()
                 pg.wait_for_timeout(100)
-                shot(pg, 'torikumi-hiraku-seika-1280.png', '#t-3-6')
+                shot(pg, 'torikumi-hiraku-chu-1280.png', '#t-3-6', '#pr-3-6')
+                pg.keyboard.press('Escape')
+                if shots:
+                    pg.evaluate('document.getElementById("chu").open=true')
+                    pg.wait_for_timeout(100)
+                    shot(pg, 'chu-ichiran-1280.png', '.chu-sec', maxh=6000)
+                    pg.evaluate('document.getElementById("chu").open=false')
+                    pg.evaluate('document.getElementById("tab-torikumi").click()')
+                    pg.wait_for_timeout(200)
+                    shot(pg, 'torikumi-ichiran-1280.png', '#h-list', '#list')
                 pg.click('#st-3-6-nen')
                 pg.wait_for_timeout(200)
-                shot(pg, 'torikumi-hiraku-nendo-1280.png', '#t-3-6')
+                shot(pg, 'torikumi-hiraku-nendo-1280.png', '#t-3-6', '#pr-3-6')
                 pg.click('#p-3-6 .nen-fold[data-k="jokyo"]')
                 pg.wait_for_timeout(100)
                 k = pg.evaluate('document.getElementById("nrr-3-6-jokyo").classList.contains("nen-closed")')
                 ok(k is False, '年度ごとの検証の段を開く')
-                shot(pg, 'torikumi-hiraku-nendo-dan-1280.png', '#t-3-6')
+                shot(pg, 'torikumi-hiraku-nendo-dan-1280.png', '#t-3-6', '#pr-3-6')
                 pg.click('#st-3-6-bun')
                 pg.wait_for_timeout(200)
-                shot(pg, 'torikumi-hiraku-bun-1280.png', '#t-3-6')
+                shot(pg, 'torikumi-hiraku-bun-1280.png', '#t-3-6', '#pr-3-6')
             if w == 390:
                 if shots:
                     pg.screenshot(path=os.path.join(sd, 'sumaho-saisho-390.png'))
-                    for t in ('matome', 'torikumi', 'chigai', 'ichi'):
+                    for t in ('matome', 'torikumi', 'ichi'):
                         pg.evaluate(f'document.getElementById("tab-{t}").click()')
                         pg.wait_for_timeout(200)
                         full = os.path.join(sd, f'tab-{t}-390.png')
@@ -261,7 +290,7 @@ def browser(shots):
                 pg.wait_for_timeout(200)
                 pg.evaluate('window.__goTo("2-7",false)')
                 pg.wait_for_timeout(200)
-                shot(pg, 'torikumi-hiraku-seika-390.png', '#t-2-7', maxh=6000)
+                shot(pg, 'torikumi-hiraku-seika-390.png', '#t-2-7', '#pr-2-7', maxh=6000)
                 pg.click('#st-2-7-nen')
                 pg.wait_for_timeout(200)
                 v = pg.evaluate('''()=>[...document.querySelectorAll('#p-2-7 .nen-t tbody tr:not(.nen-h):not(.nen-closed)')].map(tr=>[...tr.children].filter(td=>getComputedStyle(td).display!=='none').length)''')
@@ -270,7 +299,7 @@ def browser(shots):
                 pg.wait_for_timeout(100)
                 cur = pg.evaluate('document.querySelector("#p-2-7 .nen-cury").textContent')
                 ok(cur.startswith('令和6年度'), f'390: 前の年度へ送る {cur}')
-                shot(pg, 'torikumi-hiraku-nendo-390.png', '#t-2-7', maxh=6000)
+                shot(pg, 'torikumi-hiraku-nendo-390.png', '#t-2-7', '#pr-2-7', maxh=6000)
                 b = pg.evaluate(BASIC)
                 ok(b['overflow'] <= 0 and b['minFont'] >= 14, f'390: 開いたあと {b}')
             ok(not errs, f'{w}: コンソールのエラー {errs[:3]}')

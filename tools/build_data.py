@@ -294,9 +294,14 @@ def build(inp, local_dir=None):
     ICH_DIFF, ICH_ALL = {}, []
     for k in IDS:
         for y in YEARS[:-1]:
-            a, b = irow(y, k, y), irow('r7', k, y)
-            if rtext(a) != rtext(b):
-                ICH_DIFF[(k, y)] = {'doc': y, 'ji': rtext(a), 'cols': [c for c in TCOLS if a[c] != b[c]]}
+            b = irow('r7', k, y)
+            others = collections.OrderedDict()
+            for d in YEARS[:-1]:
+                a = irow(d, k, y)
+                if a is not None and rtext(a) != rtext(b):
+                    others.setdefault(rtext(a), []).append(d)
+            if others:
+                ICH_DIFF[(k, y)] = {'hist': [[ds, ji] for ji, ds in others.items()]}
         for y in YEARS:
             vals = [(d, rtext(irow(d, k, y))) for d in YEARS if irow(d, k, y) is not None]
             if len({v for _, v in vals}) > 1:
@@ -507,29 +512,91 @@ def build(inp, local_dir=None):
                 item['kind'] = 'c'
             DIFFS.append(item)
 
-    # ---- 8. 「違い」の印：令和7年度の報告書の値が、当時の報告書の値と違う所
-    def mark_for(s, col, yy):
+    # ---- 8. 「注」：令和7年度の報告書の値について、ほかの報告書や総合戦略の版に別の値が書かれている所
+    DMAP = {(d['si'], d['col'], d['y']): d for d in DIFFS}
+
+    def group(pairs):
+        g = collections.OrderedDict()
+        for y, x in pairs:
+            g.setdefault(x, []).append(y)
+        return [[ys, x] for x, ys in g.items()]
+
+    def note_for(si, s, col, yy):
         us = UNITS[id(s)]
         if col in ('kijun', 'goal'):
             vals = {y: (v['kijun']['jisseki'] if v['kijun'] else None) if col == 'kijun' else (v['goal'] if v['gsrc'] else None)
                     for y, v in s['view'].items()}
-            v7 = vals.get('r7')
-            if v7 is None:
-                return None
-            others = [(y, x) for y, x in vals.items() if y != 'r7' and x is not None and norm_value(x, us) != norm_value(v7, us)]
-            if not others:
-                return None
-            g = collections.OrderedDict()
-            for y, x in sorted(others, key=lambda z: YEARS.index(z[0])):
-                g.setdefault(x, []).append(y)
-            return {'hist': [[ys, x] for x, ys in g.items()]}
-        d = {y: v['nen'][yy] for y, v in s['view'].items() if yy in v['nen']}
-        if 'r7' not in d:
+        else:
+            vals = {y: v['nen'][yy][col] for y, v in s['view'].items() if yy in v['nen']}
+        v7 = vals.get('r7')
+        if v7 is None:
             return None
-        toji = yy if yy in d else min(d, key=YEARS.index)
-        if toji == 'r7' or norm_value(d[toji][col], us) == norm_value(d['r7'][col], us):
-            return None
-        return {'doc': toji, 'v': d[toji][col]}
+        others = sorted([(y, x) for y, x in vals.items() if y != 'r7' and x is not None and norm_value(x, us) != norm_value(v7, us)],
+                        key=lambda z: YEARS.index(z[0]))
+        out = {}
+        if others:
+            out['hist'] = group(others)
+        if col in ('kijun', 'goal') and 'r6' in s['bans']:
+            pc = 'kijun' if col == 'kijun' else 'mokuhyo_r7'
+            if norm_value(PV[(s['k'], s['jun'], 'r6')][pc], us) != norm_value(v7, us):
+                out['plan'] = [[b, PV[(s['k'], s['jun'], b)][pc], int(PV[(s['k'], s['jun'], b)]['pdf_page'])] for b in BANS if b in s['bans']]
+        d = DMAP.get((si, col, yy))
+        if d and d['kind'] == 'a':
+            out['kai'] = [{'label': k['label'], 'from': k['from'], 'to': k['to']} for k in d['kaitei']]
+        if d and d['kind'] == 'b':
+            out['reason'] = d['reason']
+        return out or None
+
+    # 総合戦略の改訂で改めた所（成果指標）：版の値と名前を、前の版と比べる
+    KAITEI = []
+    for b0, b1 in (('r3', 'r4'), ('r4', 'r6')):
+        rows = []
+        for si, s in enumerate(series):
+            us = UNITS[id(s)]
+            p0, p1 = PV.get((s['k'], s['jun'], b0)) if b0 in s['bans'] else None, PV.get((s['k'], s['jun'], b1)) if b1 in s['bans'] else None
+            if not p0 and not p1:
+                continue
+            ent = {'si': si, 'k': s['k'], 'ban': b1, 'items': [],
+                   'pages': [[b, int(p['pdf_page'])] for b, p in ((b0, p0), (b1, p1)) if p]}
+            if p0 and not p1:
+                ent['items'].append({'what': 'del', 'name': s['bans'][b0], 'kijun': p0['kijun_nendo'] + '：' + p0['kijun'], 'goal': p0['mokuhyo_r7']})
+            elif p1 and not p0:
+                ent['items'].append({'what': 'add', 'name': s['bans'][b1], 'kijun': p1['kijun_nendo'] + '：' + p1['kijun'], 'goal': p1['mokuhyo_r7']})
+            else:
+                if nsp(s['bans'][b0]) != nsp(s['bans'][b1]):
+                    ent['items'].append({'what': 'name', 'from': s['bans'][b0], 'to': s['bans'][b1]})
+                for c, lab in (('kijun', '基準値'), ('mokuhyo_r7', '目標値（令和7年度）')):
+                    x0, x1 = (p0['kijun_nendo'] + '：' + p0[c], p1['kijun_nendo'] + '：' + p1[c]) if c == 'kijun' else (p0[c], p1[c])
+                    if nsp(x0) != nsp(x1):
+                        ent['items'].append({'what': c, 'label': lab, 'from': x0, 'to': x1})
+            if not ent['items']:
+                continue
+            if b1 == 'r6':
+                lab = s['bans'].get('r6') or s['bans'].get('r4')
+                tp = []
+                for i, pg in enumerate(PRAW[TAISHO], 1):
+                    if nsp(lab).replace('※', '')[:12] in nsp(pg):
+                        tp.append(i)
+                if len(tp) != 1:
+                    raise BuildError(f"{s['k']} 指標{s['jun']}：新旧対照表に名前のあるページが {len(tp)}")
+                ent['taisho'] = tp[0]
+            rows.append(ent)
+        KAITEI.append({'ban': b1, 'label': kaitei_label[b1], 'rows': rows})
+    log.append('総合戦略の改訂で改めた成果指標：' + '、'.join(f"{k['label']} {len(k['rows'])}" for k in KAITEI))
+
+    # 報告書で「測定しない」とされた成果指標と、途中から載った成果指標
+    HOKOKU = []
+    for si, s in enumerate(series):
+        if not s['view']:
+            continue
+        rs = sokutei_reason(s)
+        if rs:
+            first = min((y for y, v in s['view'].items() if any('測定しない' in r['mokuhyo'] + r['jisseki'] for r in v['rows'])), key=YEARS.index)
+            HOKOKU.append({'si': si, 'k': s['k'], 'what': 'sokutei', 'y': first, 'reason': rs})
+        present = [y for y in YEARS if y in s['view']]
+        if present[0] != 'r3':
+            HOKOKU.append({'si': si, 'k': s['k'], 'what': 'kara', 'y': present[0], 'page': s['view'][present[0]]['page'],
+                           'bans': [b for b in BANS if b in s['bans']]})
 
     # ---- 9. 取り組みごとのデータ
     def depts_of(field):
@@ -546,7 +613,7 @@ def build(inp, local_dir=None):
         for part in note.split('。'):
             qs = re.findall(r'「[^」]+」', part)
             if part.startswith('欄の見出しが決まりと違う'):
-                out.append('この年度のシートは、欄の見出しが、ほかのシートと違います：' + '・'.join(qs))
+                out.append('この年度のシートの欄の見出しは、次の字です：' + '・'.join(qs))
             elif part.startswith('決まりの見出しが無い'):
                 out.append('この年度のシートには、次の欄の見出しがありません：' + '・'.join(qs))
         return out
@@ -593,7 +660,7 @@ def build(inp, local_dir=None):
                 row = {'y': yy, 'mokuhyo': r['mokuhyo'], 'jisseki': r['jisseki'], 'tasseiritsu': r['tasseiritsu']}
                 if r['tani']:
                     row['tani'] = r['tani']
-                dm = {c: mark_for(s, c, yy) for c in COLJ}
+                dm = {c: note_for(si, s, c, yy) for c in COLJ}
                 dm = {c: x for c, x in dm.items() if x}
                 if dm:
                     row['d'] = dm
@@ -609,8 +676,8 @@ def build(inp, local_dir=None):
                                 'n': s['rep'][y]}
             ent = {'si': si, 'name': v7['name'], 'present': present,
                    'names': hist({y: names.get(y, '') for y in YEARS}) if len(set(names.values())) > 1 else [],
-                   'kijun': {'midashi': v7['kijun']['nendo'], 'ji': v7['kijun']['jisseki'], 'd': mark_for(s, 'kijun', None)} if v7['kijun'] else None,
-                   'goal': {'ji': v7['goal'], 'src': v7['gsrc'], 'd': mark_for(s, 'goal', None)},
+                   'kijun': {'midashi': v7['kijun']['nendo'], 'ji': v7['kijun']['jisseki'], 'd': note_for(si, s, 'kijun', None)} if v7['kijun'] else None,
+                   'goal': {'ji': v7['goal'], 'src': v7['gsrc'], 'd': note_for(si, s, 'goal', None)},
                    'rows': rows, 'byrep': byrep, 'bans': ban_info, 'tsunagi': s['tsunagi'], 'fumei': s.get('fumei', '')}
             shihyo.append(ent)
             sidx[si] = (k, len(shihyo) - 1)
@@ -630,11 +697,15 @@ def build(inp, local_dir=None):
     n7 = sum(len(t['shihyo']) for t in torikumi)
     if n7 != EXPECT['shihyo_r7']:
         raise BuildError(f'令和7年度の報告書の成果指標が {n7}（{EXPECT["shihyo_r7"]} のはず）')
-    for d in DIFFS:
-        d['id'], d['n'] = sidx[d['si']][0], sidx[d['si']][1]
+    for d in DIFFS + KAITEI[0]['rows'] + KAITEI[1]['rows'] + HOKOKU:
+        if d['si'] in sidx:
+            d['id'], d['n'] = sidx[d['si']]
+        else:
+            d['id'], d['n'] = d.get('k'), None
         del d['si']
     for t in torikumi:
-        t['ndiff'] = sum(1 for x in DIFFS if x['id'] == t['id']) + sum(1 for x in ICH_ALL if x['id'] == t['id'])
+        t['nchu'] = sum(1 for s in t['shihyo'] for x in [s['kijun'], s['goal']] if x and x['d']) + \
+            sum(1 for s in t['shihyo'] for r in s['rows'] for c in r.get('d', {})) + len(t['inote'])
     KA_USED = [d for d in KA_ORDER if any(d in t['depts'] for t in torikumi)]
 
     count_a = {c: {y: 0 for y in YEARS} for c, _ in KUBUN}
@@ -679,7 +750,7 @@ def build(inp, local_dir=None):
         'torikumi': torikumi, 'ka': KA_USED,
         'hani': [['量' + a, f'{hi}〜{lo}点'] for a, lo, hi in RYO_HANI] + [['質' + a, f'{hi}〜{lo}点'] for a, lo, hi in SHITSU_HANI],
         'ryo_hani': RYO_HANI, 'shitsu_hani': SHITSU_HANI,
-        'diffs': DIFFS, 'iall': ICH_ALL, 'issues': issues,
+        'diffs': DIFFS, 'iall': ICH_ALL, 'issues': issues, 'kaitei': KAITEI, 'hokoku': HOKOKU,
         'commit': inp.commit,
     }
     meta = {'ich_diff': ICH_DIFF, 'log': log, 'hakko': hakko, 'encho': encho, 'ban_date': ban_date}
