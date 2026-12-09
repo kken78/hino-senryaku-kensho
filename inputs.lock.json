@@ -1,5 +1,5 @@
 {
-  "note": "tools/build.py が読む材料。hino-town-docs は main の 683c285（PR #52 のマージ）、shiga-hino-plans は main の f0911e4（PR #123 のマージ）で固定した（2026-12-07）。材料は、このリポジトリと同じフォルダに置いた2つのリポジトリから読む。別の場所にあるときは、環境変数 HINO_TOWN_DOCS と SHIGA_HINO_PLANS でフォルダを指す。hino-town-docs からは、施策検証シートと一覧表の構造化の層の5つの表、その検収の台帳、原典の誤りの記録、資料の台帳、報告書5冊の原典の文字（表紙の発行の年月を読む）。shiga-hino-plans からは、総合戦略（第2期）の計画のデータ、3つの版と新旧対照表の原典の文字（版の値の確かめと、新旧対照表のページ）、原典の台帳。",
+  "note": "tools/build.py が読む材料。hino-town-docs は main の 683c285（PR #52 のマージ）、shiga-hino-plans は main の f0911e4（PR #123 のマージ）で固定した（2026-12-07）。材料は、このリポジトリと同じフォルダに置いた2つのリポジトリから読む。別の場所にあるときは、環境変数 HINO_TOWN_DOCS と SHIGA_HINO_PLANS でフォルダを指す。hino-town-docs からは、施策検証シートと一覧表の構造化の層の5つの表、その検収の台帳、原典の誤りの記録、資料の台帳、報告書5冊の原典の文字（表紙の発行の年月を読む）と、令和7年度の報告書の PDF の中の順の文字（kensho.json の定義の字を確かめる）。shiga-hino-plans からは、総合戦略（第2期）の計画のデータ、3つの版と新旧対照表の原典の文字（版の値の確かめと、新旧対照表のページ）、原典の台帳。",
   "inputs": [
     {
       "repo": "kken78/hino-town-docs",
@@ -84,6 +84,12 @@
       "commit": "683c2851c5ac8d015917dab4745f01264cd11bf5",
       "path": "data/text/hyoka-r7-senryaku-kensho.txt",
       "sha256": "bf54fc3cb69a2fa910808b3c7078ceb1658188263b5d925e81dd364004d3b015"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "683c2851c5ac8d015917dab4745f01264cd11bf5",
+      "path": "data/text_raw/hyoka-r7-senryaku-kensho.txt",
+      "sha256": "f692113c8592ed5215246ce042752e17cbb5a1443d9eee182c8347d2e327ff75"
     },
     {
       "repo": "kken78/shiga-hino-plans",

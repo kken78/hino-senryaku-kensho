@@ -95,14 +95,15 @@ flowchart LR
 | ファイル | 中身 |
 |---|---|
 | index.html・data.js | ページとデータ。`tools/build.py` が作る。直接編集しない |
-| tools/build.py・tools/build_data.py | 材料を検算し、index.html と data.js を作る（標準ライブラリだけ） |
-| tools/check.py | 検査（hino-portal の共通の検査と、実ブラウザでの検査） |
+| kensho.json | 報告書の値を取り組みごとにまとめた JSON（下の「データを使うとき」）。`tools/build.py` が作る。直接編集しない |
+| tools/build.py・tools/build_data.py | 材料を検算し、index.html・data.js・kensho.json を作る（標準ライブラリだけ） |
+| tools/check.py | 検査（hino-portal の共通の検査、kensho.json と hino-town-docs の表の照らし合わせ、実ブラウザでの検査） |
 | tools/junkai.py | 全部の画面（PC 542、スマホ 504）を回し、はみ出し・重なり・小さい字・空の箱・字の決まりなどを確かめる |
 | tools/kakunin.py | 形の違う取り組みを選び、PC とスマホを並べた画像を shots/kakunin/ に作る |
 | tools/mihon.py | PC とスマホを同じ場面で並べた見比べの画像を shots/mihon/ に作る |
 | tools/portal/ | hino-portal の shared/ の写し（shell.css・header.html・siblings-plan.html・footer.html） |
 | inputs.lock.json | 材料の版（リポジトリ・commit・パス・sha256） |
-| updates.tsv | ポータルのトップの「更新情報」に出す行（hino-portal DESIGN.md 2.6）。いまは見出し行だけ |
+| updates.tsv | ポータルのトップの「更新情報」に出す行（hino-portal DESIGN.md 2.6） |
 | .github/workflows/check.yml | 検算・生成物の一致・検査 |
 
 ## 作り直し方
@@ -117,36 +118,47 @@ flowchart LR
    - 対応の表で、報告書の指標がすべて1回ずつつながる。版の値と名前が版の文字のそのページにある
    - 総合戦略の改訂の前後の値と合う注は、改訂の前後の値が報告書にあり、令和6年3月の改訂で改めた成果指標は新旧対照表のページが1つに決まる
    - 令和7年度の報告書の成果指標が65
-3. `python3 tools/build.py --check` で、作り直したものがいまの index.html・data.js と同じかを確かめられる。
+3. `python3 tools/build.py --check` で、作り直したものがいまの index.html・data.js・kensho.json と同じかを確かめられる。
 4. 画面を変えたら `python3 tools/check.py` を通す（hino-portal は同じフォルダか `HINO_PORTAL`）。`--shots` で shots/ に画像を書く（shots/ はコミットしない）。
 
 ## 更新のしかた
 
-- 材料が変わったとき：hino-town-docs・shiga-hino-plans を新しい commit にし、`inputs.lock.json` の commit と sha256 を書き換え、`python3 tools/build.py` を実行する。`inputs.lock.json` と index.html・data.js は同じコミットで直す。データを転記した日（`tools/build.py` の `TENKI`）も直す。
+- 材料が変わったとき：hino-town-docs・shiga-hino-plans を新しい commit にし、`inputs.lock.json` の commit と sha256 を書き換え、`python3 tools/build.py` を実行する。`inputs.lock.json` と index.html・data.js・kensho.json は同じコミットで直す。データを転記した日（`tools/build.py` の `TENKI`）も直す。
 - 次の年度の報告書が出たとき：hino-town-docs で取り込み・検収が済んでから、`tools/build_data.py` の年度（`YEARS`）と期待する件数（`EXPECT`）、対応の表の列を改める。基準にする報告書を変えるときは、先に DESIGN.md の ADR-2 を改める。
 - 共通の部品：hino-portal の shared/ が変わったら、tools/portal/ に写し直して作り直す。
 - 見る人に関わる更新の PR では、updates.tsv の先頭に、date を空にして「〜を追加しました。」の形の行を足す。
 
+## データを使うとき
+
+報告書の値を取り組みごとにまとめた JSON を、`kensho.json` に置いています。公開のページからは https://kken78.github.io/hino-senryaku-kensho/kensho.json で取れます。字は UTF-8 です。
+
+- 項目と言葉（点、区分、検証結果など）の意味は、kensho.json の冒頭の「定義」にあります。
+- 値は、施策検証結果報告書の字のままです（数に直していません。空は `""`）。
+- 報告書に無い値（点の差、質的検証の点の和、画面のための値など）は入れていません。
+- 使うときは、もとの報告書で確かめてください。
+- 項目の名前や形を変えるときは、「形の版」を上げます。
+- ライセンスは data.js と同じ扱いです（下の「ライセンス」）。
+
 ## ライセンス
 
-コードは MIT License（[LICENSE](LICENSE)）。`data.js` の構造は CC BY 4.0（表示は https://github.com/kken78/hino-senryaku-kensho ）。転記した文字と数字は日野町の公表資料によるもので、このリポジトリのライセンスの対象外です。
+コードは MIT License（[LICENSE](LICENSE)）。`data.js` と `kensho.json` の構造は CC BY 4.0（表示は https://github.com/kken78/hino-senryaku-kensho ）。転記した文字と数字は日野町の公表資料によるもので、このリポジトリのライセンスの対象外です。
 
 対象ごとの扱い：
 
 | 対象 | 該当するもの | 扱い |
 |---|---|---|
 | プログラム | tools/（tools/portal/ は hino-portal の shared/ の写しで、hino-portal と同じ MIT License）、.github/workflows/ | MIT License（LICENSE） |
-| データの構造 | data.js の項目の選び方・並べ方、取り組みと成果指標のつなぎ方、注の決め方。`data/shihyo-taio.tsv` の対応の判断（tsunagi・note の列）と、`data/shihyo-keikaku.tsv` の列の作り方 | CC BY 4.0 |
-| 原典から転記した部分 | data.js と画面に含まれる報告書と総合戦略の字と数（点、検証結果、成果指標の名前と値、内部検証・外部検証の文など）、`data/` の2つの表のうち原典から写した成果指標の名前・基準値・目標値 | このリポジトリのライセンスの対象外 |
+| データの構造 | data.js と kensho.json の項目の選び方・並べ方、取り組みと成果指標のつなぎ方、注の決め方。`data/shihyo-taio.tsv` の対応の判断（tsunagi・note の列）と、`data/shihyo-keikaku.tsv` の列の作り方 | CC BY 4.0 |
+| 原典から転記した部分 | data.js・kensho.json と画面に含まれる報告書と総合戦略の字と数（点、検証結果、成果指標の名前と値、内部検証・外部検証の文など）、`data/` の2つの表のうち原典から写した成果指標の名前・基準値・目標値 | このリポジトリのライセンスの対象外 |
 
 原典から転記した部分の著作権は、日野町にあります。利用する場合は、日野町の条件に従ってください。
 
-data.js は、次の2つのリポジトリのデータの構造（CC BY 4.0）をもとに作成しています。
+data.js と kensho.json は、次の2つのリポジトリのデータの構造（CC BY 4.0）をもとに作成しています。
 
 - hino-town-docs（https://github.com/kken78/hino-town-docs ）の `data/struct/` の施策検証シートと一覧表の表、検収の台帳、原典の誤りの記録、資料の台帳。このリポジトリでは、表を取り組みと年度ごとにまとめ直し、ほかの報告書の値との比べを足しています
 - shiga-hino-plans（https://github.com/kken78/shiga-hino-plans ）の `data/plans/senryaku2.json` の取り組みの一覧（e001〜e040）と原典の台帳。このリポジトリでは、取り組みの番号と名前で報告書のシートに結び付けています
 
-data.js の構造を利用する場合は、「hino-senryaku-kensho（https://github.com/kken78/hino-senryaku-kensho）をもとに作成」のように出典を表示し、CC BY 4.0 であることを示してください。改変した場合は、その旨もあわせて書いてください。
+data.js と kensho.json の構造を利用する場合は、「hino-senryaku-kensho（https://github.com/kken78/hino-senryaku-kensho）をもとに作成」のように出典を表示し、CC BY 4.0 であることを示してください。改変した場合は、その旨もあわせて書いてください。
 
 ## 公開の前に決めること
 

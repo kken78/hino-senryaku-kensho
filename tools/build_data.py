@@ -754,4 +754,161 @@ def build(inp, local_dir=None):
         'commit': inp.commit,
     }
     meta = {'ich_diff': ICH_DIFF, 'log': log, 'hakko': hakko, 'encho': encho, 'ban_date': ban_date}
+    meta['kensho'] = kensho_json(data, inp, SH, irow, BU, TAN, BNOTE, series, SOURCES, prog, inp.get(TD, 'data/text_raw/hyoka-r7-senryaku-kensho.txt'))
     return data, meta
+
+
+# ---- kensho.json：報告書の値だけを、取り組みごとにまとめたもの（形は README「データを使うとき」）
+KJ_VERSION = 1
+KJ_RAN = ['jokyo', 'seika', 'dekiteinai', 'konnan', 'kongo', 'fumaete', 'kadai', 'comment']
+KJ_TEN = [('ten1', '①'), ('ten2', '②'), ('ten3', '③'), ('ten4', '④'), ('ten5', '⑤'), ('gokei', '合計')]
+KJ_NOTE = ('値は、日野町くらし安心ひとづくり総合戦略（第2期）施策検証結果報告書の字のままです。'
+           '年度ごとの検証（①〜⑤の点、合計、量的検証、質的検証、検証結果）と成果指標の値は、令和7年度の報告書の値です。'
+           'ほかの年度の報告書に別の値が書かれている所は、「注」に、その報告書の値を入れています。'
+           '「KPIの達成度」と文は、それぞれの年度の報告書の値です。'
+           '機械で写したものを人が確かめていますが、誤りが残っていることがあります。使うときは、もとの報告書で確かめてください。')
+
+
+KJ_DEF_PAGES = [6, 7, 8]   # 令和7年度の報告書の「２．検証方法」（PDF のページ）
+KJ_RYO_PCT = {'S': '100%～90%以上', 'A': '90%未満～70%以上', 'B': '70%未満～50%以上', 'C': '50%未満～30%以上', 'D': '30%未満～0%以上'}
+KJ_SHITSU = {'S': '内容を十分に理解し、取り組みにより達成している', 'A': '内容を理解した取り組みを実施し、課題解決や達成に向けた取り組みができている',
+             'B': '内容を理解し、取り組みができている', 'C': '概ね内容を踏まえているが、取り組みが不十分', 'D': 'あまり内容を踏まえて取り組めていない'}
+KJ_TEN_DEF = {
+    '②': ('施策の取り組み状況', '【取り組み状況】施策の内容を踏まえた取り組みと検証ができているか'),
+    '③': ('施策の今後の取り組み', '【今後の取り組み】今後の取り組みは、施策の内容を踏まえ、改善策等を明記しているか'),
+    '④': ('基本目標・基本的方向を踏まえた取り組み状況', '【取り組み状況】基本目標と基本的方向を踏まえた取り組みと検証ができているか'),
+    '⑤': ('基本目標・基本的方向を踏まえた今後の取り組み', '【今後の取り組み】今後の取り組みは、基本目標と基本的方向性を踏まえ、改善策等を明記しているか'),
+}
+KJ_KPI_STEPS = ['100%'] + [f'{a}%未満～{a - 10}%以上' for a in range(100, 0, -10)]
+
+
+def kj_definition(text7, src7):
+    """kensho.json の冒頭の「定義」。点・区分・検証結果の字は、令和7年度の報告書の「２．検証方法」の字を写し、
+    そのページの原典の文字（data/text_raw。表の行が切れない）に在ることを確かめる"""
+    pages = text7.split('\f')
+    body = ''.join(nsp(pages[p - 1]) for p in KJ_DEF_PAGES).replace('〜', '~')
+    def have(x):
+        if nsp(x).replace('〜', '~') not in body:
+            raise BuildError(f'定義の字「{x}」が、令和7年度の報告書の {KJ_DEF_PAGES} ページに無い')
+        return x
+    have('ＫＰＩの達成度※ＫＰＩが複数の場合は、平均点')
+    have('点数配分１０点')
+    have('点数配分２０点')
+    for x in KJ_KPI_STEPS:
+        have(x)
+    ten = {'①': '量的検証項目（点数配分10点）。KPIの達成度（※KPIが複数の場合は、平均点）。'
+                 + '、'.join(f'{10 - i}点：{x}' for i, x in enumerate(KJ_KPI_STEPS))}
+    for k, (name, q) in KJ_TEN_DEF.items():
+        have(name)
+        have(q)
+        ten[k] = f'質的検証項目（5点～1点）。{name}。{q}'
+    have('量的検証項目（ＫＰＩ）および質的検証項目（４項目）の検証点数の合計点数')
+    have('３０点満点')
+    ten['合計'] = '量的検証項目（KPI）および質的検証項目（4項目）の検証点数の合計点数（30点満点）'
+    ryo = {}
+    for a, lo, hi in RYO_HANI:
+        have(f'量{a}{KJ_RYO_PCT[a]}{hi}点~{lo}点')
+        ryo['量' + a] = f'KPIの達成度 {KJ_RYO_PCT[a]}（検証点数 {hi}〜{lo}点）'
+    shitsu = {}
+    for a, lo, hi in SHITSU_HANI:
+        have(f'質{a}{KJ_SHITSU[a]}{hi}点~{lo}点')
+        shitsu['質' + a] = f'{KJ_SHITSU[a]}（質的検証を行った4項目の合計点数 {hi}〜{lo}点）'
+    kek = {}
+    for (a, name), (lo, hi) in zip(KUBUN, [(25, 30), (19, 24), (13, 18), (7, 12), (1, 6)]):
+        have(f'{a}{name}{hi}点~{lo}点')
+        kek[a] = f'{name}（5項目の合計点数 {hi}〜{lo}点）'
+    return {
+        '読み方': ('値は、日野町くらし安心ひとづくり総合戦略（第2期）施策検証結果報告書の字のままです。数字も字で持ち、空は "" です。'
+                 '年度は "R3"〜"R7"（令和3〜7年度）です。'
+                 '年度ごとの検証と成果指標は、令和7年度の報告書の値です。「注」は、ほかの年度の報告書（その年度に出た報告書）の値です。'
+                 '「KPIの達成度」と文は、それぞれの年度の報告書の値です。'
+                 '点・区分・検証結果の意味は、令和7年度の報告書の「２．検証方法」によります（令和3〜6年度の報告書の点・区分・検証結果の基準も同じです）。'
+                 'この JSON を分けて使うときは、この「定義」も一緒に渡してください。'),
+        '点': ten, '量的検証の区分': ryo, '質的検証の区分': shitsu, '検証結果': kek,
+        '項目': {
+            '担当部署': '令和7年度の報告書の施策検証シートの担当部署の欄の字。欄ごとに1つ。時期の字のある欄は、その字のまま',
+            '総合戦略の本文': '日野町くらし安心ひとづくり総合戦略（第2期）の、この取り組みの記載を指す key。計画ライブラリ（https://kken78.github.io/shiga-hino-plans/）の総合戦略（第2期）の事業の key（e001〜e040）',
+            '年度ごとの検証': '令和7年度の報告書の「４．施策検証結果一覧」の表の、令和3〜7年度の行（①〜⑤の点、合計、量的検証、質的検証、検証結果）',
+            'KPIの達成度': '令和4〜7年度の報告書の施策検証シートの「KPIの達成度」の欄の字（令和3年度の報告書のシートには、この欄が無い）',
+            '成果指標': '令和7年度の報告書の施策検証シートの成果指標（報告書の順）。基準値は見出しの字（「基準値【R1】」など）と値、年度ごとの値は目標・実績・達成率、単位は単位の欄の字',
+            '文': 'それぞれの年度の報告書の施策検証シートの、欄ごとの項目。欄が無いときは空の並び',
+            '注': 'ほかの年度の報告書に、令和7年度の報告書と別の値が書かれている所の、その報告書の値',
+            '注記': 'そのシートについての断り（欄の見出しの字が決まりの字と別のシート、見出しが無いシート、2つの欄がひとまとめに書かれたシートなど）',
+            'ページ': '報告書の PDF のページ番号（印刷されたページ番号ではない）',
+        },
+        '入れていないもの': '報告書に無い値（点の差、質的検証の4項目の点の和、検証結果の数など）、②〜⑤の点ごとの評価の文、成果指標と総合戦略の版の対応、基本目標別の検証、交付金事業の検証、検証のまとめ',
+        '定義のもと': [{'報告書': '令和7年度', 'ページ': KJ_DEF_PAGES, 'url': src7['url']}],
+    }
+
+
+def kensho_json(data, inp, SH, irow, BU, TAN, BNOTE, series, SOURCES, prog, text7):
+    """報告書の値だけ。計算した値・画面のための項目・下書きの表による対応は入れない"""
+    YU = lambda y: y.upper()
+    by_t = {t['id']: t for t in data['torikumi']}
+    out_t = []
+    for k in [t['id'] for t in data['torikumi']]:
+        t = by_t[k]
+        s7 = SH[k]['r7']
+        nen = []
+        for y in YEARS:
+            r = irow('r7', k, y)
+            e = {'年度': YU(y), '点': {lab: r[c] for c, lab in KJ_TEN}, '量的検証': r['ryo'], '質的検証': r['shitsu'], '検証結果': r['kekka'], '注': []}
+            for d in YEARS[:-1]:
+                o = irow(d, k, y)
+                if o is not None and any(o[c] != r[c] for c in TCOLS):
+                    e['注'].append({'報告書': YJ[d], '点': {lab: o[c] for c, lab in KJ_TEN}, '量的検証': o['ryo'], '質的検証': o['shitsu'], '検証結果': o['kekka']})
+            nen.append(e)
+        kpi = [{'年度': YU(y), '値': SH[k][y]['tasseido'], 'ページ': int(SH[k][y]['page'])} for y in YEARS[1:]]
+        if SH[k]['r3']['tasseido']:
+            raise BuildError(f'{k}：令和3年度の報告書のシートに「KPIの達成度」の字がある')
+        shihyo = []
+        ents = sorted(t['shihyo'], key=lambda e: series[e['si']]['rep']['r7'])
+        for e in ents:
+            s = series[e['si']]
+            v7 = s['view']['r7']
+            units = sorted({r['tani'] for r in e['rows'] if r.get('tani')})
+            if len(units) != 1:
+                raise BuildError(f'{k} {e["name"]}：単位が1つでない {units}')
+            chu = []
+            if e['kijun'] and e['kijun']['d']:
+                for ys, x in e['kijun']['d'].get('hist', []):
+                    for y in ys:
+                        chu.append({'年度': '', '項目': '基準値', '報告書': YJ[y], '値': x})
+            for r in e['rows']:
+                for c, lab in COLJ.items():
+                    d = r.get('d', {}).get(c)
+                    for ys, x in (d or {}).get('hist', []):
+                        for y in ys:
+                            chu.append({'年度': YU(r['y']), '項目': lab, '報告書': YJ[y], '値': x})
+            chu.sort(key=lambda z: (z['年度'], ['基準値', '目標', '実績', '達成率'].index(z['項目']), z['報告書']))
+            shihyo.append({
+                '指標名': e['name'], '単位': units[0], 'ページ': v7['page'],
+                '基準値': {'年度の字': e['kijun']['midashi'], '値': e['kijun']['ji']} if e['kijun'] else None,
+                '年度ごとの値': [{'年度': YU(r['y']), '目標': r['mokuhyo'], '実績': r['jisseki'], '達成率': r['tasseiritsu']} for r in e['rows']],
+                '注': chu})
+        bun = []
+        for y in YEARS:
+            b = {'年度': YU(y), '報告書': YJ[y], 'ページ': t['page'][y]}
+            for ran in KJ_RAN:
+                b[RANJ[ran]] = [x for _, x in sorted(BU[k][y].get(ran, []))]
+            notes = list(t['notes'].get(y, []))
+            for h in sorted(BNOTE[k][y]):
+                notes.append(f'報告書では、見出し「{h}」の下に、「実施できていないこと」と「実施が困難なこと」がひとまとめに書かれています。2つの欄に同じ項目を入れています。')
+            if y in ('r3', 'r4') and not any('実施していること' in n for n in notes):
+                notes.append('この年度の報告書では、「実施したことの成果や効果」の欄の見出しは「実施していること」です。')
+            b['注記'] = notes
+            bun.append(b)
+        out_t.append({
+            'ID': k, '基本目標№': int(s7['kihon_no']), '取り組み№': int(s7['no']), '取り組み名': s7['name'], '取り組みの方向': s7['houkou'],
+            '担当部署': TAN[k]['r7'], '総合戦略の本文': {'key': prog[k]['key']},
+            '年度ごとの検証': nen, 'KPIの達成度': kpi, '成果指標': shihyo, '文': bun})
+    return {
+        '形の版': KJ_VERSION,
+        '作成': {'材料': dict(inp.commit)},
+        '出典': [{'年度': YU(y), '題': SOURCES[f'hyoka-{y}-senryaku-kensho']['title'], 'url': SOURCES[f'hyoka-{y}-senryaku-kensho']['url'],
+                  '資料のid': f'hyoka-{y}-senryaku-kensho'} for y in YEARS],
+        '値について': KJ_NOTE,
+        '定義': kj_definition(text7, SOURCES['hyoka-r7-senryaku-kensho']),
+        '基本目標': [{'基本目標№': int(n), '名前': data['kihon'][n]} for n in sorted(data['kihon'], key=int)],
+        '取り組み': out_t,
+    }

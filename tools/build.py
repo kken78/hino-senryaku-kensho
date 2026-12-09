@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""総合戦略の検証のページ（index.html と data.js）を、材料から作る。標準ライブラリだけを使う。
+"""総合戦略の検証のページ（index.html と data.js）と、報告書の値の JSON（kensho.json）を、材料から作る。標準ライブラリだけを使う。
 
 材料（inputs.lock.json に、リポジトリ・commit・パス・sha256 を記録）：
   hino-town-docs    data/struct/senryaku-sheet.tsv・-kpi・-bun・-tantou・-ichiran（施策検証シートと一覧表。DOCS_SCHEMA.md §13.17）
@@ -27,8 +27,8 @@
   9. 書き出す index.html に、埋め残し（{{…}}）が無い
 
 使い方：
-  python3 tools/build.py            index.html と data.js を書く
-  python3 tools/build.py --check    作り直したものが、いまの index.html・data.js と同じかを確かめる（違えば終了コード 1。書かない）
+  python3 tools/build.py            index.html・data.js・kensho.json を書く
+  python3 tools/build.py --check    作り直したものが、いまの index.html・data.js・kensho.json と同じかを確かめる（違えば終了コード 1。書かない）
 """
 import argparse
 import json
@@ -50,7 +50,7 @@ TENKI = '2026年12月7日'      # データを転記した日（材料の版を�
 PAGE_URL = 'https://kken78.github.io/hino-senryaku-kensho/'   # 公開したときのページの URL（canonical・og:url）
 NOINDEX = True               # 検索エンジンに載せないとき True（<meta name="robots" content="noindex">）。公開の方針が決まったら直す
 FOOT_SOURCE = '<a href="https://github.com/kken78/hino-senryaku-kensho" target="_blank" rel="noopener">kken78/hino-senryaku-kensho{{NT}}</a>（GitHub）'
-FOOT_LICENSE = 'コードは MIT License。data.js の構造は CC BY 4.0。転記した文字と数字は日野町の公表資料によるもので、このリポジトリのライセンスの対象外です。data.js は hino-town-docs と shiga-hino-plans のデータの構造（CC BY 4.0）をもとに作成しています。'
+FOOT_LICENSE = 'コードは MIT License。data.js と kensho.json の構造は CC BY 4.0。転記した文字と数字は日野町の公表資料によるもので、このリポジトリのライセンスの対象外です。data.js と kensho.json は hino-town-docs と shiga-hino-plans のデータの構造（CC BY 4.0）をもとに作成しています。'
 FOOT_DATA_LINK = '<a href="https://github.com/kken78/hino-senryaku-kensho/blob/main/data.js" target="_blank" rel="noopener">data.js（このページで使うデータ）{{NT}}</a>、<a href="https://github.com/kken78/hino-senryaku-kensho/blob/main/inputs.lock.json" target="_blank" rel="noopener">inputs.lock.json（使った資料の版の記録）{{NT}}</a>。'
 
 
@@ -213,13 +213,14 @@ def main(argv=None):
         print('止めた：' + str(e), file=sys.stderr)
         return 1
     js = '/* tools/build.py が作る。手で直さない */\nwindow.KENSHO=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
-    out = {'index.html': html, 'data.js': js}
+    kj = json.dumps(meta['kensho'], ensure_ascii=False, indent=1) + '\n'
+    out = {'index.html': html, 'data.js': js, 'kensho.json': kj}
     if a.check:
         bad = [f for f, s in out.items() if not os.path.exists(os.path.join(ROOT, f)) or open(os.path.join(ROOT, f), encoding='utf-8').read() != s]
         if bad:
             print('作り直したものと違う：' + '、'.join(bad), file=sys.stderr)
             return 1
-        print('index.html と data.js は、材料から作り直したものと同じ')
+        print('index.html・data.js・kensho.json は、材料から作り直したものと同じ')
         return 0
     for f, s in out.items():
         with open(os.path.join(ROOT, f), 'w', encoding='utf-8', newline='\n') as fh:
@@ -229,7 +230,7 @@ def main(argv=None):
     import collections
     c = collections.Counter(x['kind'] for x in data['diffs'])
     print(f"注のもとになる値の別：{len(data['diffs'])}（改訂の前後の値 {c['a']}、報告書に理由 {c['b']}、そのほか {c['c']}）。一覧表の行 {len(data['iall'])}")
-    print(f"書いた：index.html（{len(html.encode())} バイト）、data.js（{len(js.encode())} バイト）")
+    print(f"書いた：index.html（{len(html.encode())} バイト）、data.js（{len(js.encode())} バイト）、kensho.json（{len(kj.encode())} バイト）")
     return 0
 
 
