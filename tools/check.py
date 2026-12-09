@@ -22,7 +22,9 @@
 hino-portal は、このリポジトリと同じフォルダの hino-portal か、環境変数 HINO_PORTAL で指す。
 Playwright の Chrome は /usr/bin/google-chrome があればそれを使う。終了コード：問題が無ければ 0、あれば 1。
 """
+import collections
 import json
+import unicodedata
 import os
 import re
 import subprocess
@@ -355,9 +357,133 @@ def browser(shots):
         br.close()
 
 
+def tsv(path):
+    ls = open(path, encoding='utf-8').read().rstrip('\n').split('\n')
+    h = ls[0].split('\t')
+    return [dict(zip(h, l.split('\t'))) for l in ls[1:]]
+
+
+def kensho_json():
+    """kensho.json：形、件数、入れない項目・使わない字、hino-town-docs の5つの表との照らし合わせ"""
+    td = os.environ.get('HINO_TOWN_DOCS') or os.path.join(os.path.dirname(ROOT), 'hino-town-docs')
+    try:
+        K = json.load(open(os.path.join(ROOT, 'kensho.json'), encoding='utf-8'))
+    except Exception as e:  # noqa: BLE001
+        ok(False, f'kensho.json を JSON として読めない：{e}')
+        return
+    T = K['取り組み']
+    ok(K['形の版'] == 1, 'kensho.json の形の版')
+    ok(len(T) == 40, f'kensho.json の取り組みが {len(T)}')
+    ok(sum(len(t['成果指標']) for t in T) == 65, 'kensho.json の成果指標が65でない')
+    ok(all(len(t['年度ごとの検証']) == 5 and len(t['文']) == 5 for t in T), 'kensho.json の年度ごとの検証か文が5つでない')
+    # 入れない項目と、使わない字（項目の名前と、値についての文。報告書の文の中は見ない）
+    keys = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                keys.add(k)
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(K)
+    ng = [k for k in keys if any(w in k for w in ('査定', '区分', '差', '改善', '悪化', '和', '座標', '違い', '合わない')) or k in ('x', 'q', 'pos')]
+    ok(not ng, f'kensho.json に入れない項目か使わない字の項目名：{ng}')
+    ok(not any(w in K['値について'] for w in ('違い', '値が違う', '合わない')), 'kensho.json の値についての文に使わない字')
+    if not os.path.isdir(os.path.join(td, 'data', 'struct')):
+        ok(False, 'kensho.json の照らし合わせ：hino-town-docs が無い')
+        return
+    S = {x: tsv(os.path.join(td, 'data', 'struct', f'senryaku-{x}.tsv')) for x in ('sheet', 'kpi', 'bun', 'tantou', 'ichiran')}
+    YJ = lambda y: '令和' + y[1] + '年度'
+    nen = lambda x: re.sub(r'\s', '', unicodedata.normalize('NFKC', x))
+    doc = lambda y: f'hyoka-{y.lower()}-senryaku-kensho'
+    n = 0
+    bad = []
+
+    def eq(a, b, where):
+        nonlocal n
+        n += 1
+        if a != b:
+            bad.append(f'{where}：{a!r} ／ {b!r}')
+    sheet = {(r['doc'], r['kihon_no'], r['no']): r for r in S['sheet']}
+    pages = {}
+    for r in S['sheet']:
+        pages[(r['doc'], r['page'])] = (r['kihon_no'], r['no'])
+    ich = {(r['doc'], r['kihon_no'], r['no'], r['nendo']): r for r in S['ichiran']}
+    TEN = [('ten1', '①'), ('ten2', '②'), ('ten3', '③'), ('ten4', '④'), ('ten5', '⑤'), ('gokei', '合計')]
+    RAN = {'jokyo': '取り組み状況', 'seika': '実施したことの成果や効果', 'dekiteinai': '実施できていないこと', 'konnan': '実施が困難なこと',
+           'kongo': '今後の取り組み', 'fumaete': '基本目標、基本的方向を踏まえて', 'kadai': '今後の課題', 'comment': '外部検証のコメント'}
+
+    def owner(d, page):
+        return pages.get((d, page)) or pages.get((d, str(int(page) - 1)))
+    for t in T:
+        kb, no = str(t['基本目標№']), str(t['取り組み№'])
+        eq(t['ID'], f'{kb}-{no}', 'ID')
+        s7 = sheet[(doc('R7'), kb, no)]
+        eq(t['取り組み名'], s7['name'], t['ID'] + ' 名前')
+        eq(t['取り組みの方向'], s7['houkou'], t['ID'] + ' 方向')
+        tan = sorted((int(r['n']), r['ji']) for r in S['tantou'] if r['doc'] == doc('R7') and owner(r['doc'], r['page']) == (kb, no))
+        eq(len(t['担当部署']), len(tan), t['ID'] + ' 担当部署の数')
+        for x, (_, j) in zip(t['担当部署'], tan):
+            eq(x, j, t['ID'] + ' 担当部署')
+        for e in t['年度ごとの検証']:
+            r = ich[(doc('R7'), kb, no, e['年度'])]
+            for c, lab in TEN:
+                eq(e['点'][lab], r[c], f"{t['ID']} {e['年度']} {lab}")
+            for c, lab in (('ryo', '量的検証'), ('shitsu', '質的検証'), ('kekka', '検証結果')):
+                eq(e[lab], r[c], f"{t['ID']} {e['年度']} {lab}")
+            want = []
+            for y in ('R3', 'R4', 'R5', 'R6'):
+                o = ich[(doc(y), kb, no, e['年度'])]
+                if o['note'] != '斜線' and any(o[c] != r[c] for c, _ in TEN + [('ryo', 0), ('shitsu', 0), ('kekka', 0)]):
+                    want.append({'報告書': YJ(y), '点': {lab: o[c] for c, lab in TEN}, '量的検証': o['ryo'], '質的検証': o['shitsu'], '検証結果': o['kekka']})
+            eq(e['注'], want, f"{t['ID']} {e['年度']} 一覧表の注")
+        for e in t['KPIの達成度']:
+            sh = sheet[(doc(e['年度']), kb, no)]
+            eq(e['値'], sh['tasseido'], f"{t['ID']} {e['年度']} KPIの達成度")
+            eq(str(e['ページ']), sh['page'], f"{t['ID']} {e['年度']} KPIの達成度のページ")
+        eq([e['年度'] for e in t['KPIの達成度']], ['R4', 'R5', 'R6', 'R7'], t['ID'] + ' KPIの達成度の年度')
+        # 成果指標：令和7年度の報告書のシートの指標を、番号の順に
+        kp = collections.defaultdict(list)
+        for r in S['kpi']:
+            if r['doc'] == doc('R7') and owner(r['doc'], r['page']) == (kb, no):
+                kp[int(r['shihyo_n'])].append(r)
+        eq(len(t['成果指標']), len(kp), t['ID'] + ' 成果指標の数')
+        for s, sn in zip(t['成果指標'], sorted(kp)):
+            rows = kp[sn]
+            eq(s['指標名'], rows[0]['shihyo'], t['ID'] + ' 指標名')
+            kj = [r for r in rows if r['shu'] == 'kijun']
+            eq(s['基準値'], {'年度の字': kj[0]['nendo'], '値': kj[0]['jisseki']} if kj else None, t['ID'] + ' 基準値')
+            ny = {nen(r['nendo']): r for r in rows if r['shu'] == 'nendo'}
+            for v in s['年度ごとの値']:
+                r = ny[YJ(v['年度'])]
+                for c, lab in (('mokuhyo', '目標'), ('jisseki', '実績'), ('tasseiritsu', '達成率')):
+                    eq(v[lab], r[c], f"{t['ID']} {s['指標名'][:10]} {v['年度']} {lab}")
+            eq(s['単位'], [r['tani'] for r in rows if r['tani']][0], t['ID'] + ' 単位')
+            # 注：その報告書のこの取り組みのシートに、同じ年度・同じ欄の字として在る
+            for c in s['注']:
+                cand = [r for r in S['kpi'] if r['doc'] == doc('R' + c['報告書'][2]) and owner(r['doc'], r['page']) == (kb, no)]
+                if c['項目'] == '基準値':
+                    hit = any(r['shu'] == 'kijun' and r['jisseki'] == c['値'] for r in cand)
+                else:
+                    col = {'目標': 'mokuhyo', '実績': 'jisseki', '達成率': 'tasseiritsu'}[c['項目']]
+                    hit = any(r['shu'] == 'nendo' and nen(r['nendo']) == YJ(c['年度']) and r[col] == c['値'] for r in cand)
+                eq(hit, True, f"{t['ID']} 注 {c}")
+        for b in t['文']:
+            for ran, lab in RAN.items():
+                want = [l for _, l in sorted((int(r['n']), r['line']) for r in S['bun'] if r['doc'] == doc(b['年度']) and r['ran'] == ran and owner(r['doc'], r['page']) == (kb, no))]
+                eq(len(b[lab]), len(want), f"{t['ID']} {b['年度']} {lab} の項目の数")
+                for i, (x, w) in enumerate(zip(b[lab], want)):
+                    eq(x, w, f"{t['ID']} {b['年度']} {lab} {i + 1}")
+    print(f'[5] kensho.json：取り組み {len(T)}、成果指標 {sum(len(t["成果指標"]) for t in T)}、hino-town-docs の5つの表と照らした値 {n}、合わない値 {len(bad)}')
+    ok(not bad, 'kensho.json と hino-town-docs の表：' + '；'.join(bad[:5]))
+
+
 def main():
     shots = '--shots' in sys.argv
     static()
+    kensho_json()
     if '--no-browser' not in sys.argv:
         browser(shots)
         print('[4] 実ブラウザ：' + json.dumps(OUT, ensure_ascii=False))

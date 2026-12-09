@@ -1,4 +1,4 @@
-# 材料の検算、生成物（index.html・data.js）の一致、hino-portal の共通の検査、このページの実ブラウザでの検査。
+# 材料の検算、生成物（index.html・data.js・kensho.json）の一致、hino-portal の共通の検査、このページの実ブラウザでの検査。
 # inputs.lock.json の commit の hino-town-docs と shiga-hino-plans を隣のフォルダに取り、tools/build.py --check を走らせる。
 name: check
 
@@ -58,7 +58,7 @@ jobs:
           repository: kken78/hino-portal
           path: hino-portal
 
-      - name: 材料の検算と、index.html・data.js の一致（tools/build.py --check）
+      - name: 材料の検算と、index.html・data.js・kensho.json の一致（tools/build.py --check）
         working-directory: hino-senryaku-kensho
         run: python3 tools/build.py --check
 
@@ -81,7 +81,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.49.1
           npx playwright install chromium
 
-      - name: 検査（tools/check.py。hino-portal の check.py・updates.py --lint・check_mobile.mjs と、実ブラウザでの検査）
+      - name: 検査（tools/check.py。hino-portal の check.py・updates.py --lint・check_mobile.mjs、kensho.json と hino-town-docs の表の照らし合わせ、実ブラウザでの検査）
         working-directory: hino-senryaku-kensho
         env:
           PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs

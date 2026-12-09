@@ -754,4 +754,88 @@ def build(inp, local_dir=None):
         'commit': inp.commit,
     }
     meta = {'ich_diff': ICH_DIFF, 'log': log, 'hakko': hakko, 'encho': encho, 'ban_date': ban_date}
+    meta['kensho'] = kensho_json(data, inp, SH, irow, BU, TAN, BNOTE, series, SOURCES, prog)
     return data, meta
+
+
+# ---- kensho.json：報告書の値だけを、取り組みごとにまとめたもの（形は README「データを使うとき」）
+KJ_VERSION = 1
+KJ_RAN = ['jokyo', 'seika', 'dekiteinai', 'konnan', 'kongo', 'fumaete', 'kadai', 'comment']
+KJ_TEN = [('ten1', '①'), ('ten2', '②'), ('ten3', '③'), ('ten4', '④'), ('ten5', '⑤'), ('gokei', '合計')]
+KJ_NOTE = ('値は、日野町くらし安心ひとづくり総合戦略（第2期）施策検証結果報告書の字のままです。'
+           '年度ごとの検証（①〜⑤の点、合計、量的検証、質的検証、検証結果）と成果指標の値は、令和7年度の報告書の値です。'
+           'ほかの年度の報告書に別の値が書かれている所は、「注」に、その報告書の値を入れています。'
+           '「KPIの達成度」と文は、それぞれの年度の報告書の値です。'
+           '機械で写したものを人が確かめていますが、誤りが残っていることがあります。使うときは、もとの報告書で確かめてください。')
+
+
+def kensho_json(data, inp, SH, irow, BU, TAN, BNOTE, series, SOURCES, prog):
+    """報告書の値だけ。計算した値・画面のための項目・下書きの表による対応は入れない"""
+    YU = lambda y: y.upper()
+    by_t = {t['id']: t for t in data['torikumi']}
+    out_t = []
+    for k in [t['id'] for t in data['torikumi']]:
+        t = by_t[k]
+        s7 = SH[k]['r7']
+        nen = []
+        for y in YEARS:
+            r = irow('r7', k, y)
+            e = {'年度': YU(y), '点': {lab: r[c] for c, lab in KJ_TEN}, '量的検証': r['ryo'], '質的検証': r['shitsu'], '検証結果': r['kekka'], '注': []}
+            for d in YEARS[:-1]:
+                o = irow(d, k, y)
+                if o is not None and any(o[c] != r[c] for c in TCOLS):
+                    e['注'].append({'報告書': YJ[d], '点': {lab: o[c] for c, lab in KJ_TEN}, '量的検証': o['ryo'], '質的検証': o['shitsu'], '検証結果': o['kekka']})
+            nen.append(e)
+        kpi = [{'年度': YU(y), '値': SH[k][y]['tasseido'], 'ページ': int(SH[k][y]['page'])} for y in YEARS[1:]]
+        if SH[k]['r3']['tasseido']:
+            raise BuildError(f'{k}：令和3年度の報告書のシートに「KPIの達成度」の字がある')
+        shihyo = []
+        ents = sorted(t['shihyo'], key=lambda e: series[e['si']]['rep']['r7'])
+        for e in ents:
+            s = series[e['si']]
+            v7 = s['view']['r7']
+            units = sorted({r['tani'] for r in e['rows'] if r.get('tani')})
+            if len(units) != 1:
+                raise BuildError(f'{k} {e["name"]}：単位が1つでない {units}')
+            chu = []
+            if e['kijun'] and e['kijun']['d']:
+                for ys, x in e['kijun']['d'].get('hist', []):
+                    for y in ys:
+                        chu.append({'年度': '', '項目': '基準値', '報告書': YJ[y], '値': x})
+            for r in e['rows']:
+                for c, lab in COLJ.items():
+                    d = r.get('d', {}).get(c)
+                    for ys, x in (d or {}).get('hist', []):
+                        for y in ys:
+                            chu.append({'年度': YU(r['y']), '項目': lab, '報告書': YJ[y], '値': x})
+            chu.sort(key=lambda z: (z['年度'], ['基準値', '目標', '実績', '達成率'].index(z['項目']), z['報告書']))
+            shihyo.append({
+                '指標名': e['name'], '単位': units[0], 'ページ': v7['page'],
+                '基準値': {'年度の字': e['kijun']['midashi'], '値': e['kijun']['ji']} if e['kijun'] else None,
+                '年度ごとの値': [{'年度': YU(r['y']), '目標': r['mokuhyo'], '実績': r['jisseki'], '達成率': r['tasseiritsu']} for r in e['rows']],
+                '注': chu})
+        bun = []
+        for y in YEARS:
+            b = {'年度': YU(y), '報告書': YJ[y], 'ページ': t['page'][y]}
+            for ran in KJ_RAN:
+                b[RANJ[ran]] = [x for _, x in sorted(BU[k][y].get(ran, []))]
+            notes = list(t['notes'].get(y, []))
+            for h in sorted(BNOTE[k][y]):
+                notes.append(f'報告書では、見出し「{h}」の下に、「実施できていないこと」と「実施が困難なこと」がひとまとめに書かれています。2つの欄に同じ項目を入れています。')
+            if y in ('r3', 'r4') and not any('実施していること' in n for n in notes):
+                notes.append('この年度の報告書では、「実施したことの成果や効果」の欄の見出しは「実施していること」です。')
+            b['注記'] = notes
+            bun.append(b)
+        out_t.append({
+            'ID': k, '基本目標№': int(s7['kihon_no']), '取り組み№': int(s7['no']), '取り組み名': s7['name'], '取り組みの方向': s7['houkou'],
+            '担当部署': TAN[k]['r7'], '総合戦略の本文': {'key': prog[k]['key']},
+            '年度ごとの検証': nen, 'KPIの達成度': kpi, '成果指標': shihyo, '文': bun})
+    return {
+        '形の版': KJ_VERSION,
+        '作成': {'材料': dict(inp.commit)},
+        '出典': [{'年度': YU(y), '題': SOURCES[f'hyoka-{y}-senryaku-kensho']['title'], 'url': SOURCES[f'hyoka-{y}-senryaku-kensho']['url'],
+                  '資料のid': f'hyoka-{y}-senryaku-kensho'} for y in YEARS],
+        '値について': KJ_NOTE,
+        '基本目標': [{'基本目標№': int(n), '名前': data['kihon'][n]} for n in sorted(data['kihon'], key=int)],
+        '取り組み': out_t,
+    }
