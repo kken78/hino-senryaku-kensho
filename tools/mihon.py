@@ -75,7 +75,7 @@ HL = '([k,n,y])=>{const c=document.querySelectorAll(k+" .chart")[n],v=c.querySel
 
 def hover_shots(pc, sp, sizes):
     """値に重ねた所（成果指標の図とまとめの図）と、基準値の横の破線の見本"""
-    for i, (k, n, y, lab) in enumerate((('1-2', 0, 'r5', '成果指標の図の令和5年度に重ねた（1-2。指標が2つ）'),
+    for i, (k, n, y, lab) in enumerate((('1-2', 0, 'r5', '成果指標の図の令和5年度に重ねた（1-2。スマホは触った年度の線と表の行の太字だけ）'),
                                         ('2-7', 0, 'r5', '目標の値が改められた年度に重ねた（2-7。目標の値に注）'),
                                         ('3-6', 0, 'r5', '注のある値に重ねた（3-6。実績と達成率に注）')), 15):
         pc.goto('about:blank')

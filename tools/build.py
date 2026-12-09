@@ -576,6 +576,10 @@ function chTip(s,r){var st=rowState(r),a=[YJ[r.y]];
 function chSet(c,y){var v=c.querySelector("svg");if(!v)return;
   Array.prototype.forEach.call(v.querySelectorAll(".hl"),function(l){l.classList.toggle("on",l.getAttribute("data-y")===y);});
   Array.prototype.forEach.call(v.querySelectorAll(".m1,.m2"),function(m){var on=m.getAttribute("data-y")===y;m.classList.toggle("on",on);});
+  /* スマホ（幅768px未満の画面の箱の図）は吹き出しを出さず、下の表のその年度の行を太字にする。画面は動かさない */
+  if(c.classList.contains("m-chart")){var tb=c.nextElementSibling;while(tb&&tb.tagName!=="TABLE")tb=tb.nextElementSibling;
+    if(tb){tb.classList.toggle("hv",!!y);Array.prototype.forEach.call(tb.querySelectorAll("tbody tr"),function(tr,i){tr.classList.toggle("hov",!!y&&c._hv.s.rows[i]&&c._hv.s.rows[i].y===y);});}
+    if(tipB===v)hideTip();c._y=y||null;return;}
   if(!y){if(tipB===v)hideTip();c._y=null;return;}
   c._y=y;var r=c._hv.s.rows.filter(function(x){return x.y===y;})[0],rc=v.getBoundingClientRect(),xs=c._hv.xs.filter(function(x){return x[0]===y;})[0];
   var px=rc.left+xs[1]*rc.width/c._hv.W;
@@ -591,7 +595,9 @@ document.addEventListener("pointermove",function(e){var c=e.target.closest&&e.ta
   var y=chNear(c,e);if(y!==c._y)chSet(c,y);});
 document.addEventListener("pointerout",function(e){var c=e.target.closest&&e.target.closest(".chart");if(!c||!c._hv||e.pointerType!=="mouse")return;
   var v=c.querySelector("svg");if(v&&!v.contains(e.relatedTarget)&&document.activeElement!==v)chSet(c,null);});
-document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".chart");if(!c||!c._hv||!e.target.closest("svg"))return;chSet(c,chNear(c,e));});
+document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".chart");
+  Array.prototype.forEach.call(document.querySelectorAll(".m-chart"),function(m){if(m!==c&&m._y)chSet(m,null);});
+  if(!c||!c._hv||!e.target.closest("svg"))return;chSet(c,chNear(c,e));});
 document.addEventListener("focusin",function(e){var c=e.target.closest&&e.target.closest(".chart");if(!c||!c._hv||e.target.tagName.toLowerCase()!=="svg")return;
   chSet(c,c._y||c._hv.xs[c._hv.xs.length-1][0]);});
 document.addEventListener("focusout",function(e){var c=e.target.closest&&e.target.closest(".chart");if(c&&c._hv)chSet(c,null);});
@@ -1693,6 +1699,9 @@ ul.zl{list-style:none;margin:0;padding:0}
  .m-5 th,.m-5 td{text-align:right;font-size:var(--portal-fs-sub);padding:4px}
  .m-5 th:first-child{text-align:left}
  .m-5 tr.cur th,.m-5 tr.cur td{font-weight:700}
+ .m-5.hv tbody th,.m-5.hv tr.cur td{font-weight:400}
+ .m-5.hv tr.hov th,.m-5.hv tr.hov td{font-weight:700}
+ .m-5.hv tr.hov th{box-shadow:inset 4px 0 0 var(--portal-ai-ink)}
  .m-dan .m-danb{padding:var(--portal-sp1) 0 0}
  .m-danb ul{padding-left:1.2em;margin:0}
  .m-danb li{margin:0 0 var(--portal-sp1)}
