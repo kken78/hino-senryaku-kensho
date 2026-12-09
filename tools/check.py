@@ -388,9 +388,24 @@ def kensho_json():
             for v in o:
                 walk(v)
     walk(K)
-    ng = [k for k in keys if any(w in k for w in ('査定', '区分', '差', '改善', '悪化', '和', '座標', '違い', '合わない')) or k in ('x', 'q', 'pos')]
+    ng = [k for k in keys if any(w in k for w in ('査定', '差', '改善', '悪化', '和', '座標', '違い', '合わない')) or k in ('x', 'q', 'pos')]
     ok(not ng, f'kensho.json に入れない項目か使わない字の項目名：{ng}')
     ok(not any(w in K['値について'] for w in ('違い', '値が違う', '合わない')), 'kensho.json の値についての文に使わない字')
+    # 定義：決まった項目、区分の名前が年度ごとの検証に出てくる字を全部含む、使わない字が無い
+    D = K.get('定義')
+    ok(isinstance(D, dict) and list(K).index('定義') == list(K).index('値について') + 1, 'kensho.json に「定義」が無いか、値についての次でない')
+    if isinstance(D, dict):
+        ok(list(D) == ['読み方', '点', '量的検証の区分', '質的検証の区分', '検証結果', '項目', '入れていないもの', '定義のもと'], f'定義の項目：{list(D)}')
+        ok(list(D.get('点', {})) == ['①', '②', '③', '④', '⑤', '合計'], '定義の点の項目')
+        ok(set(D.get('項目', {})) == {'担当部署', '総合戦略の本文', '年度ごとの検証', 'KPIの達成度', '成果指標', '文', '注', '注記', 'ページ'}, '定義の項目の説明')
+        used = {e[c] for t in T for e in t['年度ごとの検証'] for c in ('量的検証', '質的検証', '検証結果')}
+        used |= {n[c] for t in T for e in t['年度ごとの検証'] for n in e['注'] for c in ('量的検証', '質的検証', '検証結果')}
+        names = set(D['量的検証の区分']) | set(D['質的検証の区分']) | set(D['検証結果'])
+        ok(used <= names, f'定義に無い区分の字：{sorted(used - names)}')
+        ok(set(D['量的検証の区分']) == {'量' + a for a in 'SABCD'} and set(D['質的検証の区分']) == {'質' + a for a in 'SABCD'} and set(D['検証結果']) == set('SABCD'), '定義の区分の名前')
+        dt = json.dumps(D, ensure_ascii=False)
+        ok(not any(w in dt for w in ('違い', '値が違う', '合わない')), '定義の文に使わない字')
+        ok(bool(D['定義のもと']) and all(x.get('url') and x.get('ページ') for x in D['定義のもと']), '定義のもと')
     if not os.path.isdir(os.path.join(td, 'data', 'struct')):
         ok(False, 'kensho.json の照らし合わせ：hino-town-docs が無い')
         return
