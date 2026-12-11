@@ -162,16 +162,16 @@ data.js と kensho.json の構造を利用する場合は、「hino-senryaku-ken
 
 ## 公開の前に決めること
 
-ページは 2026-12-08 に GitHub Pages で表示されるようにし、同じ日に日野町データポータルのトップにカードを足した。残っているのは、ページの題、成果指標の対応の表、検索エンジンへの扱いの3つ。
+ページは 2026-12-08 に GitHub Pages で表示されるようにし、同じ日に日野町データポータルのトップにカードを足した。ページの題と検索エンジンへの扱いは 2026-12-12 に決めた。残っているのは、成果指標の対応の表（確認と置き場所）だけ。
 
 | 決めること | いまの形 | 手本の hino-shisan |
 |---|---|---|
 | ライセンス | 決めた（2026-12-08）。hino-shisan・hino-zaisei と同じ形（上の「ライセンス」） | コードは MIT License（LICENSE）、data.js の構造は CC BY 4.0、転記した字と数字は対象外と README とフッターに書く |
-| ページの題 | 仮に「総合戦略の検証（第2期 令和3〜7年度）」 | 「固定資産台帳 町の資産」（分野・題・`<title>` の形は hino-portal DESIGN.md 2.2） |
+| ページの題 | 決めた（2026-12-12）。「総合戦略の検証（第2期 令和3〜7年度）」（DESIGN.md ADR-1） | 「固定資産台帳 町の資産」（分野・題・`<title>` の形は hino-portal DESIGN.md 2.2） |
 | 成果指標の対応の表 | `data/shihyo-taio.tsv`・`data/shihyo-keikaku.tsv` は作成者が確認する前の下書き。置き場所も未定 | （当たるものは無い） |
 | ポータルへの載せ方 | 載せた（2026-12-08。hino-portal のトップのカード、`shared/siblings-plan.html`、README の表、`updates-sites.tsv`） | hino-portal の PR でカードと一覧に足し、写している各リポジトリを同じ日に写し直した |
-| 検索エンジンへの扱い | `<meta name="robots" content="noindex">` を付けている（`tools/build.py` の `NOINDEX`） | noindex は付けていない |
+| 検索エンジンへの扱い | 決めた（2026-12-12）。`<meta name="robots" content="noindex">` を付けない（`tools/build.py` の `NOINDEX = False`。2026-12-08〜12 は付けていた） | noindex は付けていない |
 
-公開のときに直す所は `tools/build.py` の頭の「公開のときに直す所」の5つ（`PAGE_URL`・`NOINDEX`・`FOOT_SOURCE`・`FOOT_LICENSE`・`FOOT_DATA_LINK`）。`NOINDEX` のほかは入れてある。直したら `python3 tools/build.py` で作り直す。
+公開のときに直す所は `tools/build.py` の頭の「公開のときに直す所」の5つ（`PAGE_URL`・`NOINDEX`・`FOOT_SOURCE`・`FOOT_LICENSE`・`FOOT_DATA_LINK`）。5つとも入れてある（`NOINDEX` は 2026-12-12 に `False` にした）。直したら `python3 tools/build.py` で作り直す。
 
 GitHub Pages：2026-12-08 に有効にした。手本と同じく、main の直下を Pages に出す（Settings > Pages > Deploy from a branch、main、/(root)）。index.html と data.js は直下にあり、相対のパスだけで動く。`.nojekyll` を置いている（hino-zaisei と同じ。`data/`・`tools/` を Jekyll に通さない）。ファビコンはポータルと同じ図を `data:` で HTML に持つ。OGP 画像は無い（hino-shisan と同じ。hino-zaisei は og.png を持つ）。
