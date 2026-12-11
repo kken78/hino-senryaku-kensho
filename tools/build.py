@@ -48,7 +48,7 @@ REPO_URL = 'https://github.com/kken78/hino-senryaku-kensho'
 TENKI = '2026年12月7日'      # データを転記した日（材料の版を上げたら直す）
 # ---- 公開のときに直す所（ここだけ）。ライセンス・ソースコード・データのリンクは 2026-12-08 に入れた ----
 PAGE_URL = 'https://kken78.github.io/hino-senryaku-kensho/'   # 公開したときのページの URL（canonical・og:url）
-NOINDEX = True               # 検索エンジンに載せないとき True（<meta name="robots" content="noindex">）。公開の方針が決まったら直す
+NOINDEX = False              # 検索エンジンに載せないとき True（<meta name="robots" content="noindex">）。2026-12-12 に False にした（依頼者の決定。DESIGN.md ADR-1）
 FOOT_SOURCE = '<a href="https://github.com/kken78/hino-senryaku-kensho" target="_blank" rel="noopener">kken78/hino-senryaku-kensho{{NT}}</a>（GitHub）'
 FOOT_LICENSE = 'コードは MIT License。data.js と kensho.json の構造は CC BY 4.0。転記した文字と数字は日野町の公表資料によるもので、このリポジトリのライセンスの対象外です。data.js と kensho.json は hino-town-docs と shiga-hino-plans のデータの構造（CC BY 4.0）をもとに作成しています。'
 FOOT_DATA_LINK = '<a href="https://github.com/kken78/hino-senryaku-kensho/blob/main/data.js" target="_blank" rel="noopener">data.js（このページで使うデータ）{{NT}}</a>、<a href="https://github.com/kken78/hino-senryaku-kensho/blob/main/inputs.lock.json" target="_blank" rel="noopener">inputs.lock.json（使った資料の版の記録）{{NT}}</a>。'
