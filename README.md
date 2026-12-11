@@ -68,7 +68,7 @@ flowchart LR
 
 ## 置き場所
 
-- ページ：未公開（公開のときに URL が決まる）
+- ページ：https://kken78.github.io/hino-senryaku-kensho/ （2026-12-08 に GitHub Pages で表示されるようにした）
 - 設計の決定：[DESIGN.md](DESIGN.md)
 - ポータル全体の決まり：hino-portal の DESIGN.md
 
@@ -98,7 +98,7 @@ flowchart LR
 | kensho.json | 報告書の値を取り組みごとにまとめた JSON（下の「データを使うとき」）。`tools/build.py` が作る。直接編集しない |
 | tools/build.py・tools/build_data.py | 材料を検算し、index.html・data.js・kensho.json を作る（標準ライブラリだけ） |
 | tools/check.py | 検査（hino-portal の共通の検査、kensho.json と hino-town-docs の表の照らし合わせ、実ブラウザでの検査） |
-| tools/junkai.py | 全部の画面（PC 542、スマホ 504）を回し、はみ出し・重なり・小さい字・空の箱・字の決まりなどを確かめる |
+| tools/junkai.py | 全部の画面（2026-12-11 に動かした数で PC 782、スマホ 504）を回し、はみ出し・重なり・小さい字・空の箱・字の決まりなどを確かめる |
 | tools/kakunin.py | 形の違う取り組みを選び、PC とスマホを並べた画像を shots/kakunin/ に作る |
 | tools/mihon.py | PC とスマホを同じ場面で並べた見比べの画像を shots/mihon/ に作る |
 | tools/portal/ | hino-portal の shared/ の写し（shell.css・header.html・siblings-plan.html・footer.html） |
@@ -119,7 +119,7 @@ flowchart LR
    - 総合戦略の改訂の前後の値と合う注は、改訂の前後の値が報告書にあり、令和6年3月の改訂で改めた成果指標は新旧対照表のページが1つに決まる
    - 令和7年度の報告書の成果指標が65
 3. `python3 tools/build.py --check` で、作り直したものがいまの index.html・data.js・kensho.json と同じかを確かめられる。
-4. 画面を変えたら `python3 tools/check.py` を通す（hino-portal は同じフォルダか `HINO_PORTAL`）。`--shots` で shots/ に画像を書く（shots/ はコミットしない）。
+4. 画面を変えたら `python3 tools/check.py` を通す（hino-portal は同じフォルダか `HINO_PORTAL`、hino-town-docs は同じフォルダか `HINO_TOWN_DOCS`。`tools/check.py` には `--town-docs` の引数は無い）。`--shots` で shots/ に画像を書く（shots/ はコミットしない）。
 
 ## 更新のしかた
 
