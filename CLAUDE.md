@@ -7,9 +7,9 @@
 5. 値は原典（施策検証結果報告書と総合戦略）の字のまま出す。報告書に無い区分・評価・計算した値を作らない。空は空で出す。推定で埋めない。良し悪しや増減に色を使わない。
 6. index.html と data.js は tools/build.py が作る。直接編集しない。画面を変えるときは tools/build.py を直して作り直す。検算が合わなければ何も書かれず、終了コード 1 で止まる。
 7. 材料は hino-town-docs と shiga-hino-plans。材料の版を上げたときは、inputs.lock.json と index.html・data.js を同じコミットで直す（README「更新のしかた」）。
-8. data/shihyo-taio.tsv と data/shihyo-keikaku.tsv は下書き（依頼者の確認の前。置き場所は未定）。手で直すときは、直した理由を PR に書く。
+8. data/shihyo-taio.tsv は成果指標の対応の表で、このリポジトリに置く（2026-12-12）。2026-12-12 に依頼者が確認し、列 kakunin が zumi の61行は依頼者が確認した行、mikakunin の5行は確認していない下書き（DESIGN.md ADR-4）。zumi の行の tsunagi と名前の列は、依頼者の確認なしに変えない。data/shihyo-keikaku.tsv は下書き（依頼者の確認の前。置き場所は未定）。手で直すときは、直した理由を PR に書く。
 9. tools/portal/ は hino-portal の shared/ の写し。手で変えない。hino-portal の正本が変わったら写し直す。
 10. 画面を変えたら `python3 tools/check.py` を通す。原典の PDF はリポジトリに入れない。
 11. 資料・データを追加・更新する PR、ページを公開する PR では、updates.tsv の先頭に1行足す（date は空。hino-portal DESIGN.md 2.6）。
-12. ページは 2026-12-08 に GitHub Pages で表示されるようにし、hino-portal のカードと一覧に足した。残っていて依頼者が決めること：成果指標の対応の表の確認と置き場所。ページの題と検索エンジンへの扱い（noindex を付けない）は 2026-12-12 に決めた。残りが決まったら tools/build.py の頭の「公開のときに直す所」を直して作り直す（README「公開の前に決めること」）。ライセンスは決めた（2026-12-08。コードは MIT License、data.js の構造は CC BY 4.0、転記した字と数字は対象外。hino-shisan・hino-zaisei と同じ形）。
+12. ページは 2026-12-08 に GitHub Pages で表示されるようにし、hino-portal のカードと一覧に足した。残っていて依頼者が決めること：成果指標の対応の表のうち「分からない」とされた5行の扱いと、総合戦略の版の値の表（data/shihyo-keikaku.tsv）の確認と置き場所。ページの題と検索エンジンへの扱い（noindex を付けない）は 2026-12-12 に決めた。残りが決まったら tools/build.py の頭の「公開のときに直す所」を直して作り直す（README「公開の前に決めること」）。ライセンスは決めた（2026-12-08。コードは MIT License、data.js の構造は CC BY 4.0、転記した字と数字は対象外。hino-shisan・hino-zaisei と同じ形）。
 13. 画面を大きく変えたら、`python3 tools/junkai.py pc` と `python3 tools/junkai.py sp`（全部の画面を回す）を通して0件にする。
