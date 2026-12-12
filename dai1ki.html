@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="日野町データポータル（非公式）">
 <meta property="og:title" content="総合戦略の検証（第1期 平成27〜令和2年度）｜日野町データポータル">
-<meta property="og:description" content="日野町の総合戦略（第1期）の毎年の施策検証の結果（平成27〜令和2年度）を、取り組みごとに並べる。公開資料から作成した個人の試作。">
+<meta property="og:description" content="日野町の総合戦略（第1期）の毎年の施策検証の結果（平成27〜令和2年度）を、施策ごとに並べる。公開資料から作成した個人の試作。">
 <meta property="og:url" content="https://kken78.github.io/hino-senryaku-kensho/dai1ki.html">
 <!-- portal-shared:css start -->
 <style>
@@ -265,7 +265,7 @@ table.y5{border-collapse:collapse;table-layout:fixed;width:476px}
 /* 幅で見せ方を替える：768px 以上は図（.zw）、767px 以下は表と線（.zn） */
 @media (max-width:767px){.zw{display:none!important}}
 @media (min-width:768px){.zn{display:none!important}}
-/* 区分ごとの取り組みの数 */
+/* 区分ごとの施策の数 */
 .zn h3{margin-top:var(--portal-sp2)}
 table.nt{border-collapse:collapse;margin:0 0 var(--portal-sp1);table-layout:fixed;width:100%;max-width:340px}
 .nt caption{text-align:left;font-size:var(--portal-fs-sub);color:var(--portal-muted);padding:0 0 4px}
@@ -281,7 +281,7 @@ details.hanid dl.hani{margin:var(--portal-sp1) 0 0}
 dl.hani{display:grid;grid-template-columns:auto 1fr;gap:0 var(--portal-sp2);margin:0 0 var(--portal-sp1)}
 dl.hani dt{margin:0;font-weight:700;color:var(--portal-ink)}
 dl.hani dd{margin:0}
-/* 取り組みごとの点 */
+/* 施策ごとの点 */
 .nhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--portal-sp2);margin:var(--portal-sp3) 0 var(--portal-sp1)}
 .nhead h3{margin:0}
 .nsel{margin:0;font-weight:700}
@@ -432,7 +432,7 @@ ul.zl{list-style:none;margin:0;padding:0}
  .m-nen p{margin:0}
  .m-nt{font-weight:700}
 }
-/* 取り組みの一覧の表（中に開く表に当たらないよう、子の結合子で書く） */
+/* 施策の一覧の表（中に開く表に当たらないよう、子の結合子で書く） */
 table.lt{border-collapse:collapse;table-layout:fixed;width:100%;margin:0 0 var(--portal-sp2)}
 table.lt>colgroup>col.lc0{width:40%}
 table.lt>thead>tr>th{font-size:var(--portal-fs-sub);color:var(--portal-muted);font-weight:400;text-align:center;border-bottom:1px solid var(--portal-ink);padding:2px 4px}
@@ -476,7 +476,7 @@ details.kai>summary h3{display:inline;font-size:var(--portal-fs-h1);color:var(--
 .tlink{background:none;border:0;padding:0;margin:0 0 0 4px;font:inherit;color:var(--portal-ai);text-decoration:underline;cursor:pointer}
 @media (max-width:767px){.ttabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 var(--portal-sp2)}.ttab{white-space:nowrap;padding:8px 10px 10px}}
 @media print{.ttabs{position:static}}
-/* 取り組みを開いた中の切り替え */
+/* 施策を開いた中の切り替え */
 .srcl a{display:inline-block;margin:0 var(--portal-sp2) 0 0}
 .stabs{display:flex;flex-wrap:wrap;gap:var(--portal-sp1);margin:var(--portal-sp2) 0 var(--portal-sp2);padding:0 0 var(--portal-sp1);border-bottom:1px solid var(--portal-line)}
 .stab{background:var(--portal-card);color:var(--portal-ai);border:1px solid var(--portal-ai);border-radius:4px;padding:4px var(--portal-sp2);min-height:40px;cursor:pointer;font:inherit}
@@ -577,7 +577,7 @@ details.kai[open]>summary::before,.chu-sec details[open]>summary::before,details
 details.kai>summary{min-height:44px;display:flex;align-items:center}
 .navbtn{position:relative;padding-right:32px!important}
 .navbtn::after{content:"";position:absolute;right:12px;top:50%;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:translateY(-50%) rotate(45deg)}
-/* 取り組みの一覧の行（PC）：名前を押すとその場で開く */
+/* 施策の一覧の行（PC）：名前を押すとその場で開く */
 .lrow .tbtn{color:var(--portal-ink);text-decoration:none;font-weight:700;display:flex;gap:var(--portal-sp1);align-items:flex-start;min-height:30px}
 
 .lrow .tno{flex:none;width:3.2em;color:var(--portal-muted)}
@@ -659,7 +659,7 @@ ul.naiyo{margin:0;padding-left:1.2em}
 <main>
 <nav class="ttabs" role="tablist" aria-label="このページの内容">
 <button type="button" class="ttab" role="tab" id="tab-matome" aria-controls="tp-matome" aria-selected="true" tabindex="0" data-tab="matome">まとめ</button>
-<button type="button" class="ttab" role="tab" id="tab-torikumi" aria-controls="tp-torikumi" aria-selected="false" tabindex="-1" data-tab="torikumi">取り組み</button>
+<button type="button" class="ttab" role="tab" id="tab-torikumi" aria-controls="tp-torikumi" aria-selected="false" tabindex="-1" data-tab="torikumi">施策</button>
 <button type="button" class="ttab" role="tab" id="tab-ichi" aria-controls="tp-ichi" aria-selected="false" tabindex="-1" data-tab="ichi">位置づけと年表</button>
 </nav>
 
@@ -669,7 +669,7 @@ ul.naiyo{margin:0;padding-left:1.2em}
 <h2 id="h-kazu">検証結果の数</h2>
 <div id="tblA"></div>
 <div id="tblB"></div>
-<p class="sub">数は、令和2年度の報告書の<q>４．施策検証結果一覧</q>の表の、各年度の行の検証結果を数えたものです（報告書の一覧表では、取り組みを<q>施策</q>と書いています）。各年度の報告書の施策検証シートの検証結果を数えると、令和2年度の報告書では違う数になります（6つの施策で、シートと一覧表の検証結果の字が別です）。区分の説明は、<a href="https://www.town.shiga-hino.lg.jp/cmsfiles/contents/0000004/4666/r2.pdf#page=5" target="_blank" rel="noopener">報告書（令和2年度）3〜5ページ<svg class="newtab" viewBox="0 0 16 16" role="img" aria-label="（PDF、新しいタブで開きます）"><path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>。</p>
+<p class="sub">数は、令和2年度の報告書の<q>４．施策検証結果一覧</q>の表の、各年度の行の検証結果を数えたものです。各年度の報告書の施策検証シートの検証結果を数えると、令和2年度の報告書では違う数になります（6つの施策で、シートと一覧表の検証結果の字が別です）。区分の説明は、<a href="https://www.town.shiga-hino.lg.jp/cmsfiles/contents/0000004/4666/r2.pdf#page=5" target="_blank" rel="noopener">報告書（令和2年度）3〜5ページ<svg class="newtab" viewBox="0 0 16 16" role="img" aria-label="（PDF、新しいタブで開きます）"><path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>。</p>
 </section>
 <section class="sec" aria-labelledby="h-zu" id="zu">
 <h2 id="h-zu">量的検証と質的検証（平成27〜令和2年度）</h2>
@@ -691,10 +691,10 @@ ul.naiyo{margin:0;padding-left:1.2em}
 <p class="vh" id="zfig-t">量的検証と質的検証の図</p>
 <p class="vh" id="zdesc"></p>
 <div class="legend" aria-hidden="true">
-<span><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="var(--portal-ai)" fill-opacity=".85"/></svg>丸：取り組み</span>
-<span><svg width="26" height="26"><circle cx="13" cy="13" r="12" fill="var(--portal-ai)"/><text x="13" y="18" text-anchor="middle" fill="var(--portal-card)" font-size="14" font-weight="700">3</text></svg>数字：同じ位置の取り組みの数</span>
+<span><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="var(--portal-ai)" fill-opacity=".85"/></svg>丸：施策</span>
+<span><svg width="26" height="26"><circle cx="13" cy="13" r="12" fill="var(--portal-ai)"/><text x="13" y="18" text-anchor="middle" fill="var(--portal-card)" font-size="14" font-weight="700">3</text></svg>数字：同じ位置の施策の数</span>
 <span id="zleg-k" hidden><svg width="26" height="18"><rect x="2" y="2" width="22" height="14" fill="var(--portal-ai)" fill-opacity=".1" stroke="var(--portal-ai-ink)" stroke-width="2.5"/></svg>四角：選んだ区分の範囲（範囲の外の丸は薄く）</span>
-<span><svg width="56" height="18"><path d="M4 14 L52 6" fill="none" stroke="var(--portal-ai-ink)" stroke-width="1.5"/><circle cx="4" cy="14" r="3.5" fill="var(--portal-ai-ink)"/><circle cx="52" cy="6" r="3.5" fill="var(--portal-ai-ink)"/><polygon points="34,9 22.9,15.7 21.3,6.3" fill="var(--portal-ai-ink)"/></svg>線と矢じり：選んだ取り組みの平成27〜令和2年度の動き</span>
+<span><svg width="56" height="18"><path d="M4 14 L52 6" fill="none" stroke="var(--portal-ai-ink)" stroke-width="1.5"/><circle cx="4" cy="14" r="3.5" fill="var(--portal-ai-ink)"/><circle cx="52" cy="6" r="3.5" fill="var(--portal-ai-ink)"/><polygon points="34,9 22.9,15.7 21.3,6.3" fill="var(--portal-ai-ink)"/></svg>線と矢じり：選んだ施策の平成27〜令和2年度の動き</span>
 </div>
 </div>
 <div class="zsel" id="zsel" aria-live="polite"></div>
@@ -703,16 +703,16 @@ ul.naiyo{margin:0;padding-left:1.2em}
 <li>令和2年度の報告書の一覧表には「KPIの達成度」（％）が載っていないため、横は量的検証の点（①。KPIの達成度を報告書の決まりで点にしたもの）にしています。KPI が複数の施策は平均点で、小数の点があります（報告書（令和2年度）3ページ）。</li>
 <li>区切りの線は、報告書（令和2年度）の「２．検証方法」の区分の境目です。小数の点の8.5点は報告書の一覧表で量Aなので、量Aと量Sの区切りの線は8.5点と9点の間に引いています（量的検証は量S 10〜9点、量A 8〜7点、量B 6〜5点、量C 4〜3点、量D 2〜0点。質的検証は質S 20〜17点、質A 16〜13点、質B 12〜9点、質C 8〜5点、質D 4〜1点）。</li>
 <li>質的検証の点は、②〜⑤の点を、この図のために足したものです。</li>
-<li>同じ位置の取り組みは、1つの丸にまとめ、丸の中に件数を書いています。絞り込んでいるときは、丸の大きさと数字は、絞り込みに当てはまる取り組みの数です。</li>
-<li>令和2年度の報告書の一覧の表の8つの行（1-9 の令和2年度、1-10 の令和2年度、2-1 の令和2年度、3-7 の令和2年度、3-9 の平成27年度、3-14 の令和2年度、3-15 の令和2年度、4-12 の平成28年度）には、注があります。図の位置は令和2年度の報告書の値です。取り組みを選ぶと、右の欄に「注」が出ます。</li>
+<li>同じ位置の施策は、1つの丸にまとめ、丸の中に件数を書いています。絞り込んでいるときは、丸の大きさと数字は、絞り込みに当てはまる施策の数です。</li>
+<li>令和2年度の報告書の一覧の表の8つの行（1-9 の令和2年度、1-10 の令和2年度、2-1 の令和2年度、3-7 の令和2年度、3-9 の平成27年度、3-14 の令和2年度、3-15 の令和2年度、4-12 の平成28年度）には、注があります。図の位置は令和2年度の報告書の値です。施策を選ぶと、右の欄に「注」が出ます。</li>
 </ul>
 </div>
 <div class="zn">
-<h3 id="h-n1">区分ごとの取り組みの数</h3>
+<h3 id="h-n1">区分ごとの施策の数</h3>
 <div id="n-tbl"></div>
 <p class="sub">点と区分は、令和2年度の報告書の「４．施策検証結果一覧」の表の、選んだ年度の行の字です。</p>
 <details class="hanid" id="n-hanid"><summary>区分の範囲を表示</summary><dl class="hani sub" id="n-hani"></dl></details>
-<div class="nhead"><h3 id="h-n2">取り組みごとの点（平成27〜令和2年度）</h3>
+<div class="nhead"><h3 id="h-n2">施策ごとの点（平成27〜令和2年度）</h3>
 <p class="nsel" role="status"><span id="n-sel-t"></span> <button type="button" class="more" id="n-all" hidden>すべて表示</button></p></div>
 <div class="lsort"><label class="flabel" for="n-sort">並び順</label><select id="n-sort">
 <option value="order">報告書の順</option>
@@ -728,7 +728,7 @@ ul.naiyo{margin:0;padding-left:1.2em}
 
 <section class="tpanel" role="tabpanel" id="tp-torikumi" aria-labelledby="tab-torikumi" hidden>
 <div class="fslot" data-slot="torikumi">
-<div class="sec" id="filters" role="search" aria-label="取り組みの絞り込み">
+<div class="sec" id="filters" role="search" aria-label="施策の絞り込み">
 <div class="filters">
 <div class="full" role="group" aria-labelledby="fl-kihon">
 <span class="flabel" id="fl-kihon">基本目標</span>
@@ -736,17 +736,17 @@ ul.naiyo{margin:0;padding-left:1.2em}
 <p class="kname-sel" id="f-kihon-name" aria-live="polite"></p>
 </div>
 <div><label class="flabel" for="f-tantou">担当部署</label><select id="f-tantou" aria-describedby="f-tantou-n"></select><p class="sub fnote" id="f-tantou-n">担当部署は令和2年度の報告書の字です。並びは、町のホームページ「窓口案内・各課連絡先」の順です。いまは無い「介護支援課」は「子ども支援課」のあと、「関係課」はいちばん後ろに置いています。</p></div>
-<div><label class="flabel" for="f-q">検索</label><input type="search" id="f-q" placeholder="取り組みの番号か名前、成果指標の名前で検索"></div>
-<label class="chk"><input type="checkbox" id="f-chg"><span>平成27〜令和2年度の間に検証結果が変わった取り組みだけ</span></label>
-<label class="chk"><input type="checkbox" id="f-dif"><span>注のある取り組みだけ</span></label>
+<div><label class="flabel" for="f-q">検索</label><input type="search" id="f-q" placeholder="施策の番号か名前、成果指標の名前で検索"></div>
+<label class="chk"><input type="checkbox" id="f-chg"><span>平成27〜令和2年度の間に検証結果が変わった施策だけ</span></label>
+<label class="chk"><input type="checkbox" id="f-dif"><span>注のある施策だけ</span></label>
 </div>
 <p class="count" id="count" role="status"></p>
 </div>
 </div>
 <section class="sec" aria-labelledby="h-list">
-<h2 id="h-list">取り組みの一覧</h2>
+<h2 id="h-list">施策の一覧</h2>
 <div class="fstat" data-fstat hidden><span class="fstat-t"></span><button type="button" class="more fclr">絞り込みを解除</button></div>
-<p class="sub">検証結果は、令和2年度の報告書の<q>４．施策検証結果一覧</q>の表の、各年度の行の字です。下の小さい字は、量的検証と質的検証の区分です。取り組みの名前を押すと、成果指標と年度ごとの検証が開きます。「注」は、ほかの報告書に別の字が書かれている行です。</p>
+<p class="sub">検証結果は、令和2年度の報告書の<q>４．施策検証結果一覧</q>の表の、各年度の行の字です。下の小さい字は、量的検証と質的検証の区分です。施策の名前を押すと、成果指標と年度ごとの検証が開きます。「注」は、ほかの報告書に別の字が書かれている行です。</p>
 <div id="list"></div>
 </section>
 </section>
@@ -760,7 +760,7 @@ ul.naiyo{margin:0;padding-left:1.2em}
 <dt>総合戦略（第1期）</dt><dd>まち・ひと・しごと創生法に規定される市町村まち・ひと・しごと創生総合戦略として、平成27年10月に策定された「日野町くらし安心ひとづくり総合戦略」です。基本目標4と施策50からなります。計画の期間は、平成27年度と平成30年度の報告書では「平成２７年度からの５年間」、令和2年度の報告書では「平成２７年度からの６年間」と書かれています。<span class="sub"><a href="https://www.town.shiga-hino.lg.jp/cmsfiles/contents/0000004/4666/r2.pdf#page=3" target="_blank" rel="noopener">報告書（令和2年度）PDF の3ページ<svg class="newtab" viewBox="0 0 16 16" role="img" aria-label="（PDF、新しいタブで開きます）"><path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>、<a href="https://www.town.shiga-hino.lg.jp/cmsfiles/contents/0000004/4666/a.pdf#page=3" target="_blank" rel="noopener">報告書（平成30年度）PDF の3ページ<svg class="newtab" viewBox="0 0 16 16" role="img" aria-label="（PDF、新しいタブで開きます）"><path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>、<a href="https://www.town.shiga-hino.lg.jp/cmsfiles/contents/0000004/4666/H27_1.pdf#page=4" target="_blank" rel="noopener">報告書（平成27年度）PDF の4ページ<svg class="newtab" viewBox="0 0 16 16" role="img" aria-label="（PDF、新しいタブで開きます）"><path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></span></dd>
 <dt>計画期間の延長</dt><dd>総合戦略は令和2年3月に改定されています（令和2年3月改定版）。改定版の3ページに、計画期間の延長の趣旨と、延長に伴う見直しが載っています。<span class="sub"><a href="https://www.town.shiga-hino.lg.jp/cmsfiles/contents/0000004/4815/R2.3kaiteiban_sougousennryaku.pdf#page=3" target="_blank" rel="noopener">総合戦略（令和2年3月改定版）3ページ<svg class="newtab" viewBox="0 0 16 16" role="img" aria-label="（PDF、新しいタブで開きます）"><path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></span></dd>
 <dt>検証</dt><dd>毎年度の事業完了後に、基本目標と施策の取り組み状況を、外部有識者等の参画のもとに効果検証し、その結果を踏まえて施策の見直しや総合戦略の改訂を行います。検証は日野町総合計画懇話会が行い、施策検証結果報告書にまとめています。<span class="sub"><a href="https://www.town.shiga-hino.lg.jp/cmsfiles/contents/0000004/4666/r2.pdf#page=3" target="_blank" rel="noopener">報告書（令和2年度）PDF の3ページ<svg class="newtab" viewBox="0 0 16 16" role="img" aria-label="（PDF、新しいタブで開きます）"><path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>、<a href="https://www.town.shiga-hino.lg.jp/cmsfiles/contents/0000004/4666/r2.pdf#page=1" target="_blank" rel="noopener">同 表紙<svg class="newtab" viewBox="0 0 16 16" role="img" aria-label="（PDF、新しいタブで開きます）"><path d="M9 2h5v5M14 2L7 9M12 10v4H2V4h4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></span></dd>
-<dt>第2期との関係</dt><dd>令和3年度からは、日野町くらし安心ひとづくり総合戦略（第2期）です。第2期の検証は、このページの頭の切り替えで見られます。</dd>
+<dt>第2期との関係</dt><dd>令和3年度からは、日野町くらし安心ひとづくり総合戦略（第2期）です。第2期の検証は、このページの頭の切り替えで見られます。このページは、第1期の報告書の字に合わせて「施策」と書いています（第2期のページは「取り組み」）。</dd>
 </dl>
 <p class="ichi-links">関連するページ：<a href="index.html">総合戦略の検証（第2期 令和3〜7年度）</a></p>
 </div>
@@ -817,12 +817,12 @@ ul.naiyo{margin:0;padding-left:1.2em}
 
 <section class="sec chu-sec" aria-labelledby="chu-sum">
 <details id="chu"><summary id="chu-sum">成果指標と検証結果の値についての注（<span id="chu-n"></span>件）</summary>
-<p>令和2年度の報告書の値について、ほかの報告書に別の値が書かれている所と、令和2年度の報告書の施策検証シートと一覧表で検証結果の字が別の所です。取り組みと成果指標の順に並べています。平成28年度の報告書の<q>（KPIの見直し内容）</q>に載っているもののほかは、値が改められた理由は報告書に書かれていません。</p>
+<p>令和2年度の報告書の値について、ほかの報告書に別の値が書かれている所と、令和2年度の報告書の施策検証シートと一覧表で検証結果の字が別の所です。施策と成果指標の順に並べています。平成28年度の報告書の<q>（KPIの見直し内容）</q>に載っているもののほかは、値が改められた理由は報告書に書かれていません。</p>
 <ol class="chul" id="chu-list"></ol>
 <dl class="kv sub">
 <dt>比べ方</dt><dd>全角と半角、空白、括弧の有無、「%」と「％」、単位の字の有無、末尾の「.0」の有無、3桁ごとのカンマの有無だけが別のものは、同じ値として扱っています。</dd>
 <dt>成果指標のつなぎ方</dt><dd>報告書6冊の成果指標を、施策ごとに名前でつないでいます。6冊とも、名前は同じです。</dd>
-<dt>報告書の字</dt><dd>報告書では、取り組みを<q>施策</q>と書いています。施策検証シートの<q>KPI</q>は、このページでは成果指標と書いています。</dd>
+<dt>報告書の字</dt><dd>施策検証シートの<q>KPI</q>は、このページでは成果指標と書いています。</dd>
 </dl>
 </details>
 </section>
@@ -877,6 +877,8 @@ function yrs(ys){var ix=ys.map(function(y){return YS.indexOf(y);}).sort(function
   return out.join("、");}
 /* 項目の字。読めない字「〓」と、字を確かめている途中の項目に、そのことを添える */
 var GETA="（「〓」は、もとの資料の画像で読み取れなかった字です）";
+/* 数でない達成率の字（「-」「#DIV/0!」など）：字のまま出し、その報告書にこの字で書かれていることを注にする */
+function jiNote(v,y){return v!==""&&v!=null&&num(v)==null?dm(YJ[y]+"の報告書の達成率の欄に、この字（「"+v+"」）で書かれています。"):"";}
 function bunItem(x){if(x==null)return '<span class="emp">この項目の字は、確かめている途中のため載せていません</span>';
   return esc(x)+(x.indexOf("〓")>=0?'<span class="same">'+GETA+'</span>':'');}
 function naiyoHtml(t){var h=t.naiyo.length?'<ul class="naiyo">'+t.naiyo.map(function(x){return '<li>'+bunItem(x)+'</li>';}).join("")+'</ul>':'<span class="sub">空欄</span>';
@@ -1017,7 +1019,7 @@ function syncControls(){
   Array.prototype.forEach.call(fk.querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-k")===st.kihon?"true":"false");});
   kn.textContent=st.kihon?"基本目標"+st.kihon+"　"+D.kihon[st.kihon]:"";
   ft.value=st.tantou;fq.value=st.q;fc.checked=st.chg;fd.checked=st.dif;}
-/* 検索：「2-4」「2-」「2」のような数と「-」だけの字は取り組みの番号、ほかは取り組みの名前と指標の名前 */
+/* 検索：「2-4」「2-」「2」のような数と「-」だけの字は施策の番号、ほかは施策の名前と指標の名前 */
 function qhit(t,q){if(!q)return true;
   if(/^\d+(-\d*)?$/.test(q)){if(/^\d+-\d+$/.test(q))return t.id===q;return t.id.indexOf(q.replace(/-$/,"")+"-")===0;}
   return t.search.indexOf(q)>=0;}
@@ -1064,7 +1066,7 @@ function rowHtml(t){
   YS.forEach(function(y){var p=t.pos[y];h+='<td data-y="'+YJ[y]+'"><span class="lk">'+esc(p.kekka)+'</span>'+(t.inote[y]?dm(ichTip(t.inote[y])):'')+'<span class="lq">量'+esc(p.ryo)+'・質'+esc(p.qk)+'</span></td>';});
   h+='</tr><tr class="prow" id="pr-'+t.id+'"'+(o?'':' hidden')+'><td colspan="7"><div class="panel" id="p-'+t.id+'"'+(o?'':' hidden')+'>'+(o?panelHtml(t):'')+'</div></td></tr>';
   return h;}
-function ltHead(cap){return '<table class="lt"><caption class="vh">'+esc(cap)+'</caption><colgroup><col class="lc0">'+YS.map(function(){return '<col class="lcy">';}).join("")+'</colgroup><thead><tr><th scope="col">取り組み</th>'+YS.map(function(y){return '<th scope="col">'+YJ[y]+'</th>';}).join("")+'</tr></thead><tbody>';}
+function ltHead(cap){return '<table class="lt"><caption class="vh">'+esc(cap)+'</caption><colgroup><col class="lc0">'+YS.map(function(){return '<col class="lcy">';}).join("")+'</colgroup><thead><tr><th scope="col">施策</th>'+YS.map(function(y){return '<th scope="col">'+YJ[y]+'</th>';}).join("")+'</tr></thead><tbody>';}
 var listEl=document.getElementById("list");
 function render(){
   hideTip();
@@ -1080,7 +1082,7 @@ function render(){
 /* 図の節と一覧の節の頭の、絞り込みの状態（幅768px以上で出す） */
 function fstat(n){
   var a=[];if(st.kihon)a.push("基本目標"+st.kihon);if(st.tantou)a.push(st.tantou);if(nkey(st.q))a.push("検索「"+st.q.trim()+"」");
-  if(st.chg)a.push("検証結果が変わった取り組みだけ");if(st.dif)a.push("注のある取り組みだけ");
+  if(st.chg)a.push("検証結果が変わった施策だけ");if(st.dif)a.push("注のある施策だけ");
   Array.prototype.forEach.call(document.querySelectorAll("[data-fstat]"),function(e){e.hidden=!a.length;
     e.querySelector(".fstat-t").textContent=a.length?"絞り込み："+a.join("、")+"（"+n+"件）":"";});}
 function clearFilters(){st.kihon="";st.tantou="";st.chg=false;st.dif=false;st.q="";syncControls();render();}
@@ -1158,7 +1160,7 @@ function nenShihyoRows(t,cur){var h="";
       if(s.present.indexOf(y)<0)c='<p class="sub">この年度の報告書には載っていません。</p>';
       else if(!s.byrep[y])c='<p class="sub">この年度の報告書には、この年度の行がありません。</p>';
       else{var r=s.byrep[y],py=prevY(y),stt=rowState(r);c=(nm[y]&&!(py&&nm[py]===nm[y])?'<p class="sub">名前：<q>'+esc(nm[y])+'</q></p>':'');
-        c+=stt?'<p class="emp1">'+stt+'</p>':'<dl class="nv">'+[["目標",r.mokuhyo],["実績",r.jisseki],["達成率",r.tasseiritsu]].map(function(x){return '<div><dt>'+x[0]+'</dt><dd'+(x[1]===""?' class="emp"':'')+'>'+esc(blank(x[1]))+'</dd></div>';}).join("")+'</dl>';
+        c+=stt?'<p class="emp1">'+stt+'</p>':'<dl class="nv">'+[["目標",r.mokuhyo],["実績",r.jisseki],["達成率",r.tasseiritsu]].map(function(x){return '<div><dt>'+x[0]+'</dt><dd'+(x[1]===""?' class="emp"':'')+'>'+esc(blank(x[1]))+(x[0]==="達成率"?jiNote(x[1],y):"")+'</dd></div>';}).join("")+'</dl>';
         c+=(r.tani&&r.tani!==u?'<p class="sub">単位：'+esc(r.tani)+'</p>':'');}
       h+='<td class="'+(y===cur?"cur":"")+'">'+c+'</td>';});
     h+='</tr>';});
@@ -1219,7 +1221,7 @@ function bunHtml(t){
   h+='<h5>外部検証のコメント</h5><dl class="kv"><dt>検証結果</dt><dd>'+YJ[L]+' '+esc(t.nen[L].kekka)+'／'+YJ[R]+' '+esc(t.nen[R].kekka)+'</dd></dl>'+colsHtml(pair(t,"comment"));
   return h;}
 function yopt(sel){return YS.map(function(y){return '<option value="'+y+'"'+(y===sel?' selected':'')+'>'+YJ[y]+'</option>';}).join("");}
-/* 取り組みを開いた中：成果指標・年度ごとの検証・2つの年度の文を、小さい切り替えで1つずつ出す */
+/* 施策を開いた中：成果指標・年度ごとの検証・2つの年度の文を、小さい切り替えで1つずつ出す */
 var SUBS=[["shihyo","成果指標"],["nen","年度ごとの検証"]];
 var subSel={};
 function subBody(t,k){
@@ -1233,7 +1235,7 @@ function subBody(t,k){
   if(k==="nen")return nenHtml(t);
   return '<div class="bunsel" role="group" aria-label="並べる年度"><label>左に並べる年度<select data-side="L">'+yopt(st.bL)+'</select></label><label>右に並べる年度<select data-side="R">'+yopt(st.bR)+'</select></label></div><p class="sub">文は、それぞれの年度の報告書の施策検証シートの字です。</p><div class="bunw">'+bunHtml(t)+'</div>';}
 function panelHtml(t){
-  var h='<p class="figgo-p"><button type="button" class="more figgo navbtn" data-id="'+t.id+'">まとめのタブの図で、この取り組みを見る</button></p>';
+  var h='<p class="figgo-p"><button type="button" class="more figgo navbtn" data-id="'+t.id+'">まとめのタブの図で、この施策を見る</button></p>';
   h+='<dl class="kv"><dt>基本目標</dt><dd>'+t.kihon_no+'　'+esc(D.kihon[t.kihon_no])+'</dd>';
   h+='<dt>施策内容</dt><dd>'+naiyoHtml(t)+'</dd>';
   h+='<dt>担当部署</dt><dd class="genten">'+t.tantou.map(esc).join("、")+(t.tantou_h.length?'<span class="sub">（令和2年度の報告書の字）</span>'+histHtml(t.tantou_h,function(a){return a.join("、");}):'')+'</dd>';
@@ -1353,7 +1355,7 @@ function goLink(t){return '<a class="gotorow navlink" href="#t-'+t.id+'" data-go
   function sname(x){var t=BYID[x.id];return x.n!=null?t.shihyo[x.n].name:"";}
   var k="";
   k+='<details class="kai"><summary><h3>平成28年度の報告書で見直した成果指標（'+D.minaoshi.length+'件）</h3></summary><p class="sub">平成28年度の報告書の施策検証シートの<q>（KPIの見直し内容）</q>の表のうち、<q>見直し無し</q>でないものです。見直した理由と、見直しの前と後の値は、報告書の字です。</p>';
-  k+='<table class="t st dt"><colgroup><col style="width:22%"><col style="width:20%"><col><col style="width:22%"></colgroup><thead><tr><th scope="col">取り組み</th><th scope="col">成果指標</th><th scope="col">見直した理由と値</th><th scope="col">報告書のページ</th></tr></thead><tbody>';
+  k+='<table class="t st dt"><colgroup><col style="width:22%"><col style="width:20%"><col><col style="width:22%"></colgroup><thead><tr><th scope="col">施策</th><th scope="col">成果指標</th><th scope="col">見直した理由と値</th><th scope="col">報告書のページ</th></tr></thead><tbody>';
   D.minaoshi.forEach(function(m){var t=BYID[m.id];
     k+='<tr><th scope="row">'+goLink(t)+'</th><td class="wide" data-label="成果指標">'+esc(m.name)+'</td><td class="vals" data-label="見直した理由と値"><span><q>'+esc(m.riyu)+'</q></span>'+m.rows.map(function(r){return '<span>'+esc(r[0])+'：見直しの前 <q>'+esc(r[1])+'</q>、後 <q>'+esc(r[2])+'</q></span>';}).join("")+'</td><td class="vals" data-label="報告書のページ"><span>'+miLink(m)+'</span></td></tr>';});
   k+='</tbody></table></details>';
@@ -1399,7 +1401,7 @@ function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttr
 function tx(p,a,s){var e=el("text",a,p);e.textContent=s;return e;}
 function pq(p){return "量的検証の点"+p.x+"・質的検証の点"+p.q;}
 
-/* 同じ位置の取り組みを1つの丸にまとめる */
+/* 同じ位置の施策を1つの丸にまとめる */
 var GR={};
 function groups(y){if(GR[y])return GR[y];var m={},a=[];
   T.forEach(function(t){var p=t.pos[y];var k=p.x+"|"+p.q;
@@ -1421,7 +1423,7 @@ function groupOf(id,y){var g=null;groups(y||F.year).forEach(function(x){if(x.its
 /* 目立たせる（ページの頭の絞り込みの欄と同じ判定） */
 function emph(t){return match(t);}
 function anyE(){return filtering();}
-/* 番号を出すのは検索のときと「検証結果が変わった取り組みだけ」のときで、当てはまる取り組みが LABMAX 件以下のとき（多いときは濃さだけ） */
+/* 番号を出すのは検索のときと「検証結果が変わった施策だけ」のときで、当てはまる施策が LABMAX 件以下のとき（多いときは濃さだけ） */
 var LABMAX=10;
 function showLab(){return !!(st.chg||nkey(st.q))&&T.filter(emph).length<=LABMAX;}
 /* 丸の大きさ：絞り込んでいるときは、当てはまる件数に合わせる。0件の丸は薄い小さい丸 */
@@ -1430,13 +1432,13 @@ function setR(gs,ae){gs.forEach(function(g){var m=g.its.filter(emph).length;g.m=
 function gLabel(g,m,ae){
   var n=g.its.length,s=YJ[F.year]+"　"+pq(g)+"　";
   if(n===1)return s+g.its[0].id+"　"+g.its[0].name+(ae&&!m?"（絞り込みに当てはまりません）":"");
-  return s+n+"件"+(ae?"（うち絞り込みに当てはまる取り組み "+m+"件）":"")+"：" +g.its.map(function(t){return t.id;}).join("、");}
+  return s+n+"件"+(ae?"（うち絞り込みに当てはまる施策 "+m+"件）":"")+"：" +g.its.map(function(t){return t.id;}).join("、");}
 
 /* 描く */
 function draw(){
   var ae=document.activeElement,fk=ae&&svg.contains(ae)?ae.getAttribute("data-key"):null;
   geom();svg.textContent="";if(tipB&&!tipB.isConnected)hideTip();
-  var pb=document.getElementById("zplay"),pt0=F.sel?"選んだ取り組みの平成27年度から令和2年度までの動きを再生":"平成27年度から令和2年度までの動きを再生";if(pb.textContent!==pt0)pb.textContent=pt0;
+  var pb=document.getElementById("zplay"),pt0=F.sel?"選んだ施策の平成27年度から令和2年度までの動きを再生":"平成27年度から令和2年度までの動きを再生";if(pb.textContent!==pt0)pb.textContent=pt0;
   var defs=el("defs",{},svg),cp=el("clipPath",{id:"figclip"},defs);
   el("rect",{x:X0-20,y:0,width:W-X0+20,height:Y1+20},cp);
   var bg=el("g",{"aria-hidden":"true"},svg);
@@ -1511,7 +1513,7 @@ function lab(g,x,y,s,r,cls){
   var B=best.b,nx=Math.max(B.x,Math.min(x,B.x+B.w)),ny=Math.max(B.y,Math.min(y,B.y+B.h)),dd=Math.hypot(nx-x,ny-y);
   if(cls&&cls!=="labid"&&dd>r+G+6){var ln=el("line",{"class":"lead",x1:x+(nx-x)*r/dd,y1:y+(ny-y)*r/dd,x2:nx,y2:ny});g.insertBefore(ln,g.firstChild);}
   PLACED.push(best.b);}
-/* 選んだ取り組みの道すじ。F.pl（選んだ取り組みの再生）のときは、令和3年度から F.pl.upto の年度まで。
+/* 選んだ施策の道すじ。F.pl（選んだ施策の再生）のときは、令和3年度から F.pl.upto の年度まで。
    mv は動いている途中の位置（年度のあいだ）。線の途中に、進む向きの矢じりを付ける */
 function arrowHead(gl,a,b){var dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy);if(L<24)return;
   var ux=dx/L,uy=dy/L,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,s=6;
@@ -1551,16 +1553,16 @@ function outItems(){return T.filter(function(t){return t.pos[F.year].x<ZLO;});}
 function outBtn(){
   var o=outItems();if(!o.length)return;
   var ae=anyE(),m=o.filter(emph).length,s="量的検証の点6点以下 "+o.length+"件"+(ae?"（うち "+m+"件）":"");
-  var g=el("g",{"class":"outbtn",tabindex:"0",role:"button","aria-controls":"zsel","data-key":"out","aria-label":"量的検証の点6点以下の取り組み "+o.length+"件"+(ae?"（うち絞り込みに当てはまる取り組み "+m+"件）":"")},svg);
+  var g=el("g",{"class":"outbtn",tabindex:"0",role:"button","aria-controls":"zsel","data-key":"out","aria-label":"量的検証の点6点以下の施策 "+o.length+"件"+(ae?"（うち絞り込みに当てはまる施策 "+m+"件）":"")},svg);
   var w=s.length*14+8;
   el("rect",{x:X0-2,y:Y1+30,width:w,height:26,rx:4},g);
   tx(g,{x:X0+6,y:Y1+48},s);
 }
 function desc(){
   var gs=groups(F.year),big=gs.slice().sort(function(a,b){return b.its.length-a.its.length;})[0];
-  var s=YJ[F.year]+"の位置。横は量的検証の点（"+(F.zoom?"7〜10点を拡大":"0〜10点")+"）、縦は質的検証の点（0〜20点）。50の取り組みを"+gs.length+"の丸にまとめています。いちばん多いのは、"+pq(big)+"の"+big.its.length+"件です。";
-  if(F.zoom)s+="量的検証の点6点以下の取り組みは"+outItems().length+"件で、図の外です。";
-  if(F.sel)s+="選んでいる取り組み："+F.sel+"　"+BYID[F.sel].name+"。平成27〜令和2年度の位置を線でつないでいます。";
+  var s=YJ[F.year]+"の位置。横は量的検証の点（"+(F.zoom?"7〜10点を拡大":"0〜10点")+"）、縦は質的検証の点（0〜20点）。50の施策を"+gs.length+"の丸にまとめています。いちばん多いのは、"+pq(big)+"の"+big.its.length+"件です。";
+  if(F.zoom)s+="量的検証の点6点以下の施策は"+outItems().length+"件で、図の外です。";
+  if(F.sel)s+="選んでいる施策："+F.sel+"　"+BYID[F.sel].name+"。平成27〜令和2年度の位置を線でつないでいます。";
   else if(F.cell)s+="選んだ区分："+cellHead()+"。図にその区分の範囲を示しています。";
   document.getElementById("zdesc").textContent=s;}
 
@@ -1582,7 +1584,7 @@ function setYear(y,anim,then){
   tween(700,function(e){if(F.anim){F.anim.e=e;draw();}},function(){F.anim=null;draw();panel();if(then)then();});}
 function stopPlay(){if(F.play){clearTimeout(F.play);F.play=null;}F.playId++;if(F.pl){F.pl=null;if(!F.anim)draw();}}
 /* 何も選んでいないとき：全部の丸を令和3年度から順に動かす。
-   取り組みを選んでいるとき：その取り組みの道すじを令和3年度から伸ばしていく（ほかの丸は薄いまま年度に合わせて動く）。
+   施策を選んでいるとき：その施策の道すじを令和3年度から伸ばしていく（ほかの丸は薄いまま年度に合わせて動く）。
    動きを減らす設定のときは、選んでいなければ令和7年度へ、選んでいれば年度ごとに動かさずに切り替える */
 function played(y){if(window.__zu&&window.__zu.onStep)window.__zu.onStep(y);}
 function play(){
@@ -1606,7 +1608,7 @@ function syncBtns(){
   document.getElementById("zall").setAttribute("aria-pressed",F.zoom?"false":"true");
   document.getElementById("zzoom").setAttribute("aria-pressed",F.zoom?"true":"false");}
 
-/* 開く一覧：図を覆わないよう、選んだ取り組みの欄の場所に出す */
+/* 開く一覧：図を覆わないよう、選んだ施策の欄の場所に出す */
 function openPop(its,title,g,keep){
   if(!keep)its=its.slice().sort(function(a,b){return a.idx-b.idx;});
   F.pop={key:g?g.key:"out",its:its,title:title};
@@ -1651,9 +1653,9 @@ function select(id,keep,retKey){
   if(g&&inRange(g))e=svg.querySelector('[data-key="'+g.key+'"]');
   if(!e&&retKey)e=svg.querySelector('[data-key="'+retKey+'"]');
   if(e)e.focus({preventScroll:true});}
-function groupTitle(g){return pq(g)+"の取り組み（"+g.its.length+"件）";}
+function groupTitle(g){return pq(g)+"の施策（"+g.its.length+"件）";}
 function activate(g){if(g.its.length===1)select(g.its[0].id,false);else openPop(g.its,groupTitle(g),g);}
-function openOut(){var o=outItems();openPop(o,"量的検証の点6点以下の取り組み（"+o.length+"件）",null);}
+function openOut(){var o=outItems();openPop(o,"量的検証の点6点以下の施策（"+o.length+"件）",null);}
 function pt(e){var r=svg.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];}
 function near(p,lim){var c=[];if(F.anim||F.zt)return c;
   shownGroups().forEach(function(g){var d=Math.sqrt(Math.pow(sx(g.x)-p[0],2)+Math.pow(sy(g.q)-p[1],2))-(g.re||g.r);if(d<=lim)c.push([d,g]);});
@@ -1663,7 +1665,7 @@ svg.addEventListener("click",function(e){
   if(e.target.closest&&e.target.closest(".outbtn")){openOut();return;}
   var c=near(pt(e),12);
   if(!c.length){closePop(false);return;}
-  /* 押した所が、数字の入った丸（2件以上をまとめた丸）の押せる範囲の中なら、その丸の取り組みだけを出す */
+  /* 押した所が、数字の入った丸（2件以上をまとめた丸）の押せる範囲の中なら、その丸の施策だけを出す */
   var inn=c.map(function(z){var re=z[1].re||z[1].r;return [z[0]+re,z[1],Math.max(re+4,10)];}).filter(function(z){return z[0]<=z[2];});
   inn.sort(function(a,b){return a[0]-b[0];});
   if(inn.length&&inn[0][1].its.length>1){activate(inn[0][1]);return;}
@@ -1672,7 +1674,7 @@ svg.addEventListener("click",function(e){
   if(!s1.length){activate(c[0][1]);return;}
   if(s1.length===1){activate(s1[0][1]);return;}
   var its=[];s1.forEach(function(z){its=its.concat(z[1].its);});
-  openPop(its,"押した所の近くの取り組み（"+its.length+"件。押した所に近い丸の順）",s1[0][1],true);});
+  openPop(its,"押した所の近くの施策（"+its.length+"件。押した所に近い丸の順）",s1[0][1],true);});
 svg.addEventListener("keydown",function(e){
   if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target;
   if(t.classList&&t.classList.contains("outbtn")){e.preventDefault();openOut();return;}
@@ -1696,7 +1698,7 @@ svg.addEventListener("focusin",function(e){var k=e.target.getAttribute&&e.target
   var g=shownGroups().filter(function(x){return x.key===k;})[0];if(g&&e.target.matches(":focus-visible"))hovShow(g);});
 svg.addEventListener("focusout",function(){hovHide();});
 
-/* 何も選んでいないときの右の欄：その年度の区分ごとの取り組みの数（図と同じ年度） */
+/* 何も選んでいないときの右の欄：その年度の区分ごとの施策の数（図と同じ年度） */
 var ZEMPTY="grid";
 function emptyPanel(){var y=F.year,h='<h3>'+YJ[y]+'</h3>';
   if(ZEMPTY==="list"){
@@ -1704,7 +1706,7 @@ function emptyPanel(){var y=F.year,h='<h3>'+YJ[y]+'</h3>';
       h+='<p class="zl-h">'+k[0]+'　'+esc(k[1])+'（'+its.length+'件）</p><ul class="zl">'+its.map(function(t){return '<li><button type="button" class="zl-b" data-id="'+t.id+'">'+esc(tname(t))+'</button></li>';}).join("")+'</ul>';});
     return h+'<p class="note">図の丸を選ぶと、ここに平成27〜令和2年度の値が出ます。</p>';}
   var R=["D","C","B","A","S"],Q=["S","A","B","C","D"],C=F.cell;
-  h+='<table class="zg"><caption>量的検証と質的検証の区分ごとの取り組みの数</caption><thead><tr><td></td>'+R.map(function(r){return '<th scope="col"'+(C&&C[0]===r?' class="on"':'')+'>量'+r+'</th>';}).join("")+'</tr></thead><tbody>';
+  h+='<table class="zg"><caption>量的検証と質的検証の区分ごとの施策の数</caption><thead><tr><td></td>'+R.map(function(r){return '<th scope="col"'+(C&&C[0]===r?' class="on"':'')+'>量'+r+'</th>';}).join("")+'</tr></thead><tbody>';
   Q.forEach(function(q){h+='<tr><th scope="row"'+(C&&C[1]===q?' class="on"':'')+'>質'+q+'</th>';R.forEach(function(r){var n=cellIts([r,q],y).length,on=!!C&&C[0]===r&&C[1]===q;
     h+='<td'+(on?' class="on"':'')+'>'+(n?'<button type="button" class="zg-b" data-r="'+r+'" data-q="'+q+'" aria-pressed="'+(on?"true":"false")+'" aria-label="量'+r+'・質'+q+' '+n+'件">'+n+'</button>':'<span class="vh">量'+r+'・質'+q+' 0件'+(on?'（選んでいます）':'')+'</span>')+'</td>';});h+='</tr>';});
   h+='</tbody></table>';
@@ -1714,7 +1716,7 @@ function emptyPanel(){var y=F.year,h='<h3>'+YJ[y]+'</h3>';
     else h+='<p class="zc-0">この年度は0件です。</p>';
     if(F.zoom&&!cellRect(C))h+='<p class="sub">この区分は、量的検証の点7〜10点を拡大している図の範囲の外です。</p>';
     h+='<button type="button" class="more" id="zcx">選択を外す</button>';}
-  h+='<p class="note">'+(C?'取り組みの名前か図の丸を押すと、ここに平成27〜令和2年度の値が出ます。':'数を押すと、その区分の取り組みが出て、図にその区分の範囲を示します。もう一度押すと外れます。図の丸を選ぶと、ここに平成27〜令和2年度の値が出ます。')+'区分は、令和2年度の報告書の一覧表の'+YJ[y]+'の行の字です。</p>';
+  h+='<p class="note">'+(C?'施策の名前か図の丸を押すと、ここに平成27〜令和2年度の値が出ます。':'数を押すと、その区分の施策が出て、図にその区分の範囲を示します。もう一度押すと外れます。図の丸を選ぶと、ここに平成27〜令和2年度の値が出ます。')+'区分は、令和2年度の報告書の一覧表の'+YJ[y]+'の行の字です。</p>';
   return h;}
 function cellHead(){return "量"+F.cell[0]+"・質"+F.cell[1]+"（"+cellIts(F.cell,F.year).length+"件）";}
 function setCell(c,focus){
@@ -1727,7 +1729,7 @@ selBox.addEventListener("click",function(e){
     setCell(F.cell&&F.cell[0]===r&&F.cell[1]===q?null:[r,q],{r:r,q:q});return;}
   if(e.target.closest("#zcx")){var c0=F.cell;setCell(null,{r:c0[0],q:c0[1]});return;}
   var z=e.target.closest(".zl-b");if(z){select(z.getAttribute("data-id"),true);}});
-/* 選んだ取り組みの欄 */
+/* 選んだ施策の欄 */
 function panel(){
   if(tipB&&selBox.contains(tipB))hideTip();
   if(F.pop){selBox.innerHTML=popHtml();return;}
@@ -1745,12 +1747,12 @@ function panel(){
   row("質的検証の点（②〜⑤の和。この図のために足した数）",p.q+"　質"+p.qk);
   row("検証結果",p.kekka,t.inote[y]?dm(ichTip(t.inote[y])):"");
   h+='</tbody></table>';
-  h+='<div class="btns"><button type="button" class="more navbtn" id="zgolist">取り組みのタブで、この取り組みを開く</button><button type="button" class="more" id="zclr">選択を解除</button></div>';
+  h+='<div class="btns"><button type="button" class="more navbtn" id="zgolist">施策のタブで、この施策を開く</button><button type="button" class="more" id="zclr">選択を解除</button></div>';
   selBox.innerHTML=h;
   document.getElementById("zgolist").addEventListener("click",function(){goTo(F.sel,true);});
   document.getElementById("zclr").addEventListener("click",function(){var g=groupOf(F.sel);stopPlay();F.sel=null;draw();panel();var e=g&&svg.querySelector('[data-key="'+g.key+'"]');if(e)e.focus();});}
 
-/* 幅768px未満：区分ごとの取り組みの数と、取り組みごとの点の線 */
+/* 幅768px未満：区分ごとの施策の数と、施策ごとの点の線 */
 var N={cell:null,sort:"order",more:false},NSHOW=10;
 var RYO=["D","C","B","A","S"],QKS=["S","A","B","C","D"];
 var nTbl=document.getElementById("n-tbl"),nList=document.getElementById("n-list"),nMore=document.getElementById("n-more"),nAll=document.getElementById("n-all");
@@ -1781,7 +1783,7 @@ function nRender(){
   var v=nItems(),sh=N.more?v:v.slice(0,NSHOW);
   document.getElementById("n-sel-t").textContent=N.cell?cellName(N.cell)+"（"+yj()+"）"+v.length+"件":"";
   nAll.hidden=!N.cell;
-  nList.innerHTML=sh.map(nCard).join("")||'<p class="sub">絞り込みに当てはまる取り組みはありません。</p>';
+  nList.innerHTML=sh.map(nCard).join("")||'<p class="sub">絞り込みに当てはまる施策はありません。</p>';
   var rest=v.length-sh.length;nMore.hidden=rest<=0;nMore.textContent="残り"+rest+"件を表示";
   spDraw(nList,F.year);}
 function nYear(){if(MQ.matches)nRender();}
@@ -1828,8 +1830,8 @@ syncControls();render();
 var hm=location.hash.match(/^#t-(\d+-\d+)$/)||location.hash.match(/^#m=t&id=(\d+-\d+)/);
 if(hm&&!MQ.matches)goTo(hm[1],false);else if(/^#m=ichi/.test(location.hash))showTab("ichi",false,true);else showTab(location.hash.slice(1)||"matome",false,true);
 window.__goTo=goTo;
-/* 幅の狭い画面：PC とは別の作り。1枚ずつ送る3段（初めの画面、基本目標、取り組み）と、位置づけと年表。
-   段と取り組みと年度は URL の # に持つ（#m=home&y=r7、#m=k&k=3&y=r7、#m=t&id=3-6&y=r5、#m=ichi）。ブラウザの「戻る」で前の段に戻る */
+/* 幅の狭い画面：PC とは別の作り。1枚ずつ送る3段（初めの画面、基本目標、施策）と、位置づけと年表。
+   段と施策と年度は URL の # に持つ（#m=home&y=r7、#m=k&k=3&y=r7、#m=t&id=3-6&y=r5、#m=ichi）。ブラウザの「戻る」で前の段に戻る */
 (function(){
 var app=document.getElementById("m-app");if(!app)return;
 var M={m:"home",y:"r2",k:"",id:"",q:"",cell:null,boxes:{},dans:{},bun:false,grid:false,chu:false};
@@ -1861,7 +1863,7 @@ function home(){var y=M.y,c={};KUB.forEach(function(k){c[k]=0;});T.forEach(funct
   h+='<p class="sub">令和2年度の報告書の一覧表の、'+YJ[y]+'の行の検証結果を数えたものです。</p>';
   var kw=document.querySelector(".portal-page .kisw");if(kw)h+='<nav class="m-kisw" aria-label="総合戦略の期">'+kw.outerHTML+'</nav>';
   h+='<button type="button" class="m-fold" id="m-grid-b" aria-expanded="'+(M.grid?"true":"false")+'" aria-controls="m-grid">量と質の区分ごとの数を見る</button><div id="m-grid"'+(M.grid?'':' hidden')+'>'+grid()+'</div>';
-  h+='<h3 class="m-h3">取り組みを探す</h3><label class="vh" for="m-q">取り組みの名前か担当部署</label><input type="search" id="m-q" placeholder="取り組みの名前か担当部署" value="'+esc(M.q)+'"><ul class="m-list" id="m-qres" aria-live="polite">'+qres()+'</ul>';
+  h+='<h3 class="m-h3">施策を探す</h3><label class="vh" for="m-q">施策の名前か担当部署</label><input type="search" id="m-q" placeholder="施策の名前か担当部署" value="'+esc(M.q)+'"><ul class="m-list" id="m-qres" aria-live="polite">'+qres()+'</ul>';
   h+='<h3 class="m-h3">基本目標から選ぶ</h3><ul class="m-list">';
   Object.keys(D.kihon).sort().forEach(function(k){var n=T.filter(function(t){return t.kihon_no===k;}).length;
     h+='<li><a class="m-row" href="'+hashOf({m:"k",k:k,y:y})+'" data-mk="'+k+'"><span class="m-rn">基本目標'+k+'<span class="m-rs">'+esc(D.kihon[k])+'</span></span><span class="m-rc">'+n+'件</span></a></li>';});
@@ -1870,7 +1872,7 @@ function home(){var y=M.y,c={};KUB.forEach(function(k){c[k]=0;});T.forEach(funct
   return h;}
 function grid(){var y=M.y,R=["D","C","B","A","S"],Q=["S","A","B","C","D"];
   var C=M.cell;
-  var h='<table class="m-grid"><caption class="vh">'+YJ[y]+'の量と質の区分ごとの取り組みの数</caption><thead><tr><td></td>'+R.map(function(r){return '<th scope="col"'+(C&&C[0]===r?' class="on"':'')+'>量'+r+'</th>';}).join("")+'</tr></thead><tbody>';
+  var h='<table class="m-grid"><caption class="vh">'+YJ[y]+'の量と質の区分ごとの施策の数</caption><thead><tr><td></td>'+R.map(function(r){return '<th scope="col"'+(C&&C[0]===r?' class="on"':'')+'>量'+r+'</th>';}).join("")+'</tr></thead><tbody>';
   Q.forEach(function(q){h+='<tr><th scope="row"'+(C&&C[1]===q?' class="on"':'')+'>質'+q+'</th>';R.forEach(function(r){var n=T.filter(function(t){return t.pos[y].ryo===r&&t.pos[y].qk===q;}).length,on=!!C&&C[0]===r&&C[1]===q;
     h+='<td'+(on?' class="on"':'')+'>'+(n?'<button type="button" class="m-gc" data-r="'+r+'" data-q="'+q+'" aria-pressed="'+(on?"true":"false")+'" aria-label="量'+r+'・質'+q+' '+n+'件">'+n+'</button>':'<span class="vh">量'+r+'・質'+q+' 0件'+(on?'（選んでいます）':'')+'</span>')+'</td>';});h+='</tr>';});
   h+='</tbody></table>';
@@ -1879,7 +1881,7 @@ function grid(){var y=M.y,R=["D","C","B","A","S"],Q=["S","A","B","C","D"];
   return h;}
 function qres(){var q=nkey(M.q);if(!q)return "";
   var r=T.filter(function(t){return nkey(t.id+" "+t.name+" "+t.tantou.join(" ")).indexOf(q)>=0;});
-  return r.length?r.map(function(t){return trow(t,M.y);}).join(""):'<li class="sub">当てはまる取り組みはありません</li>';}
+  return r.length?r.map(function(t){return trow(t,M.y);}).join(""):'<li class="sub">当てはまる施策はありません</li>';}
 /* いまの位置の道筋（それぞれ押して戻れる）と、戻るボタン */
 function crumbs(a,backTo,backLabel){
   var h='<nav class="m-crumb" aria-label="いまの位置"><ol>'+a.map(function(c,i){var last=i===a.length-1;
@@ -1891,7 +1893,7 @@ function kihon(){var k=M.k,y=M.y;
   h+='<h2 class="m-h" tabindex="-1">基本目標'+k+'<span class="m-hs">'+esc(D.kihon[k])+'</span></h2>';
   h+=yseg("m-yb")+'<p class="sub">右の字は、'+YJ[y]+'の検証結果です。</p><ul class="m-list">'+T.filter(function(t){return t.kihon_no===k;}).map(function(t){return trow(t,y);}).join("")+'</ul>';
   return h;}
-/* 取り組みの画面 */
+/* 施策の画面 */
 function pv(v){return v===""||v==null?'<span class="emp">空欄</span>':esc(v);}
 function toriku(){var t=BYID[M.id],y=M.y,p=t.pos[y],i=YS.indexOf(y);
   var h=crumbs([["総合戦略の検証","home"],["基本目標"+t.kihon_no,"k"],[t.id,""]],"k","基本目標"+t.kihon_no+"に戻る");
