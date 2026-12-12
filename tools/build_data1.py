@@ -461,6 +461,11 @@ def build(inp):
                     row['tani'] = r['tani']
                 dm = {c: note_for(s, c, yy) for c in COLJ}
                 dm = {c: x for c, x in dm.items() if x}
+                # 数でない達成率の字（「-」「#DIV/0!」など）は、字のまま出し、報告書にこの字で書かれていることを注にする（依頼者の決定 2026-12-13）
+                ta = row['tasseiritsu']
+                if ta and not re.fullmatch(r'-?\d+(\.\d+)?', re.sub(r'[,\s%]', '', B.nfkc(ta))):
+                    x = dm.setdefault('tasseiritsu', {'hist': []})
+                    x['extra'] = (x.get('extra', '') + f'報告書（{YJ[BASE]}）の達成率の欄に、この字（「{ta}」）で書かれています。')
                 if dm:
                     row['d'] = dm
                 rows.append(row)

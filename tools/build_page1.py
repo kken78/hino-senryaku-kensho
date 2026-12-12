@@ -52,6 +52,8 @@ function yrs(ys){var ix=ys.map(function(y){return YS.indexOf(y);}).sort(function
   return out.join("、");}
 /* 項目の字。読めない字「〓」と、字を確かめている途中の項目に、そのことを添える */
 var GETA="（「〓」は、もとの資料の画像で読み取れなかった字です）";
+/* 数でない達成率の字（「-」「#DIV/0!」など）：字のまま出し、その報告書にこの字で書かれていることを注にする */
+function jiNote(v,y){return v!==""&&v!=null&&num(v)==null?dm(YJ[y]+"の報告書の達成率の欄に、この字（「"+v+"」）で書かれています。"):"";}
 function bunItem(x){if(x==null)return '<span class="emp">この項目の字は、確かめている途中のため載せていません</span>';
   return esc(x)+(x.indexOf("〓")>=0?'<span class="same">'+GETA+'</span>':'');}
 function naiyoHtml(t){var h=t.naiyo.length?'<ul class="naiyo">'+t.naiyo.map(function(x){return '<li>'+bunItem(x)+'</li>';}).join("")+'</ul>':'<span class="sub">空欄</span>';
@@ -261,6 +263,8 @@ def render1(D, meta):
     t = RS(t, ' {k:"tasseido",l:', "'<p class=\"sub\">空欄</p>');}},\n", '')
     t = R(t, "'<p class=\"nen-kek\">'+esc(n.kekka)+'<span class=\"nen-rq\">", "'<p class=\"nen-kek\">'+esc(n.kekka)+(n.chu?dm(n.chu):'')+'<span class=\"nen-rq\">")
     t = R(t, '<td colspan="5" class="sub">成果指標はありません。</td>', '<td colspan="6" class="sub">成果指標はありません。</td>')
+    t = R(t, """[["目標",r.mokuhyo],["実績",r.jisseki],["達成率",r.tasseiritsu]].map(function(x){return '<div><dt>'+x[0]+'</dt><dd'+(x[1]===""?' class="emp"':'')+'>'+esc(blank(x[1]))+'</dd></div>';})""",
+          """[["目標",r.mokuhyo],["実績",r.jisseki],["達成率",r.tasseiritsu]].map(function(x){return '<div><dt>'+x[0]+'</dt><dd'+(x[1]===""?' class="emp"':'')+'>'+esc(blank(x[1]))+(x[0]==="達成率"?jiNote(x[1],y):"")+'</dd></div>';})""")
     t = R(t, '<th colspan="6" scope="colgroup">成果指標（その年度の報告書の、その年度の行）</th>', '<th colspan="7" scope="colgroup">成果指標（その年度の報告書の、その年度の行）</th>')
     t = R(t, "'<span class=\"sub\">報告書 '+esc(D.docs[y].hakko)+'</span><span class=\"nen-ys\">", "(D.docs[y].hakko?'<span class=\"sub\">報告書 '+esc(D.docs[y].hakko)+'</span>':'')+'<span class=\"nen-ys\">")
     t = R(t, "  R+='<h6 class=\"nb-d\"><q>'+((y===\"r3\"||y===\"r4\")?'実施していること':'実施したことの成果や効果')+'</q></h6>'+nenList(t,y,\"seika\");",
@@ -313,13 +317,17 @@ def render1(D, meta):
 <dt>総合戦略（第1期）</dt><dd>まち・ひと・しごと創生法に規定される市町村まち・ひと・しごと創生総合戦略として、平成27年10月に策定された「日野町くらし安心ひとづくり総合戦略」です。基本目標4と施策50からなります。計画の期間は、平成27年度と平成30年度の報告書では「平成２７年度からの５年間」、令和2年度の報告書では「平成２７年度からの６年間」と書かれています。<span class="sub">{ext(r2u + '#page=3', '報告書（令和2年度）PDF の3ページ')}、{ext(h30u + '#page=3', '報告書（平成30年度）PDF の3ページ')}、{ext(h27u + '#page=4', '報告書（平成27年度）PDF の4ページ')}</span></dd>
 <dt>計画期間の延長</dt><dd>総合戦略は令和2年3月に改定されています（令和2年3月改定版）。改定版の3ページに、計画期間の延長の趣旨と、延長に伴う見直しが載っています。<span class="sub">{ext(kd['url'] + '#page=3', '総合戦略（令和2年3月改定版）3ページ')}</span></dd>
 <dt>検証</dt><dd>毎年度の事業完了後に、基本目標と施策の取り組み状況を、外部有識者等の参画のもとに効果検証し、その結果を踏まえて施策の見直しや総合戦略の改訂を行います。検証は日野町総合計画懇話会が行い、施策検証結果報告書にまとめています。<span class="sub">{ext(r2u + '#page=3', '報告書（令和2年度）PDF の3ページ')}、{ext(r2u + '#page=1', '同 表紙')}</span></dd>
-<dt>第2期との関係</dt><dd>令和3年度からは、日野町くらし安心ひとづくり総合戦略（第2期）です。第2期の検証は、このページの頭の切り替えで見られます。</dd>
+<dt>第2期との関係</dt><dd>令和3年度からは、日野町くらし安心ひとづくり総合戦略（第2期）です。第2期の検証は、このページの頭の切り替えで見られます。このページは、第1期の報告書の字に合わせて「施策」と書いています（第2期のページは「取り組み」）。</dd>
 </dl>
 <p class="ichi-links">関連するページ：<a href="index.html">総合戦略の検証（第2期 令和3〜7年度）</a></p>
 </div>
 </section>
 '''
     t = RS(t, '<section class="sec" id="ichi" aria-labelledby="h-ichi">', '</div>\n</section>\n', ichi)
+    # ---- 語：第1期の報告書の字に合わせて「施策」と書く（依頼者の決定 2026-12-13）。欄の名前（取り組み状況、今後の取り組み）は報告書の字のまま
+    t = R(t, '（報告書の一覧表では、取り組みを<q>施策</q>と書いています）', '')
+    t = R(t, '<dt>報告書の字</dt><dd>報告書では、取り組みを<q>施策</q>と書いています。施策検証シートの', '<dt>報告書の字</dt><dd>施策検証シートの')
+    t = re.sub(r'(?<!今後の)(?<!「)取り組み(?!状況)', '施策', t)
     # ---- 埋め込み
     hk = meta['hakko']
     ev = events1(D, meta)
@@ -346,7 +354,7 @@ def render1(D, meta):
     head = P.head_meta().replace(f'<link rel="canonical" href="{P.PAGE_URL}">', f'<link rel="canonical" href="{P.PAGE_URL}dai1ki.html">') \
         .replace(f'<meta property="og:url" content="{P.PAGE_URL}">', f'<meta property="og:url" content="{P.PAGE_URL}dai1ki.html">') \
         .replace('総合戦略（第2期）の毎年の施策検証の結果（令和3〜7年度）', '総合戦略（第1期）の毎年の施策検証の結果（平成27〜令和2年度）') \
-        .replace(P.TITLE, TITLE1)
+        .replace(P.TITLE, TITLE1).replace('取り組みごとに', '施策ごとに')
     t = t.replace('{{HEADMETA}}', head)
     rep = {'KISW': P.kisw(1), 'R7URL': D['docs']['r2']['files'][0]['url'], 'PAGEURL': D['page_url'], 'NTP': P.NTP, 'NT': P.NT, 'TITLE': TITLE1,
            'ICHN': str(len(ich)), 'ICHTXT': ich_txt, 'TENKI': '2026年12月13日', 'REPO': P.REPO_URL, 'R7HAKKO': hk['r2']['ji'],
@@ -359,7 +367,7 @@ def render1(D, meta):
     # 第2期の年度と字が残っていないこと（JS と CSS の注釈、期の切り替え、第2期を指す字を除いて）
     u = re.sub(r'/\*.*?\*/|<!--.*?-->', '', t, flags=re.S).replace(P.kisw(1), '')
     for ok in ('第2期との関係', '令和3年度からは、日野町くらし安心ひとづくり総合戦略（第2期）です。第2期の検証', '総合戦略の検証（第2期 令和3〜7年度）',
-               '年表（平成27〜令和3年度）', '平成27年度から令和3年度まで'):
+               '年表（平成27〜令和3年度）', '平成27年度から令和3年度まで', '（第2期のページは「取り組み」）'):
         u = u.replace(ok, '')
     bad = [m.group(0) for m in re.finditer(r'令和[3-9]年度|令和[3-9]〜|第2期|"r[3-7]"|\.r[3-7]\b|取り組み40|【R7】', u)]
     if bad:
