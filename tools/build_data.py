@@ -310,6 +310,33 @@ def build(inp, local_dir=None):
     # ---- 6. 成果指標：対応の表（data/shihyo-taio.tsv）で、報告書の指標と総合戦略の版の指標をつなぐ
     if len(TAIO) != EXPECT['taio']:
         raise BuildError(f'対応の表の行が {len(TAIO)}（{EXPECT["taio"]} のはず）')
+    # 確認の列（DESIGN.md ADR-4）。画面と kensho.json には出さない
+    bad = []
+    KAITO = {'kakunin-page-matome': {'53行とも、このとおりでよい'},
+             'kakunin-page-1ken': {'同じ指標として結んでよい', '結ばない（別の指標）', '分からない'}}
+    for t in TAIO:
+        w = f"{t['torikumi_no']} の {t['shihyo_jun']}番め"
+        if any(c not in t or t[c] is None for c in ('kakunin', 'kakunin_bi', 'kakunin_shikata', 'kaito', 'kaito_memo')):
+            bad.append(f'{w}：確認の列が無い')
+            continue
+        if t['kakunin'] not in ('zumi', 'mikakunin'):
+            bad.append(f"{w}：kakunin が「{t['kakunin']}」")
+        if t['kakunin_bi'] and not re.fullmatch(r'\d{4}-\d{2}-\d{2}', t['kakunin_bi']):
+            bad.append(f"{w}：kakunin_bi が「{t['kakunin_bi']}」")
+        if t['kakunin_shikata'] and t['kakunin_shikata'] not in KAITO:
+            bad.append(f"{w}：kakunin_shikata が「{t['kakunin_shikata']}」")
+        elif t['kakunin_shikata'] and t['kaito'] not in KAITO[t['kakunin_shikata']]:
+            bad.append(f"{w}：kaito が「{t['kaito']}」")
+        if t['kakunin'] == 'zumi' and not (t['kakunin_bi'] and t['kakunin_shikata'] and t['kaito']):
+            bad.append(f'{w}：zumi なのに確認の日・しかた・答えが無い')
+        if t['kakunin'] == 'zumi' and t['kaito'] in ('分からない', '結ばない（別の指標）'):
+            bad.append(f"{w}：答えが「{t['kaito']}」なのに zumi")
+        if bool(t['kaito']) != bool(t['kakunin_shikata']) or bool(t['kaito']) != bool(t['kakunin_bi']):
+            bad.append(f'{w}：確認の日・しかた・答えの一部だけがある')
+    if bad:
+        raise BuildError('成果指標の対応の表の確認の列が決まりと合わない：\n  ' + '\n  '.join(bad))
+    nz = sum(1 for t in TAIO if t['kakunin'] == 'zumi')
+    log.append(f'成果指標の対応の表：依頼者が確認した行 {nz}、確認していない行 {len(TAIO) - nz}')
     KP = collections.defaultdict(lambda: collections.defaultdict(lambda: collections.defaultdict(list)))  # k -> y -> n -> rows
     KNAME = {}
     for r in KPI:

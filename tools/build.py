@@ -8,7 +8,7 @@
   shiga-hino-plans  data/plans/senryaku2.json（取り組み e001〜e040）、data/text_raw/senryaku2/ の3つの版と新旧対照表、
                     data/sources_index.tsv
 このリポジトリ：
-  data/shihyo-taio.tsv     成果指標の対応の表（下書き。作成者が確認する前）
+  data/shihyo-taio.tsv     成果指標の対応の表（2026-12-12 に依頼者が確認。kakunin が zumi の行は確認済み、mikakunin の行は下書き。DESIGN.md ADR-4）
   data/shihyo-keikaku.tsv  総合戦略の3つの版の成果指標の基準値と目標値（下書き。作成者が確認の前）
   tools/portal/            hino-portal の shared/ の写し（共通の見出し・ナビ・ページの一覧・フッター・shell.css）
 
