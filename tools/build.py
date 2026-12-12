@@ -471,7 +471,7 @@ table.y5{border-collapse:collapse;table-layout:fixed;width:476px}
 <dt>検証</dt><dd>毎年度、担当課が内部検証をしたあと、外部委員（日野町総合計画懇話会）が検証し、結果を公表します。検証の結果は、施策の見直しと総合戦略の改訂に反映します。対象は総合戦略の取り組み40で、総合計画の全体ではありません。<span class="sub">{{HAJIME}}、{{HONPEN10}}</span></dd>
 </dl>
 <p class="sub">総合計画そのものの評価（毎年度の事務事業評価と、5年後の基本計画の見直しのときの外部評価。{{SOGO6}}）は、このページでは扱いません。</p>
-<p class="ichi-links">関連するページ：<a href="https://kken78.github.io/shiga-hino-plans/plans/senryaku2.html">計画ライブラリ　くらし安心ひとづくり総合戦略</a>、<a href="https://kken78.github.io/hino-plan-dashboard/">総合計画 指標と事業費</a></p>
+<p class="ichi-links">関連するページ：<a href="https://kken78.github.io/shiga-hino-plans/plans/senryaku2.html">計画ライブラリ　くらし安心ひとづくり総合戦略</a></p>
 </div>
 </section>
 
