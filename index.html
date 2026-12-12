@@ -65,6 +65,14 @@ body{margin:0;background:var(--portal-bg);color:var(--portal-ink);font-family:va
 a{color:var(--portal-ai);text-decoration:underline}
 :focus-visible{outline:2px solid #000;box-shadow:0 0 0 4px #FFD43D;outline-offset:1px}
 main{padding:0 0 var(--portal-sp3)}
+/* 第1期と第2期の切り替え（ページの頭。別のページへ移る） */
+.kisw{display:flex;flex-wrap:wrap;gap:var(--portal-sp1);margin:var(--portal-sp1) 0;padding:0;list-style:none}
+.kisw a,.kisw span{display:inline-flex;align-items:center;min-height:44px;padding:4px var(--portal-sp2);border:1px solid var(--portal-ai);border-radius:4px;font-weight:700;text-decoration:none}
+.kisw a{background:var(--portal-card);color:var(--portal-ai)}
+.kisw span[aria-current]{background:var(--portal-ai);color:var(--portal-card)}
+/* 幅768px未満では、ページの頭には出さず、初めの画面の検証結果の数の下に出す（最初の1画面に最初の数字を入れるため。ADR-9） */
+@media (max-width:767px){.portal-page .h-kisw{display:none}}
+.m-kisw .kisw{margin:var(--portal-sp2) 0 0}
 .sec{background:var(--portal-card);border:1px solid var(--portal-line);border-radius:8px;padding:var(--portal-sp3);margin:0 0 var(--portal-sp3)}
 .sec>h2{font-size:var(--portal-fs-h3);line-height:1.4;margin:0 0 var(--portal-sp2)}
 h3{font-size:var(--portal-fs-h1);line-height:1.4;margin:var(--portal-sp3) 0 var(--portal-sp1)}
@@ -633,6 +641,7 @@ table.lt>tbody>tr.lrow.open>th{box-shadow:inset 4px 0 0 var(--portal-ai)}
 <p class="portal-area">計画と予算</p>
 <h1 class="portal-title">総合戦略の検証（第2期 令和3〜7年度）</h1>
 <p class="portal-lead">総合戦略（第2期）の取り組み40の、令和3〜7年度の施策検証の結果です。</p>
+<nav class="h-kisw" aria-label="総合戦略の期"><ul class="kisw"><li><a href="dai1ki.html">第1期（平成27〜令和2年度）</a></li><li><span aria-current="page">第2期（令和3〜7年度）</span></li></ul></nav>
 <p class="portal-asof">資料の時点：施策検証結果報告書（令和7年度）、令和8年10月。2026年12月7日時点の資料から作成</p>
 <!-- portal-shared:siblings start -->
 <nav class="portal-siblings" aria-label="計画と予算のページ"><span class="portal-lbl">このほかのページ</span><a href="https://kken78.github.io/shiga-hino-plans/">計画ライブラリ</a><span aria-current="page">総合戦略の検証</span><a href="https://kken78.github.io/hino-zaisei/">予算と決算 町の財政</a><a href="https://kken78.github.io/hino-shisan/">固定資産台帳 町の資産</a></nav>
@@ -1853,6 +1862,7 @@ function home(){var y=M.y,c={};KUB.forEach(function(k){c[k]=0;});T.forEach(funct
   h+='<div class="m-cnt">'+nz.map(function(k){var nm=D.kubun.filter(function(x){return x[0]===k;})[0][1];return '<div class="m-cb"><span class="m-ck">'+k+'</span><span class="m-cn">'+c[k]+'</span><span class="m-cl">'+esc(nm)+'</span></div>';}).join("")+'</div>';
   if(z.length)h+='<p class="m-zero">'+z.join("、")+' は 0</p>';
   h+='<p class="sub">令和7年度の報告書の一覧表の、'+YJ[y]+'の行の検証結果を数えたものです。</p>';
+  var kw=document.querySelector(".portal-page .kisw");if(kw)h+='<nav class="m-kisw" aria-label="総合戦略の期">'+kw.outerHTML+'</nav>';
   h+='<button type="button" class="m-fold" id="m-grid-b" aria-expanded="'+(M.grid?"true":"false")+'" aria-controls="m-grid">量と質の区分ごとの数を見る</button><div id="m-grid"'+(M.grid?'':' hidden')+'>'+grid()+'</div>';
   h+='<h3 class="m-h3">取り組みを探す</h3><label class="vh" for="m-q">取り組みの名前か担当部署</label><input type="search" id="m-q" placeholder="取り組みの名前か担当部署" value="'+esc(M.q)+'"><ul class="m-list" id="m-qres" aria-live="polite">'+qres()+'</ul>';
   h+='<h3 class="m-h3">基本目標から選ぶ</h3><ul class="m-list">';
