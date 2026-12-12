@@ -66,6 +66,20 @@ def ext(url, text, pdf=False):
     return f'<a href="{url}" target="_blank" rel="noopener">{text}{NTP if pdf else NT}</a>'
 
 
+# 第1期と第2期の切り替え（案。DESIGN.md には未記載。見本 2026-12-13）。第1期のページは dai1ki.html（tools/build_page1.py）
+KISW_LABEL = {1: '第1期（平成27〜令和2年度）', 2: '第2期（令和3〜7年度）'}
+KISW_HREF = {1: 'dai1ki.html', 2: 'index.html'}
+
+
+def kisw(cur):
+    return ('<nav class="h-kisw" aria-label="総合戦略の期"><ul class="kisw">' +
+            ''.join(f'<li><span aria-current="page">{KISW_LABEL[k]}</span></li>' if k == cur else f'<li><a href="{KISW_HREF[k]}">{KISW_LABEL[k]}</a></li>'
+                    for k in (1, 2)) + '</ul></nav>')
+
+
+KISW2 = kisw(2)
+
+
 def render(data, meta):
     D = data
     hk = meta['hakko']
@@ -95,7 +109,7 @@ def render(data, meta):
     ev = events(D, meta)
     t = t.replace('{{FOOT_SOURCE}}', FOOT_SOURCE).replace('{{FOOT_LICENSE}}', FOOT_LICENSE).replace('{{FOOT_DATA_LINK}}', FOOT_DATA_LINK)
     t = t.replace('{{HEADMETA}}', head_meta())
-    rep = {'R7URL': D['docs']['r7']['url'], 'PAGEURL': D['page_url'], 'NTP': NTP, 'NT': NT, 'TITLE': TITLE,
+    rep = {'KISW': KISW2, 'R7URL': D['docs']['r7']['url'], 'PAGEURL': D['page_url'], 'NTP': NTP, 'NT': NT, 'TITLE': TITLE,
            'ICHN': str(len(ich)), 'ICHTXT': ich_txt, 'TENKI': TENKI, 'REPO': REPO_URL,
            'R7HAKKO': hk['r7']['ji'], 'NENPYO': nenpyo_html(ev), 'NENPYO_TBL': nenpyo_table(ev),
            'HONPEN6': ext(pd['r6']['url'] + '#page=8', '総合戦略（令和6年3月改訂版）6ページ', True),
@@ -203,24 +217,31 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description='総合戦略の検証のページを作る')
     ap.add_argument('--town-docs', default=os.environ.get('HINO_TOWN_DOCS') or os.path.join(os.path.dirname(ROOT), 'hino-town-docs'))
     ap.add_argument('--plans', default=os.environ.get('SHIGA_HINO_PLANS') or os.path.join(os.path.dirname(ROOT), 'shiga-hino-plans'))
+    # 第1期（見本。inputs-dai1ki.lock.json。第2期と別の版なので、別のフォルダを指せる）
+    ap.add_argument('--town-docs1', default=os.environ.get('HINO_TOWN_DOCS1'))
+    ap.add_argument('--plans1', default=os.environ.get('SHIGA_HINO_PLANS1'))
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args(argv)
     try:
         inp = B.Inputs({'hino-town-docs': a.town_docs, 'shiga-hino-plans': a.plans})
         data, meta = B.build(inp)
         html = render(data, meta)
+        import build_page1
+        out1, meta1 = build_page1.build_all(a.town_docs1 or a.town_docs, a.plans1 or a.plans)
     except B.BuildError as e:
         print('止めた：' + str(e), file=sys.stderr)
         return 1
     js = '/* tools/build.py が作る。手で直さない */\nwindow.KENSHO=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     kj = json.dumps(meta['kensho'], ensure_ascii=False, indent=1) + '\n'
     out = {'index.html': html, 'data.js': js, 'kensho.json': kj}
+    out.update(out1)
+    meta['log'] += ['第1期：' + l for l in meta1['log']]
     if a.check:
         bad = [f for f, s in out.items() if not os.path.exists(os.path.join(ROOT, f)) or open(os.path.join(ROOT, f), encoding='utf-8').read() != s]
         if bad:
             print('作り直したものと違う：' + '、'.join(bad), file=sys.stderr)
             return 1
-        print('index.html・data.js・kensho.json は、材料から作り直したものと同じ')
+        print('、'.join(out) + ' は、材料から作り直したものと同じ')
         return 0
     for f, s in out.items():
         with open(os.path.join(ROOT, f), 'w', encoding='utf-8', newline='\n') as fh:
@@ -230,7 +251,7 @@ def main(argv=None):
     import collections
     c = collections.Counter(x['kind'] for x in data['diffs'])
     print(f"注のもとになる値の別：{len(data['diffs'])}（改訂の前後の値 {c['a']}、報告書に理由 {c['b']}、そのほか {c['c']}）。一覧表の行 {len(data['iall'])}")
-    print(f"書いた：index.html（{len(html.encode())} バイト）、data.js（{len(js.encode())} バイト）、kensho.json（{len(kj.encode())} バイト）")
+    print('書いた：' + '、'.join(f'{f}（{len(v.encode())} バイト）' for f, v in out.items()))
     return 0
 
 
@@ -255,6 +276,14 @@ body{margin:0;background:var(--portal-bg);color:var(--portal-ink);font-family:va
 a{color:var(--portal-ai);text-decoration:underline}
 :focus-visible{outline:2px solid #000;box-shadow:0 0 0 4px #FFD43D;outline-offset:1px}
 main{padding:0 0 var(--portal-sp3)}
+/* 第1期と第2期の切り替え（ページの頭。別のページへ移る） */
+.kisw{display:flex;flex-wrap:wrap;gap:var(--portal-sp1);margin:var(--portal-sp1) 0;padding:0;list-style:none}
+.kisw a,.kisw span{display:inline-flex;align-items:center;min-height:44px;padding:4px var(--portal-sp2);border:1px solid var(--portal-ai);border-radius:4px;font-weight:700;text-decoration:none}
+.kisw a{background:var(--portal-card);color:var(--portal-ai)}
+.kisw span[aria-current]{background:var(--portal-ai);color:var(--portal-card)}
+/* 幅768px未満では、ページの頭には出さず、初めの画面の検証結果の数の下に出す（最初の1画面に最初の数字を入れるため。ADR-9） */
+@media (max-width:767px){.portal-page .h-kisw{display:none}}
+.m-kisw .kisw{margin:var(--portal-sp2) 0 0}
 .sec{background:var(--portal-card);border:1px solid var(--portal-line);border-radius:8px;padding:var(--portal-sp3);margin:0 0 var(--portal-sp3)}
 .sec>h2{font-size:var(--portal-fs-h3);line-height:1.4;margin:0 0 var(--portal-sp2)}
 h3{font-size:var(--portal-fs-h1);line-height:1.4;margin:var(--portal-sp3) 0 var(--portal-sp1)}
@@ -395,6 +424,7 @@ table.y5{border-collapse:collapse;table-layout:fixed;width:476px}
 <p class="portal-area">計画と予算</p>
 <h1 class="portal-title">{{TITLE}}</h1>
 <p class="portal-lead">総合戦略（第2期）の取り組み40の、令和3〜7年度の施策検証の結果です。</p>
+{{KISW}}
 <p class="portal-asof">資料の時点：施策検証結果報告書（令和7年度）、{{R7HAKKO}}。{{TENKI}}時点の資料から作成</p>
 <!-- portal-shared:siblings start -->
 {{SIBLINGS}}
@@ -1941,6 +1971,7 @@ function home(){var y=M.y,c={};KUB.forEach(function(k){c[k]=0;});T.forEach(funct
   h+='<div class="m-cnt">'+nz.map(function(k){var nm=D.kubun.filter(function(x){return x[0]===k;})[0][1];return '<div class="m-cb"><span class="m-ck">'+k+'</span><span class="m-cn">'+c[k]+'</span><span class="m-cl">'+esc(nm)+'</span></div>';}).join("")+'</div>';
   if(z.length)h+='<p class="m-zero">'+z.join("、")+' は 0</p>';
   h+='<p class="sub">令和7年度の報告書の一覧表の、'+YJ[y]+'の行の検証結果を数えたものです。</p>';
+  var kw=document.querySelector(".portal-page .kisw");if(kw)h+='<nav class="m-kisw" aria-label="総合戦略の期">'+kw.outerHTML+'</nav>';
   h+='<button type="button" class="m-fold" id="m-grid-b" aria-expanded="'+(M.grid?"true":"false")+'" aria-controls="m-grid">量と質の区分ごとの数を見る</button><div id="m-grid"'+(M.grid?'':' hidden')+'>'+grid()+'</div>';
   h+='<h3 class="m-h3">取り組みを探す</h3><label class="vh" for="m-q">取り組みの名前か担当部署</label><input type="search" id="m-q" placeholder="取り組みの名前か担当部署" value="'+esc(M.q)+'"><ul class="m-list" id="m-qres" aria-live="polite">'+qres()+'</ul>';
   h+='<h3 class="m-h3">基本目標から選ぶ</h3><ul class="m-list">';

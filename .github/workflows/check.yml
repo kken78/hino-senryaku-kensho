@@ -58,8 +58,39 @@ jobs:
           repository: kken78/hino-portal
           path: hino-portal
 
+      # 第1期（見本）：inputs-dai1ki.lock.json の版を、別のフォルダに取る
+      - name: inputs-dai1ki.lock.json から第1期の材料の commit を読む
+        id: lock1
+        working-directory: hino-senryaku-kensho
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          lock = json.load(open('inputs-dai1ki.lock.json', encoding='utf-8'))
+          c = {}
+          for i in lock['inputs']:
+              c.setdefault(i['repo'], set()).add(i['commit'])
+          assert all(len(v) == 1 for v in c.values()), c
+          print('towndocs=' + c['kken78/hino-town-docs'].pop())
+          print('plans=' + c['kken78/shiga-hino-plans'].pop())
+          PY
+
+      - uses: actions/checkout@v7
+        with:
+          repository: kken78/hino-town-docs
+          ref: ${{ steps.lock1.outputs.towndocs }}
+          path: hino-town-docs-1
+
+      - uses: actions/checkout@v7
+        with:
+          repository: kken78/shiga-hino-plans
+          ref: ${{ steps.lock1.outputs.plans }}
+          path: shiga-hino-plans-1
+
       - name: 材料の検算と、index.html・data.js・kensho.json の一致（tools/build.py --check）
         working-directory: hino-senryaku-kensho
+        env:
+          HINO_TOWN_DOCS1: ${{ github.workspace }}/hino-town-docs-1
+          SHIGA_HINO_PLANS1: ${{ github.workspace }}/shiga-hino-plans-1
         run: python3 tools/build.py --check
 
       - name: 共通の部品の写しが hino-portal の正本と同じか
@@ -87,3 +118,9 @@ jobs:
           PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs
         run: python3 tools/check.py
       # 全部の画面を回す検査（tools/junkai.py）は、時間がかかる（PC とスマホで1分ほど）ので CI には入れず、画面を変えたときに手元で動かす
+
+      - name: 第1期のページの検査（tools/check_dai1ki.py。見本）
+        working-directory: hino-senryaku-kensho
+        env:
+          PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs
+        run: python3 tools/check_dai1ki.py

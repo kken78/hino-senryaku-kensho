@@ -66,6 +66,14 @@ flowchart LR
   class K here
 ```
 
+## 第1期（見本。2026-12-13。依頼者の確認の前）
+
+日野町くらし安心ひとづくり総合戦略（第1期。平成27〜令和2年度）の施策50を、令和2年度の報告書に立って6年度分を並べるページ `dai1ki.html`（データ `data-dai1ki.js`）の見本です。第2期のページとは、ページの頭の切り替え（スマホは初めの画面の検証結果の数の下）で行き来します。形は決まっていません。
+
+- 材料：`inputs-dai1ki.lock.json`（hino-town-docs の `data/struct/senryaku1-*.tsv` ほか。DOCS_SCHEMA.md 13.18）。第2期と版が違うので、別のフォルダを `HINO_TOWN_DOCS1`・`SHIGA_HINO_PLANS1`（または `--town-docs1`・`--plans1`）で指す
+- 作り方：`tools/build.py` が、第2期と一緒に作る（`tools/build_data1.py`・`tools/build_page1.py`）。検査は `python3 tools/check_dai1ki.py`
+- kensho.json には、第1期を入れていない
+
 ## 置き場所
 
 - ページ：https://kken78.github.io/hino-senryaku-kensho/ （2026-12-08 に GitHub Pages で表示されるようにした）

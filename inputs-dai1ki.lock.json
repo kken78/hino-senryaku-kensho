@@ -1,0 +1,89 @@
+{
+  "note": "第1期（平成27〜令和2年度）のページ（dai1ki.html・data-dai1ki.js）の材料。tools/build.py が読む。hino-town-docs は main の bd14e25（PR #59 のマージ。第1期の施策検証結果報告書の表 DOCS_SCHEMA.md 13.18）、shiga-hino-plans は main の 9e7cb58（PR #130 のマージ。senryaku1 の原典の台帳の行）で固定した（2026-12-13。見本）。第2期の材料（inputs.lock.json）と別の版なので、別のフォルダに置き、環境変数 HINO_TOWN_DOCS1 と SHIGA_HINO_PLANS1 で指す（無ければ第2期と同じフォルダを読む）。",
+  "inputs": [
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/struct/senryaku1-sheet.tsv",
+      "sha256": "28be544343bf948e21cb751908fa5c9c7e12cafa0e0116cc40dceb15d6274556"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/struct/senryaku1-kpi.tsv",
+      "sha256": "1fb4c90546547e7926581d233745c102644ef906fa38ac6bbcd71c1ea738108a"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/struct/senryaku1-bun.tsv",
+      "sha256": "670f20c00539731d3249f86b9e98ae37eadf85b615245953ee3e39d1785947fa"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/struct/senryaku1-tantou.tsv",
+      "sha256": "63c7ffd6636bf56d1233691747a6389e10e6f0232cadaa80684d0a599473a5ed"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/struct/senryaku1-ichiran.tsv",
+      "sha256": "26382928b035437c9eb5c9e02f3a7303798a9ccc4284e79d51ca0f3e2050d869"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/struct/senryaku1-ichiran-comment.tsv",
+      "sha256": "fc1bd99b86f1eb733b891a2465ffa0e6e78a3286271fb69aec62809805d3797c"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/struct/senryaku1-minaoshi.tsv",
+      "sha256": "27d5009b6e30f400720fc541011f06ed8ce91f5e2d06cd5cc4458413dd44c4a3"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/struct/audit/senryaku1.tsv",
+      "sha256": "5317f8cc34fe27525653c99f1d839bc47b7f36ab9df295ee5bbe5b68730203e9"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/struct/issues/hyoka-r2-senryaku-kensho.tsv",
+      "sha256": "d2795675e0c565ef51bc094cb85e74cd9c1972b5dad7a59d75d4065268e3357e"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/sources.tsv",
+      "sha256": "3545062e3714d1e9e6874c76b369828df1cb4e40610ea17d6c3aabf8e5dbd091"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/text/hyoka-h27-senryaku-kensho.txt",
+      "sha256": "e845d15a791b0374498ad9ce8a717c42b5d52c8908290dc7d9f10444493410cc"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/text/hyoka-h30-senryaku-kensho.txt",
+      "sha256": "795edc372efff2d2adbd525c1dde9067ca558f622b24d556eccba01bd8e2857b"
+    },
+    {
+      "repo": "kken78/hino-town-docs",
+      "commit": "bd14e2516819d5a8f74ea962d3280cc995c2879b",
+      "path": "data/text/hyoka-r2-senryaku-kensho.txt",
+      "sha256": "6fdb6a0e728e6b1cf10e5eac1d501420b1b117890295875e561ba31fda56395f"
+    },
+    {
+      "repo": "kken78/shiga-hino-plans",
+      "commit": "9e7cb581ae3a2dbfaeb1501186a992c9f88cea66",
+      "path": "data/sources_index.tsv",
+      "sha256": "2dc7fd80615744ab0d6880abd077742fcac0977b9e708f395aa716cc9287fbd3"
+    }
+  ]
+}
