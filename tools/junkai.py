@@ -2,8 +2,10 @@
 """全部の画面を機械で回して確かめる道具（tools/check.py より重い。画面を直したときに使う）。
 
 使い方：
-  python3 tools/junkai.py pc [幅...]      PC（既定は 1280 と 900）
-  python3 tools/junkai.py sp [幅...]      スマホ（既定は 390 と 360）
+  python3 tools/junkai.py pc [幅...] [--page index|dai1ki]      PC（既定は 1280 と 900）
+  python3 tools/junkai.py sp [幅...] [--page index|dai1ki]      スマホ（既定は 390 と 360）
+  --page を付けなければ、第2期のページ（index.html）と第1期のページ（dai1ki.html）の両方を回す。
+  年度・基準の報告書・年度の字・施策の数は、ページのデータ（window.KENSHO）から取る。
   結果は shots/junkai-<pc|sp>.json に書き、見つかったものを種類ごとに表示する。見つかったものが無ければ終了コード 0。
 
 回すもの：
@@ -23,7 +25,8 @@ import sys
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'file://' + os.path.join(ROOT, 'index.html')
+PAGES = {'index': 'file://' + os.path.join(ROOT, 'index.html'), 'dai1ki': 'file://' + os.path.join(ROOT, 'dai1ki.html')}
+URL = PAGES['index']
 
 PROBE = r'''([root, mobile]) => {
  const R = root ? document.querySelector(root) : document.body, out = [], W = document.documentElement.clientWidth;
@@ -147,7 +150,7 @@ CHART = r'''([root, touch]) => { const out = []; let n = 0; const W = document.d
     if (!tip.hidden) out.push(['成果指標の図（スマホ）', name.slice(0, 15) + ' ' + y + ' 吹き出しが出ている']);
     if (!l.classList.contains('on') || [...v.querySelectorAll('.hl.on')].length !== 1) out.push(['成果指標の図（スマホ）', name.slice(0, 15) + ' ' + y + ' 縦の線']);
     const bold = [...tb.querySelectorAll('tbody tr')].filter(r => getComputedStyle(r.querySelector('th')).fontWeight === '700' && getComputedStyle(r.querySelector('td')).fontWeight === '700').map(r => r.querySelector('th').textContent.trim());
-    const yj = '令和' + y.slice(1) + '年度';
+    const yj = (window.KENSHO.yj || {})[y] || '令和' + y.slice(1) + '年度';
     if (bold.length !== 1 || bold[0] !== yj) out.push(['成果指標の図（スマホ）', name.slice(0, 15) + ' ' + y + ' 太字の行 ' + bold.join(',')]);
     return; }
    if (tip.hidden) { out.push(['成果指標の図の吹き出し', name.slice(0, 15) + ' ' + y + ' 出ない']); return; }
@@ -187,10 +190,15 @@ DOTS = r'''(y) => { const out = [], z = window.__zu, W = document.documentElemen
  return [n, out]; }'''
 
 # 取り組みを選んで再生：各年度で、選んだ丸の位置・道すじの点の数・右の欄の年度・年度のボタン。終わったら5年分
-PLAYSEL = r'''async ([id, zoom, cell]) => { const z = window.__zu, F = z.F, out = [], YS = ['r3', 'r4', 'r5', 'r6', 'r7'], yj = y => '令和' + y.slice(1) + '年度';
+PLAYSEL = r'''async ([id, zoom, cell]) => { const z = window.__zu, F = z.F, out = [], D = window.KENSHO, YS = D.years, BASE = D.base || YS[YS.length - 1], YJ = D.yj || Object.fromEntries(YS.map(y => [y, '令和' + y.slice(1) + '年度'])), yj = y => YJ[y];
+ /* 年度の字（「令和3〜5年度」「平成30年度〜令和元年度」「平成27年度」）を年度の印にする */
+ const yjOf = {}; YS.forEach(y => { yjOf[YJ[y]] = y; });
+ const parse = (txt, add) => { for (const m of txt.matchAll(/(平成|令和)(\d+|元)(?:年度)?(?:〜(?:(平成|令和)?(\d+|元)))?年度/g)) {
+   const a = yjOf[m[1] + m[2] + '年度']; if (!a) continue; const b = m[4] ? yjOf[(m[3] || m[1]) + m[4] + '年度'] : a; if (!b) continue;
+   for (let i = YS.indexOf(a); i <= YS.indexOf(b); i++) add(YS[i]); } };
  z.setZoom(zoom, false); z.setCell(cell ? [cell[0], cell[1]] : null); window.__zuShow(id); F.spd = 0.02;
  const t = window.KENSHO.torikumi.find(x => x.id === id); let steps = 0;
- const snap = y => { const end = y === 'end', yy = end ? 'r7' : y, k = YS.indexOf(yy), p = t.pos[yy];
+ const snap = y => { const end = y === 'end', yy = end ? BASE : y, k = YS.indexOf(yy), p = t.pos[yy];
   const c = document.querySelector('#fig .hcur'), h = document.querySelector('#fig .hist');
   if (!c || !h) { out.push(['選んだ取り組みの再生', id + ' ' + y + ' 丸か線が無い']); return; }
   if (Math.abs(+c.getAttribute('cx') - z.sx(p.x)) > 0.01 || Math.abs(+c.getAttribute('cy') - z.sy(p.q)) > 0.01) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 丸の位置']);
@@ -202,7 +210,7 @@ PLAYSEL = r'''async ([id, zoom, cell]) => { const z = window.__zu, F = z.F, out 
   if (!b || b.dataset.y !== yy) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 年度のボタン']);
   if (!tr || tr.textContent.indexOf(yj(yy)) !== 0) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 右の欄の年度 ' + (tr && tr.textContent)]);
   const labs = [...document.querySelectorAll('#fig .laby,#fig .labc')].map(e => e.textContent).join(' '), ly = new Set();
-  for (const m of labs.matchAll(/令和(\d)(?:〜(\d))?年度/g)) { for (let v = +m[1]; v <= +(m[2] || m[1]); v++) ly.add('r' + v); }
+  parse(labs, v => ly.add(v));
   if (!zoom && (ly.size !== k + 1 || YS.slice(0, k + 1).some(v => !ly.has(v)))) out.push(['選んだ取り組みの再生', id + ' ' + y + ' 年度の字 ' + labs]);
   if (end && (F.pl || F.play)) out.push(['選んだ取り組みの再生', id + ' 終わっても再生の状態が残る']);
   const lg = document.getElementById('zleg-k'), lgs = !!lg && getComputedStyle(lg).display !== 'none' && lg.getClientRects().length > 0;
@@ -210,13 +218,13 @@ PLAYSEL = r'''async ([id, zoom, cell]) => { const z = window.__zu, F = z.F, out 
   steps++; };
  await new Promise(done => { z.onStep = y => { snap(y); if (y === 'end') done(); }; z.play(); setTimeout(done, 20000); });
  z.onStep = null; F.spd = 1;
- if (steps !== 6) out.push(['選んだ取り組みの再生', id + ' 年度の数 ' + steps]);
+ if (steps !== YS.length + 1) out.push(['選んだ取り組みの再生', id + ' 年度の数 ' + steps]);
  /* 途中で年度を押すと止まる */
- F.spd = 0.3; z.play(); await new Promise(r => setTimeout(r, 400)); document.querySelector('#zyears button[data-y="r4"]').click();
+ F.spd = 0.3; z.play(); await new Promise(r => setTimeout(r, 400)); document.querySelector('#zyears button[data-y="' + YS[1] + '"]').click();
  await new Promise(r => setTimeout(r, 900));
- if (F.year !== 'r4' || F.pl || F.play) out.push(['選んだ取り組みの再生', id + ' 途中で年度を押しても止まらない ' + F.year]);
- if (document.querySelector('#fig .hist') && +document.querySelector('#fig .hist').dataset.n !== 5) out.push(['選んだ取り組みの再生', id + ' 止めたあと5年分が出ない']);
- F.spd = 1; z.setCell(null); z.setZoom(false, false); F.sel = null; z.setYear('r7', false);
+ if (F.year !== YS[1] || F.pl || F.play) out.push(['選んだ取り組みの再生', id + ' 途中で年度を押しても止まらない ' + F.year]);
+ if (document.querySelector('#fig .hist') && +document.querySelector('#fig .hist').dataset.n !== YS.length) out.push(['選んだ取り組みの再生', id + ' 止めたあと全部の年度が出ない']);
+ F.spd = 1; z.setCell(null); z.setZoom(false, false); F.sel = null; z.setYear(BASE, false);
  return out; }'''
 
 # 取り組みを選んだときの字（年度の字と番号）が、たがいに重ならないか
@@ -228,7 +236,7 @@ LABELS = r'''(zoom) => { const z = window.__zu, out = [], bad = []; z.setZoom(zo
    const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
    if (w > 1 && h > 1) { hit = true; out.push(['年度の字の重なり', t.id + ' ' + L[i][0] + ' ／ ' + L[j][0]]); } }
   if (hit) bad.push(t.id); });
- z.F.sel = null; z.setZoom(false, false); z.setYear('r7', false); return [bad, out]; }'''
+ z.F.sel = null; z.setZoom(false, false); z.setYear(window.KENSHO.base || window.KENSHO.years[window.KENSHO.years.length - 1], false); return [bad, out]; }'''
 
 TIPS = r'''(root) => { const R = document.querySelector(root) || document.body, out = []; let n = 0;
  const W = document.documentElement.clientWidth;
@@ -258,6 +266,7 @@ class Run:
 
 
 def page(br, w, errs):
+    """URL（いま回しているページ）を開く"""
     ctx = br.new_context(viewport={'width': w, 'height': 900})
     pg = ctx.new_page()
     pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -273,7 +282,9 @@ def run_pc(br, w, R):
     ctx, pg = page(br, w, errs)
     ids = pg.evaluate('window.KENSHO.torikumi.map(t=>t.id)')
     # まとめの図：区分のますを全部押し、領域を確かめる（全体と拡大、全部の年度。選んだまま年度を替えたときも）
-    ys = ('r3', 'r4', 'r5', 'r6', 'r7')
+    ys = tuple(pg.evaluate('window.KENSHO.years'))
+    base = pg.evaluate('window.KENSHO.base || window.KENSHO.years[window.KENSHO.years.length - 1]')   # 第2期の data.js には base が無い
+
     def region(where, anim=False):
         for k, v in pg.evaluate(REGION, anim):
             R.found.append((k, where, v))
@@ -301,8 +312,8 @@ def run_pc(br, w, R):
                 region(f'{w} {zn} {y} {rq} 外した')
     pg.evaluate('window.__zu.setZoom(false,false)')
     # 再生と拡大の動きの途中も、四角が崩れないか（量S・質B を選んで）
-    pg.evaluate('window.__zu.setYear("r7",false)')
-    pg.click('#zsel .zg-b[data-r="S"][data-q="B"]')
+    pg.evaluate(f'window.__zu.setYear("{base}",false)')
+    pg.click('#zsel .zg-b[data-r="S"][data-q="B"]' if pg.query_selector('#zsel .zg-b[data-r="S"][data-q="B"]') else '#zsel .zg-b')
     pg.click('#zplay')
     for i in range(16):
         pg.wait_for_timeout(150)
@@ -327,7 +338,7 @@ def run_pc(br, w, R):
         for k2, v2 in pg.evaluate(PLAYSEL, [k, False, None]):
             R.found.append((k2, f'{w}', v2))
         R.clicks += 2
-    for k, zoom, cell in (('1-3', False, 'SB'), ('1-3', True, None), ('2-1', True, 'SB'), ('4-12', False, 'AA')):
+    for k, zoom, cell in ((ids[2], False, 'SB'), (ids[2], True, None), (ids[len(ids) // 2], True, 'SB'), (ids[-1], False, 'AA')):
         for k2, v2 in pg.evaluate(PLAYSEL, [k, zoom, cell]):
             R.found.append((k2, f'{w} 拡大{zoom} ます{cell}', v2))
         R.clicks += 3
@@ -335,7 +346,7 @@ def run_pc(br, w, R):
         bad, out = pg.evaluate(LABELS, zoom)
         for k2, v2 in out:
             R.found.append((k2, f'{w} {"拡大" if zoom else "全体"}', v2))
-        R.clicks += 40
+        R.clicks += len(ids)
     # まとめの図：年度ごとに、丸を全部
     for y in ys:
         pg.evaluate(f'window.__zu.setYear("{y}",false)')
@@ -367,13 +378,13 @@ def run_pc(br, w, R):
             R.found.append((k2, f'{w} 取り組み {k}', v2))
         pg.click(f'#st-{k}-nen')
         R.clicks += 1
-        for y in ('r3', 'r4', 'r5', 'r6', 'r7'):
+        for y in ys:
             pg.click(f'#p-{k} .nen-yh[data-y="{y}"]')
             n = pg.evaluate(f'(()=>{{const d=[...document.querySelectorAll("#p-{k} details")];d.forEach(x=>x.open=true);const b=[...document.querySelectorAll("#p-{k} .nb button.more")];b.forEach(x=>x.click());return d.length+b.length}})()')
             R.clicks += n + 1
             pg.wait_for_timeout(30)
             R.probe(pg, f'{w} 取り組み {k} 年度ごとの検証 {y}', f'#pr-{k}')
-        pg.click(f'#p-{k} .nb-yseg .nen-y[data-y="r7"]')
+        pg.click(f'#p-{k} .nb-yseg .nen-y[data-y="{base}"]')
         R.clicks += 1
         pg.evaluate(f'document.querySelector("#t-{k} .tbtn").click()')
     R.probe(pg, f'{w} 取り組みの一覧', '#tp-torikumi')
@@ -393,7 +404,8 @@ def run_sp(br, w, R):
     errs = []
     ctx, pg = page(br, w, errs)
     ids = pg.evaluate('window.KENSHO.torikumi.map(t=>t.id)')
-    ys = ('r3', 'r4', 'r5', 'r6', 'r7')
+    ys = tuple(pg.evaluate('window.KENSHO.years'))
+    base = pg.evaluate('window.KENSHO.base || window.KENSHO.years[window.KENSHO.years.length - 1]')   # 第2期の data.js には base が無い
     for y in ys:
         pg.goto(URL + f'#m=home&y={y}')
         pg.wait_for_timeout(150)
@@ -413,8 +425,8 @@ def run_sp(br, w, R):
             pg.evaluate(f'document.querySelectorAll(".m-gc")[{i}].click()')
             if pg.evaluate('document.querySelectorAll("#m-grid td.on, #m-grid th.on").length'):
                 R.found.append(('区分の印', f'{w} {y} ます{i}', 'もう一度押しても外れない'))
-    for k in ('1', '2', '3', '4'):
-        pg.goto(URL + f'#m=k&k={k}&y=r7')
+    for k in sorted(pg.evaluate('Object.keys(window.KENSHO.kihon)')):
+        pg.goto(URL + f'#m=k&k={k}&y={base}')
         pg.wait_for_timeout(120)
         R.probe(pg, f'{w} 基本目標{k}', '#m-app', True)
     for k in ids:
@@ -427,7 +439,7 @@ def run_sp(br, w, R):
             R.clicks += n
             pg.wait_for_timeout(40)
             R.probe(pg, f'{w} 取り組み {k} {y}', '#m-app', True)
-            if y == 'r7':
+            if y == base:
                 n, out = pg.evaluate(CHART, ['#m-app', True])
                 R.clicks += n
                 R.charts = getattr(R, 'charts', 0) + n
@@ -450,14 +462,25 @@ def run_sp(br, w, R):
 
 
 def main():
-    kind = sys.argv[1] if len(sys.argv) > 1 else 'pc'
-    ws = [int(x) for x in sys.argv[2:]] or ([1280, 900] if kind == 'pc' else [390, 360])
+    global URL
+    args = sys.argv[1:]
+    pages = list(PAGES)
+    if '--page' in args:
+        i = args.index('--page')
+        pages = [args[i + 1]]
+        del args[i:i + 2]
+    kind = args[0] if args else 'pc'
+    ws = [int(x) for x in args[1:]] or ([1280, 900] if kind == 'pc' else [390, 360])
     R = Run()
     chrome = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=chrome) if chrome else p.chromium.launch()
-        for w in ws:
-            (run_pc if kind == 'pc' else run_sp)(br, w, R)
+        for pgname in pages:
+            URL = PAGES[pgname]
+            n0 = len(R.found)
+            for w in ws:
+                (run_pc if kind == 'pc' else run_sp)(br, w, R)
+            R.found[n0:] = [(k, f'{pgname} {where}', v) for k, where, v in R.found[n0:]]
         br.close()
     by = collections.defaultdict(list)
     for k, where, v in R.found:
@@ -465,7 +488,7 @@ def main():
     os.makedirs(os.path.join(ROOT, 'shots'), exist_ok=True)
     json.dump({'screens': R.screens, 'clicks': R.clicks, 'found': {k: v for k, v in by.items()}},
               open(os.path.join(ROOT, 'shots', f'junkai-{kind}.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f'{kind} {ws}：画面 {R.screens}、押した所 {R.clicks}、成果指標の図の年度 {getattr(R, "charts", 0)}、見つかったもの {len(R.found)}')
+    print(f'{kind} {ws} {"・".join(pages)}：画面 {R.screens}、押した所 {R.clicks}、成果指標の図の年度 {getattr(R, "charts", 0)}、見つかったもの {len(R.found)}')
     for k, v in by.items():
         uniq = collections.Counter(x[1] for x in v)
         print(f'  {k} {len(v)}件（字の種類 {len(uniq)}）')

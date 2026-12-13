@@ -66,6 +66,15 @@ flowchart LR
   class K here
 ```
 
+## 第1期（平成27〜令和2年度）のページ
+
+日野町くらし安心ひとづくり総合戦略（第1期。平成27〜令和2年度）の施策50について、施策検証結果報告書6冊の点・検証結果・成果指標・内部検証の文を、令和2年度の報告書に立って並べるページ `dai1ki.html`（データ `data-dai1ki.js`）です。第2期のページと同じ考え方・同じ部品で作り、ページの頭の切り替え（スマホは初めの画面の検証結果の数の下）で行き来します。決まりは DESIGN.md ADR-19。
+
+- 材料：`inputs-dai1ki.lock.json`（hino-town-docs の `data/struct/senryaku1-*.tsv` と検収の台帳ほか。DOCS_SCHEMA.md 13.17・13.18。shiga-hino-plans の第1期の本編の原典の文字）。第2期と版が違うので、別のフォルダを `HINO_TOWN_DOCS1`・`SHIGA_HINO_PLANS1`（または `--town-docs1`・`--plans1`）で指す
+- 作り方：`tools/build.py` が、第2期と一緒に作る（`tools/build_data1.py`・`tools/build_page1.py`）。検査は `python3 tools/check_dai1ki.py`（行の数の検算を含む）
+- 第2期との違い：語は報告書の字に合わせて「施策」。総合戦略の版の値と改訂の節は無く、代わりに施策内容、一覧表の検証委員からのコメント、平成28年度の報告書のシートの下の枠と「（KPIの見直し内容）」を出す。数でない達成率には注を付ける
+- kensho.json には、第1期を入れていない
+
 ## 置き場所
 
 - ページ：https://kken78.github.io/hino-senryaku-kensho/ （2026-12-08 に GitHub Pages で表示されるようにした）
@@ -95,14 +104,17 @@ flowchart LR
 | ファイル | 中身 |
 |---|---|
 | index.html・data.js | ページとデータ。`tools/build.py` が作る。直接編集しない |
+| dai1ki.html・data-dai1ki.js | 第1期のページとデータ。`tools/build.py` が作る。直接編集しない |
 | kensho.json | 報告書の値を取り組みごとにまとめた JSON（下の「データを使うとき」）。`tools/build.py` が作る。直接編集しない |
 | tools/build.py・tools/build_data.py | 材料を検算し、index.html・data.js・kensho.json を作る（標準ライブラリだけ） |
+| tools/build_data1.py・tools/build_page1.py | 第1期の材料を検算し、dai1ki.html・data-dai1ki.js を作る（tools/build.py から呼ぶ） |
+| tools/check_dai1ki.py | 第1期のページの検査（行の数の検算、hino-portal の共通の検査、実ブラウザでの検査） |
 | tools/check.py | 検査（hino-portal の共通の検査、kensho.json と hino-town-docs の表の照らし合わせ、実ブラウザでの検査） |
-| tools/junkai.py | 全部の画面（2026-12-11 に動かした数で PC 782、スマホ 504）を回し、はみ出し・重なり・小さい字・空の箱・字の決まりなどを確かめる |
+| tools/junkai.py | 第1期と第2期の全部の画面（2026-12-11 に動かした数で PC 782、スマホ 504）を回し、はみ出し・重なり・小さい字・空の箱・字の決まりなどを確かめる |
 | tools/kakunin.py | 形の違う取り組みを選び、PC とスマホを並べた画像を shots/kakunin/ に作る |
 | tools/mihon.py | PC とスマホを同じ場面で並べた見比べの画像を shots/mihon/ に作る |
 | tools/portal/ | hino-portal の shared/ の写し（shell.css・header.html・siblings-plan.html・footer.html） |
-| inputs.lock.json | 材料の版（リポジトリ・commit・パス・sha256） |
+| inputs.lock.json・inputs-dai1ki.lock.json | 材料の版（リポジトリ・commit・パス・sha256）。第2期と第1期 |
 | updates.tsv | ポータルのトップの「更新情報」に出す行（hino-portal DESIGN.md 2.6） |
 | .github/workflows/check.yml | 検算・生成物の一致・検査 |
 
@@ -124,6 +136,7 @@ flowchart LR
 ## 更新のしかた
 
 - 材料が変わったとき：hino-town-docs・shiga-hino-plans を新しい commit にし、`inputs.lock.json` の commit と sha256 を書き換え、`python3 tools/build.py` を実行する。`inputs.lock.json` と index.html・data.js・kensho.json は同じコミットで直す。データを転記した日（`tools/build.py` の `TENKI`）も直す。
+- 第1期の材料が変わったとき：hino-town-docs・shiga-hino-plans の新しい commit を別のフォルダに置き、`inputs-dai1ki.lock.json` の commit と sha256 を書き換え、`HINO_TOWN_DOCS1`・`SHIGA_HINO_PLANS1` を指して `python3 tools/build.py` と `python3 tools/check_dai1ki.py` を実行する。`inputs-dai1ki.lock.json` と dai1ki.html・data-dai1ki.js は同じコミットで直す。データを転記した日（`tools/build_page1.py` の `TENKI1`）も直す。build は、検収の台帳で ✓ でない行があると止まる。
 - 次の年度の報告書が出たとき：hino-town-docs で取り込み・検収が済んでから、`tools/build_data.py` の年度（`YEARS`）と期待する件数（`EXPECT`）、対応の表の列を改める。基準にする報告書を変えるときは、先に DESIGN.md の ADR-2 を改める。
 - 共通の部品：hino-portal の shared/ が変わったら、tools/portal/ に写し直して作り直す。
 - 見る人に関わる更新の PR では、updates.tsv の先頭に、date を空にして「〜を追加しました。」の形の行を足す。
@@ -162,7 +175,7 @@ data.js と kensho.json の構造を利用する場合は、「hino-senryaku-ken
 
 ## 公開の前に決めること
 
-ページは 2026-12-08 に GitHub Pages で表示されるようにし、同じ日に日野町データポータルのトップにカードを足した。ページの題と検索エンジンへの扱いは 2026-12-12 に決めた。残っているのは、成果指標の対応の表（確認と置き場所）だけ。
+ページは 2026-12-08 に GitHub Pages で表示されるようにし、同じ日に日野町データポータルのトップにカードを足した。ページの題と検索エンジンへの扱いは 2026-12-12 に決めた。残っているのは、成果指標の対応の表（確認と置き場所）と、第1期のページの案の2つ（下の表）。
 
 | 決めること | いまの形 | 手本の hino-shisan |
 |---|---|---|
@@ -170,6 +183,7 @@ data.js と kensho.json の構造を利用する場合は、「hino-senryaku-ken
 | ページの題 | 決めた（2026-12-12）。「総合戦略の検証（第2期 令和3〜7年度）」（DESIGN.md ADR-1） | 「固定資産台帳 町の資産」（分野・題・`<title>` の形は hino-portal DESIGN.md 2.2） |
 | 成果指標の対応の表 | `data/shihyo-taio.tsv`・`data/shihyo-keikaku.tsv` は作成者が確認する前の下書き。置き場所も未定 | （当たるものは無い） |
 | ポータルへの載せ方 | 載せた（2026-12-08。hino-portal のトップのカード、`shared/siblings-plan.html`、README の表、`updates-sites.tsv`） | hino-portal の PR でカードと一覧に足し、写している各リポジトリを同じ日に写し直した |
+| 第1期のページ | 2026-12-13 に足した（DESIGN.md ADR-19）。第1期の報告書の時期のうち原典の文字の無い3冊（表紙の画像を2人が読んだ字）を使うことと、第1期にだけある担当部署の名前の並びは、依頼者の確認の前 | （当たるものは無い） |
 | 検索エンジンへの扱い | 決めた（2026-12-12）。`<meta name="robots" content="noindex">` を付けない（`tools/build.py` の `NOINDEX = False`。2026-12-08〜12 は付けていた） | noindex は付けていない |
 
 公開のときに直す所は `tools/build.py` の頭の「公開のときに直す所」の5つ（`PAGE_URL`・`NOINDEX`・`FOOT_SOURCE`・`FOOT_LICENSE`・`FOOT_DATA_LINK`）。5つとも入れてある（`NOINDEX` は 2026-12-12 に `False` にした）。直したら `python3 tools/build.py` で作り直す。

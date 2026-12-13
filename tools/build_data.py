@@ -85,8 +85,8 @@ def read_tsv_text(text, name, comment=False):
 class Inputs:
     """inputs.lock.json の材料を読み、sha256 を確かめる"""
 
-    def __init__(self, src):
-        self.lock = json.load(open(os.path.join(ROOT, 'inputs.lock.json'), encoding='utf-8'))
+    def __init__(self, src, lock='inputs.lock.json'):
+        self.lock = json.load(open(os.path.join(ROOT, lock), encoding='utf-8'))
         self.src = src
         self.text = {}
         bad = []
