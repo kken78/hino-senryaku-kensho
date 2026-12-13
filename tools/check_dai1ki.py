@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""第1期のページ dai1ki.html の検査（見本。2026-12-13）。
+"""第1期のページ dai1ki.html の検査（DESIGN.md ADR-19）。
 
 使い方：python3 tools/check_dai1ki.py [--no-browser]
 
 行うこと：
+  0. 行の数の検算：hino-town-docs の検収の台帳（inputs-dai1ki.lock.json の版。sha256 を確かめる）の表ごとの行の数が、表の行の数と、
+     data-dai1ki.js の kazu（画面に出す行と、出さない行の訳ごとの数）の和と同じ。画面に出す行の数を data から数え直して、kazu と同じ。
+     合わなければ終了コード 1（hino-town-docs は HINO_TOWN_DOCS1、無ければ HINO_TOWN_DOCS、無ければ同じフォルダの hino-town-docs）
   1. hino-portal の shared/check.py --fonts --hyoki dai1ki.html と shared/check_mobile.mjs dai1ki.html
   2. Python の Playwright で、幅 1280・900・390px で開き、次を確かめる
      - コンソールのエラー 0、外への通信 0、横のはみ出し 0、見えている字の大きさが 14px 以上
-     - 図の丸の位置と件数が、data-dai1ki.js の令和2年度の報告書の一覧表の各年度の行と同じ（全年度）
-     - 50の施策を開き、成果指標と年度ごとの検証（全年度）を出しても、上の決まりが守られる。成果指標の表の「注」の数が data と同じ
-     - スマホの3段：初めの画面（全年度）、基本目標1〜4、施策50の全年度（文の段と成果指標の箱を全部開く）、位置づけと年表
+     - 図の丸の位置と件数が、data-dai1ki.js の基準の報告書の一覧表の各年度の行と同じ（全年度）
+     - 全部の施策を開き、成果指標と年度ごとの検証（全年度）を出しても、上の決まりが守られる。成果指標の表の「注」の数が data と同じ
+     - スマホの3段：初めの画面（全年度）、基本目標の全部、施策の全部の全年度（文の段と成果指標の箱を全部開く）、位置づけと年表
      - 見えている字に「→」「▲」「▼」「違い」「値が違う」「合わない」が無い（原典の文の項目と引用を除く）。作る側の言葉が無い
 第2期の index.html の検査は tools/check.py（変えていない）。
 """
@@ -30,6 +33,62 @@ def ok(c, m):
     if not c:
         FAIL.append(m)
     return c
+
+
+def load_data():
+    s = open(os.path.join(ROOT, 'data-dai1ki.js'), encoding='utf-8').read()
+    return json.loads(s[s.index('=') + 1:].strip().rstrip(';'))
+
+
+def kensan():
+    import csv
+    import collections
+    import hashlib
+    lock = json.load(open(os.path.join(ROOT, 'inputs-dai1ki.lock.json'), encoding='utf-8'))
+    td = os.environ.get('HINO_TOWN_DOCS1') or os.environ.get('HINO_TOWN_DOCS') or os.path.join(os.path.dirname(ROOT), 'hino-town-docs')
+    rows = {}
+    for i in lock['inputs']:
+        if not i['repo'].endswith('hino-town-docs') or not i['path'].startswith('data/struct/'):
+            continue
+        f = os.path.join(td, i['path'])
+        if not os.path.exists(f):
+            ok(False, f'行の数の検算：{f} が無い')
+            continue
+        b = open(f, 'rb').read()
+        if not ok(hashlib.sha256(b).hexdigest() == i['sha256'], f'行の数の検算：{i["path"]} の sha256 が inputs-dai1ki.lock.json と違う'):
+            continue
+        if i['path'].endswith('.tsv'):
+            rows[i['path']] = list(csv.DictReader(b.decode('utf-8').splitlines(), delimiter='\t', quoting=csv.QUOTE_NONE))
+    au = rows.get('data/struct/audit/senryaku1.tsv')
+    if au is None:
+        ok(False, '行の数の検算：検収の台帳を読めない')
+        return
+    led = collections.Counter(r['table'] for r in au)
+    ok(all(r['checked'] == '✓' for r in au), f'行の数の検算：台帳で ✓ でない行 {sum(1 for r in au if r["checked"] != "✓")}')
+    D = load_data()
+    base, T = D['base'], D['torikumi']
+    recount = {
+        'senryaku1-sheet': sum(len(t['page'][y]) for t in T for y in D['years']),
+        'senryaku1-bun': sum(len(v) for t in T for y in D['years'] for v in t['bun'][y].values()) + sum(len(t['naiyo']) for t in T),
+        'senryaku1-tantou': sum(len(t['tantou']) for t in T),
+        'senryaku1-ichiran': sum(len(t['pos']) for t in T),
+        'senryaku1-ichiran-comment': sum(len(v) for t in T for v in t['icom'].values()),
+        'senryaku1-kpi': sum(len(s['rows']) + (1 if s['kijun'] else 0) + sum(1 for y in s['byrep'] if y != base) for t in T for s in t['shihyo']),
+        'senryaku1-minaoshi': sum(len(s['mi']['rows']) + 1 for t in T for s in t['shihyo'] if 'mi' in s),
+    }
+    out = []
+    for t, n in sorted(led.items()):
+        k = D['kazu'].get(t)
+        if not ok(k is not None, f'行の数の検算：{t} が data の kazu に無い'):
+            continue
+        tbl = len(rows.get(f'data/struct/{t}.tsv', []))
+        ok(tbl == n, f'行の数の検算：{t} の表の行 {tbl} と台帳の行 {n}')
+        ok(k['daicho'] == n, f'行の数の検算：{t} の data の台帳の行 {k["daicho"]} と台帳の行 {n}')
+        ok(k['page'] + sum(k['dasanai'].values()) == n, f'行の数の検算：{t} の画面に出す行と出さない行の和 {k["page"] + sum(k["dasanai"].values())} と台帳の行 {n}')
+        ok(recount[t] == k['page'], f'行の数の検算：{t} の画面に出す行を data から数え直すと {recount[t]}（kazu は {k["page"]}）')
+        out.append(f'{t[10:]} 台帳 {n}・画面 {recount[t]}')
+    ok(set(led) == set(D['kazu']), f'行の数の検算：台帳の表 {sorted(led)} と data の kazu の表 {sorted(D["kazu"])}')
+    print('[0] 行の数の検算：' + '、'.join(out))
 
 
 def static():
@@ -67,9 +126,8 @@ def visible_text_check(pg, label):
 
 def browser():
     from playwright.sync_api import sync_playwright
-    D = None
-    s = open(os.path.join(ROOT, 'data-dai1ki.js'), encoding='utf-8').read()
-    D = json.loads(s[s.index('=') + 1:].strip().rstrip(';'))
+    D = load_data()
+    NT = len(D['torikumi'])
     out = {}
     with sync_playwright() as p:
         exe = '/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None
@@ -97,7 +155,7 @@ def browser():
                     pg.click(f'#zyears button[data-y="{y}"]')
                     pg.wait_for_timeout(800)
                     got = pg.evaluate('()=>[...document.querySelectorAll("#fig g.pt")].map(g=>g.getAttribute("data-ids").split(" ").length).reduce((a,b)=>a+b,0)')
-                    ok(got == 50, f'{w}px 図 {y}：丸の件数の和 {got}')
+                    ok(got == NT, f'{w}px 図 {y}：丸の件数の和 {got}')
                     pos = pg.evaluate('y=>{const Z=window.__zu;return [...document.querySelectorAll("#fig g.pt")].map(g=>{const c=g.querySelector("circle.dot");return [g.getAttribute("data-ids"),+c.getAttribute("cx"),+c.getAttribute("cy")];}).concat([[Z.sx(0),Z.sy(0)]]);}', y)
                     o = pos.pop()
                     for ids, cx, cy in pos:
@@ -123,7 +181,7 @@ def browser():
                 pg.evaluate("document.querySelectorAll('#tp-ichi details').forEach(d=>d.open=true);document.getElementById('chu').open=true")
                 basic('位置づけと年表・注の一覧')
             else:
-                hs = [f'#m=home&y={y}' for y in D['years']] + [f'#m=k&k={k}&y=r2' for k in sorted(D['kihon'])] + ['#m=ichi']
+                hs = [f'#m=home&y={y}' for y in D['years']] + [f'#m=k&k={k}&y={D["base"]}' for k in sorted(D['kihon'])] + ['#m=ichi']
                 hs += [f'#m=t&id={t["id"]}&y={y}' for t in D['torikumi'] for y in D['years']]
                 for h in hs:
                     pg.goto('about:blank')
@@ -147,6 +205,10 @@ def browser():
 
 
 def main():
+    kensan()
+    if FAIL:
+        print('行の数の検算で止めた：\n  ' + '\n  '.join(FAIL[:40]))
+        return 1
     static()
     if '--no-browser' not in sys.argv:
         browser()

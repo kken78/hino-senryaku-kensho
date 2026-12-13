@@ -58,7 +58,7 @@ jobs:
           repository: kken78/hino-portal
           path: hino-portal
 
-      # 第1期（見本）：inputs-dai1ki.lock.json の版を、別のフォルダに取る
+      # 第1期（DESIGN.md ADR-19）：inputs-dai1ki.lock.json の版を、別のフォルダに取る
       - name: inputs-dai1ki.lock.json から第1期の材料の commit を読む
         id: lock1
         working-directory: hino-senryaku-kensho
@@ -119,8 +119,9 @@ jobs:
         run: python3 tools/check.py
       # 全部の画面を回す検査（tools/junkai.py）は、時間がかかる（PC とスマホで1分ほど）ので CI には入れず、画面を変えたときに手元で動かす
 
-      - name: 第1期のページの検査（tools/check_dai1ki.py。見本）
+      - name: 第1期のページの検査（tools/check_dai1ki.py。行の数の検算を含む）
         working-directory: hino-senryaku-kensho
         env:
           PLAYWRIGHT_MODULE: /tmp/pw/node_modules/playwright/index.mjs
+          HINO_TOWN_DOCS1: ${{ github.workspace }}/hino-town-docs-1
         run: python3 tools/check_dai1ki.py
