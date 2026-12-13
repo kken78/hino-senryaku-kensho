@@ -880,6 +880,11 @@ function yrs(ys){var ix=ys.map(function(y){return YS.indexOf(y);}).sort(function
     var a=YS[ix[i]],b=YS[ix[j]];
     out.push(i===j?YJ[a]:era(a)===era(b)?era(a)+nn(a)+"〜"+nn(b)+"年度":YJ[a]+"〜"+YJ[b]);i=j+1;}
   return out.join("、");}
+/* 担当部署：報告書のシートの欄の字。同じ名前が2つ以上の欄にあるときは1回にまとめ、欄の順に並べる（DESIGN.md ADR-19） */
+function tanU(a){var o=[];a.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});return o;}
+function tanJ(a){return tanU(a).map(esc).join("、");}
+function tanDup(t){return tanU(t.tantou).length<t.tantou.length;}
+var TANDUP="報告書のシートでは、同じ課の名前が2つ以上の欄に書かれています。このページでは、同じ名前を1回にまとめています。";
 /* 項目の字。読めない字「〓」と、字を確かめている途中の項目に、そのことを添える */
 var GETA="（「〓」は、もとの資料の画像で読み取れなかった字です）";
 /* 数でない達成率の字（「-」「#DIV/0!」など）：字のまま出し、その報告書にこの字で書かれていることを注にする */
@@ -1068,7 +1073,7 @@ function spDraw(root,cur){
   root.setAttribute("data-w",w);}
 
 function rowHtml(t){
-  var o=!!open[t.id], h='<tr class="lrow'+(o?' open':'')+'" id="t-'+t.id+'"><th scope="row"><button type="button" class="tbtn" aria-expanded="'+o+'" aria-controls="p-'+t.id+'"><span class="tno">'+esc(t.id)+'</span><span class="tnm">'+esc(t.name)+'</span></button><span class="ltan">'+t.tantou.map(esc).join("、")+'</span></th>';
+  var o=!!open[t.id], h='<tr class="lrow'+(o?' open':'')+'" id="t-'+t.id+'"><th scope="row"><button type="button" class="tbtn" aria-expanded="'+o+'" aria-controls="p-'+t.id+'"><span class="tno">'+esc(t.id)+'</span><span class="tnm">'+esc(t.name)+'</span></button><span class="ltan">'+tanJ(t.tantou)+'</span></th>';
   YS.forEach(function(y){var p=t.pos[y];h+='<td data-y="'+YJ[y]+'"><span class="lk">'+esc(p.kekka)+'</span>'+(t.inote[y]?dm(ichTip(t.inote[y])):'')+'<span class="lq">量'+esc(p.ryo)+'・質'+esc(p.qk)+'</span></td>';});
   h+='</tr><tr class="prow" id="pr-'+t.id+'"'+(o?'':' hidden')+'><td colspan="7"><div class="panel" id="p-'+t.id+'"'+(o?'':' hidden')+'>'+(o?panelHtml(t):'')+'</div></td></tr>';
   return h;}
@@ -1244,7 +1249,7 @@ function panelHtml(t){
   var h='<p class="figgo-p"><button type="button" class="more figgo navbtn" data-id="'+t.id+'">まとめのタブの図で、この施策を見る</button></p>';
   h+='<dl class="kv"><dt>基本目標</dt><dd>'+t.kihon_no+'　'+esc(D.kihon[t.kihon_no])+'</dd>';
   h+='<dt>施策内容</dt><dd>'+naiyoHtml(t)+'</dd>';
-  h+='<dt>担当部署</dt><dd class="genten">'+t.tantou.map(esc).join("、")+(t.tantou_h.length?'<span class="sub">（令和2年度の報告書の字）</span>'+histHtml(t.tantou_h,function(a){return a.join("、");}):'')+'</dd>';
+  h+='<dt>担当部署</dt><dd class="genten">'+tanJ(t.tantou)+(tanDup(t)?'<span class="sub">'+TANDUP+'</span>':'')+(t.tantou_h.length?'<span class="sub">（令和2年度の報告書の字）</span>'+histHtml(t.tantou_h,function(a){return tanU(a).join("、");}):'')+'</dd>';
   h+='<dt>もとの資料</dt><dd class="srcl">'+YS.slice().reverse().map(function(y){return link(y,t);}).join("")+'</dd></dl>';
   var cur=subSel[t.id]||"shihyo";
   h+='<div class="stabs" role="tablist" aria-label="'+esc(t.id)+'の中身">'+SUBS.map(function(s){var on=s[0]===cur;
@@ -1742,7 +1747,7 @@ function panel(){
   if(F.pop){selBox.innerHTML=popHtml();return;}
   if(!F.sel){selBox.innerHTML=emptyPanel();return;}
   var t=BYID[F.sel],y=F.year,p=t.pos[y];
-  var h='<h3>'+esc(tname(t))+'</h3><div class="meta"><p>基本目標'+t.kihon_no+'：'+esc(D.kihon[t.kihon_no])+'</p><p>担当部署：<span class="genten">'+t.tantou.map(esc).join("、")+'</span></p></div>';
+  var h='<h3>'+esc(tname(t))+'</h3><div class="meta"><p>基本目標'+t.kihon_no+'：'+esc(D.kihon[t.kihon_no])+'</p><p>担当部署：<span class="genten">'+tanJ(t.tantou)+'</span></p></div>';
   h+='<table><caption>平成27〜令和2年度の位置</caption><thead><tr><th scope="col">年度</th><th scope="col">量的検証の点</th><th scope="col">質的検証の点</th><th scope="col">検証結果</th></tr></thead><tbody>';
   YS.forEach(function(z){var q=t.pos[z],c=z===y;
     h+='<tr'+(c?' class="cur"':'')+'><th scope="row">'+YJ[z]+(c?'<span class="vh">（図の年度）</span>':'')+'</th><td>'+q.x+' 量'+q.ryo+'</td><td>'+q.q+' 質'+q.qk+'</td><td>'+kekkaCell(t,z)+'</td></tr>';});
@@ -1858,7 +1863,7 @@ function back(o){/* 前の段がその画面なら、ブラウザの「戻る」
   if(history.state&&history.state.m&&history.state.from===hashOf(o)){history.back();return;}go(o);}
 function kekka(t,y){return t.pos[y].kekka;}
 function yseg(cls){return '<div class="m-yseg" role="group" aria-label="年度">'+YS.map(function(y){return '<button type="button" class="'+cls+'" data-y="'+y+'" aria-pressed="'+(y===M.y?"true":"false")+'">'+YJ[y]+'</button>';}).join("")+'</div>';}
-function trow(t,y){return '<li><a class="m-row" href="'+hashOf({m:"t",id:t.id,y:y})+'" data-mt="'+t.id+'"><span class="m-no">'+esc(t.id)+'</span><span class="m-rn">'+esc(t.name)+'<span class="m-rd">'+t.tantou.map(esc).join("、")+'</span></span><span class="m-rk" aria-label="'+YJ[y]+'の検証結果 '+esc(kekka(t,y))+'">'+esc(kekka(t,y))+'</span></a></li>';}
+function trow(t,y){return '<li><a class="m-row" href="'+hashOf({m:"t",id:t.id,y:y})+'" data-mt="'+t.id+'"><span class="m-no">'+esc(t.id)+'</span><span class="m-rn">'+esc(t.name)+'<span class="m-rd">'+tanJ(t.tantou)+'</span></span><span class="m-rk" aria-label="'+YJ[y]+'の検証結果 '+esc(kekka(t,y))+'">'+esc(kekka(t,y))+'</span></a></li>';}
 /* 初めの画面 */
 function home(){var y=M.y,c={};KUB.forEach(function(k){c[k]=0;});T.forEach(function(t){c[kekka(t,y)]++;});
   var h='<h2 class="m-h" tabindex="-1">'+YJ[y]+'の検証結果</h2>';
@@ -1904,7 +1909,7 @@ function kihon(){var k=M.k,y=M.y;
 function pv(v){return v===""||v==null?'<span class="emp">空欄</span>':esc(v);}
 function toriku(){var t=BYID[M.id],y=M.y,p=t.pos[y],i=YS.indexOf(y);
   var h=crumbs([["総合戦略の検証","home"],["基本目標"+t.kihon_no,"k"],[t.id,""]],"k","基本目標"+t.kihon_no+"に戻る");
-  h+='<h2 class="m-h" tabindex="-1">'+esc(tname(t))+'</h2><p class="m-dept">'+t.tantou.map(esc).join("、")+'</p>';
+  h+='<h2 class="m-h" tabindex="-1">'+esc(tname(t))+'</h2><p class="m-dept">'+tanJ(t.tantou)+'</p>'+(tanDup(t)?'<p class="sub">'+TANDUP+'</p>':'');
   h+='<div class="m-ynav"><button type="button" class="m-yp"'+(i>0?'':' disabled')+' aria-label="前の年度'+(i>0?'（'+YJ[YS[i-1]]+'）':'')+'">前の年度</button><p class="m-yn" aria-live="polite">'+YJ[y]+'</p><button type="button" class="m-yx"'+(i<YS.length-1?'':' disabled')+' aria-label="次の年度'+(i<YS.length-1?'（'+YJ[YS[i+1]]+'）':'')+'">次の年度</button></div>';
   h+='<div class="m-res"><p><span class="m-rl">検証結果</span><span class="m-rv">'+esc(p.kekka)+'</span>'+(t.inote[y]?dm(ichTip(t.inote[y])):'')+'<span class="m-rq">量'+esc(p.ryo)+'・質'+esc(p.qk)+'</span></p>';
   h+='<p class="m-pts">①〜⑤ '+p.v.slice(0,5).join("・")+'、合計 '+p.v[5]+'</p><p class="sub">令和2年度の報告書の一覧表の、'+YJ[y]+'の行の字です。</p></div>';

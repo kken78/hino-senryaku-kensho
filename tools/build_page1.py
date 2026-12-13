@@ -58,6 +58,11 @@ function yrs(ys){var ix=ys.map(function(y){return YS.indexOf(y);}).sort(function
     var a=YS[ix[i]],b=YS[ix[j]];
     out.push(i===j?YJ[a]:era(a)===era(b)?era(a)+nn(a)+"〜"+nn(b)+"年度":YJ[a]+"〜"+YJ[b]);i=j+1;}
   return out.join("、");}
+/* 担当部署：報告書のシートの欄の字。同じ名前が2つ以上の欄にあるときは1回にまとめ、欄の順に並べる（DESIGN.md ADR-19） */
+function tanU(a){var o=[];a.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});return o;}
+function tanJ(a){return tanU(a).map(esc).join("、");}
+function tanDup(t){return tanU(t.tantou).length<t.tantou.length;}
+var TANDUP="報告書のシートでは、同じ課の名前が2つ以上の欄に書かれています。このページでは、同じ名前を1回にまとめています。";
 /* 項目の字。読めない字「〓」と、字を確かめている途中の項目に、そのことを添える */
 var GETA="（「〓」は、もとの資料の画像で読み取れなかった字です）";
 /* 数でない達成率の字（「-」「#DIV/0!」など）：字のまま出し、その報告書にこの字で書かれていることを注にする */
@@ -240,6 +245,12 @@ def render1(D, meta):
     t = R(t, '検証結果 "+p[8]+" と書かれています。";}).join("");}',
           '検証結果 "+p[8]+" と書かれています。";}).join("")+(n.sheet?"この報告書の施策検証シート（"+n.sheet[1]+"ページ）の⑥検証結果は "+n.sheet[0]+" と書かれています。":"");}')
     t = R(t, 't.chg=YS.some(function(y){return t.pos[y].kekka!==t.pos.r3.kekka;});', 't.chg=YS.some(function(y){return t.pos[y].kekka!==t.pos[YS[0]].kekka;});')
+    # 担当部署の欄：同じ名前は1回にまとめる（DESIGN.md ADR-19）。詳しい欄（dd）とスマホの取り組みの画面には、まとめたことを添える
+    t = R(t, 'h+=\'<dt>担当部署</dt><dd class="genten">\'+t.tantou.map(esc).join("、")+',
+          'h+=\'<dt>担当部署</dt><dd class="genten">\'+tanJ(t.tantou)+(tanDup(t)?\'<span class="sub">\'+TANDUP+\'</span>\':\'\')+')
+    t = R(t, 'histHtml(t.tantou_h,function(a){return a.join("、");})', 'histHtml(t.tantou_h,function(a){return tanU(a).join("、");})')
+    t = R(t, '<p class="m-dept">\'+t.tantou.map(esc).join("、")+\'</p>\'', '<p class="m-dept">\'+tanJ(t.tantou)+\'</p>\'+(tanDup(t)?\'<p class="sub">\'+TANDUP+\'</p>\':\'\')')
+    t = R(t, 't.tantou.map(esc).join("、")', 'tanJ(t.tantou)', 3)
     t = R(t, 'ny:"r7",bL:"r6",bR:"r7"', 'ny:D.base,bL:YS[YS.length-2],bR:D.base')
     t = R(t, 'function ktext(s){return s.replace(/\\s/g,"");}', 'function ktext(s){return s==null?"":s.replace(/\\s/g,"");}')
     t = R(t, '.pos.r7.', '.pos[D.base].', 4)
